@@ -22,12 +22,11 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 ## Layout Patterns (screenshot analysis)
 
 ### Hero (3 refs: hero-section, hero-section-2-animated, hero-animation)
-- Full viewport, centered portrait with reveal wipe
+- Full viewport, centered portrait with reveal wipe (reference mechanic — NOT used)
 - Giant name split across 2 lines, slight offset between words
 - Minimal lower-third with role + scroll prompt
-- Portrait in grayscale or single-tone treatment
 
-**Our adaptation**: portrait wipe reveals lime background behind it, MANHILL / DWINARNO split, role as micro label, lime CTAs below.
+**Our adaptation**: pure typographic hero, MANHILL / DWINARNO split, availability status badge, discipline ticker, lime CTAs below. No portrait image.
 
 ### Below Hero (below-hero-section)
 - **Manifesto strip**: 2-line statement, key words in italic (same family), no color change
@@ -84,11 +83,11 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 - Skills marquee (CSS animation, pause on hover)
 
 ### New (v3, from refs)
-- **Hero portrait wipe**: GSAP clipPath or xPercent reveal on load (1.2s expo.out)
+- **Hero name rise**: character stagger from yPercent 110 → 0 (0.035s stagger, 1s expo.out)
 - **Manifesto rise**: word-by-word stagger from below (yPercent 30 → 0, 0.08s stagger)
 - **Notch pop**: card notch tab scales from 0.9 → 1 on viewport entry
 - **Fan tilt**: Achievements cards rotate(-2 to 2deg), scrub-straighten on scroll proximity
-- **Menu link strike**: GSAP drawSVG equivalent for lime bar (scaleX 0 → 1 on hover)
+- **Menu link strike**: CSS scaleX 0 → 1 on hover for lime bar (no drawSVG)
 - **Gallery highlight pulse**: lime circle badge scale loop (1 → 1.15 → 1, 2s ease-in-out infinite)
 - **Footer headline char reveal**: similar to hero, smaller stagger (0.03s)
 
@@ -98,14 +97,14 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 | Lime hover tint on images | Scale 1.05 + brightness 1.1 | Avoid identical lime overlay use |
 | Scribble strike-through | Straight lime bar scaleX | No hand-drawn SVG mimicry |
 | Partner logo marquee | Skill labels marquee | Different content domain |
-| Helmet portrait motif | Your student portrait | Identity swap |
+| Helmet portrait motif | Pure kinetic type hero, no image | No face in hero, type-first identity |
 | Numbered gallery badge (plain circle) | Lime stroke circle + index | Visual weight adjusted |
 | Serif + sans mixing | Single sans family (Geist) | Consistency with existing theme |
 
 ## Component Inventory
 
 Bespoke (keep, extend):
-- `Hero` — add portrait wipe, manifesto strip integration
+- `Hero` — typographic char-stagger + scroll-scrub exit (no portrait)
 - `DriftWord` — keep as-is
 - `WowStrip` — keep, add second instance for footer
 - `MagneticButton` — keep
@@ -128,7 +127,7 @@ New bespoke:
 
 ## Accessibility Checks
 
-- Hero portrait wipe: `aria-hidden` on decorative wipe element, portrait `alt` with your name
+- Hero name: `aria-label` on each word wrapper, chars `aria-hidden`, reads "MANHILL DWINARNO" once
 - Manifesto italic: semantic `<em>` not `<i>`, preserved in reading order
 - Notched cards: focus ring outside lime border, tab year readable (WCAG AA contrast)
 - Fan stack: keyboard nav reaches all cards despite visual tilt, focus brings card front
@@ -140,4 +139,4 @@ New bespoke:
 ✅ Installed: Next.js 16.3.5, GSAP, Lenis, Framer Motion, shadcn (Base UI), Tailwind v4  
 ✅ Picsum placeholders until real Cloudinary URLs  
 ❌ Not installed: any Cloudinary SDK, `@vercel/analytics` (add in v4)  
-📋 To add: your portrait for hero wipe, real project covers, achievement photos for fan stack
+📋 To add: real project covers, achievement photos for fan stack
