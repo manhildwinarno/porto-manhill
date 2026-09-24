@@ -1,36 +1,181 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Manhill
 
-## Getting Started
+Personal portfolio showcasing **Software Engineer × Designer** positioning across Engineering, Visual, and Physical disciplines.
 
-First, run the development server:
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Documents
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **`prd.md`** — Product requirements (v1 spec, two seams: public + admin)
+- **`AGENTS.md`** — Agent instructions (scope locks, stack reality, content model)
+- **`docs/design.md`** — Visual design system (typography, layout patterns, motion catalog)
+- **`CLAUDE.md`** — Points to `@AGENTS.md` for Claude Desktop integration
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Frontend:** Next.js 16.3.5, React 19, TypeScript, Tailwind CSS 4
+- **UI Primitives:** shadcn/ui (installed — Base UI `base-nova`: button, badge, dialog, tabs, accordion, input, select, checkbox under `components/ui/`)
+- **Animation:** GSAP, Lenis, Framer Motion
+- **Database:** Neon PostgreSQL + Drizzle ORM
+- **Media:** Cloudinary (paste URLs, no upload widget in v1)
+- **Deploy:** Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**shadcn policy:** Approved for accessibility-heavy primitives only (focus traps, form controls, tabs). Kinetic/brand components (`Hero`, `WowStrip`, `DriftWord`, `ProjectCard`, `MagneticButton`, `Reveal`) stay bespoke to preserve lime-dominant visual language.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Commands
 
-## Deploy on Vercel
+```bash
+npm run dev       # Development server (localhost:3000)
+npm run build     # Production build
+npm run start     # Production server
+npm run lint      # ESLint check
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Path Alias
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`@/*` maps to repo root (`./`), not `./src/*`:
+
+```ts
+import Hero from "@/components/Hero"
+import { projects } from "@/lib/projects"
+```
+
+## Content Model
+
+**Disciplines (one per project):**
+- Engineering
+- Visual  
+- Physical
+
+**Craft tags (multi-select within discipline):**
+- Engineering: Software, Web, AI, Systems
+- Visual: Graphic, Motion, Video
+- Physical: IoT, Electronics, Product
+
+**Context tags (cross-discipline):**
+- Academic, Competition, Personal, Team
+
+Stack/tools = separate free-form field, not tags.
+
+## V1 Scope
+
+**Read-only showcase:**
+- No visitor accounts, reactions, or comments
+- Single long home (hero → skills marquee → featured → disciplines → about → contact)
+- Per-project shareable URLs with OG covers
+- Admin-only CRUD (env-based auth)
+
+**Motion allowed:**
+- Lenis smooth scroll
+- GSAP hero char stagger + scroll-scrub exit
+- Scrub-drifting section words (`DriftWord`)
+- Skills marquee (pause on hover)
+- Magnetic buttons (pointer: fine only)
+- Card reveals, page transitions, fullscreen galleries
+
+**Motion banned in v1:**
+- Horizontal-scroll mazes
+- Global custom cursor
+- Command palette
+- Easter eggs
+
+## Color Palette
+
+```css
+--color-lime-brand: #CDF22B  /* Dominant */
+--color-void: #000000        /* Canvas */
+--color-paper: #FFFFFF       /* Text */
+--color-blue-shock: #1E47FB  /* Rare accent */
+```
+
+Lime owns ~50% of page (hero, work band, Visual, About, Contact). Black is depth canvas.
+
+## Key Files
+
+```
+app/
+  page.tsx                # Home (all sections)
+  project/[slug]/         # Case study detail
+  layout.tsx              # Root with Geist fonts
+  globals.css             # Theme + motion presets
+
+components/
+  Hero.tsx                # Lime hero, GSAP char stagger
+  DriftWord.tsx           # Outlined scrub word
+  WowStrip.tsx            # Skills marquee
+  ProjectCard.tsx         # Card with hover states
+  ProjectGrid.tsx         # Bento grid
+  Gallery.tsx             # Fullscreen overlay
+  MagneticButton.tsx      # CTA with magnetic pull
+  SmoothScroll.tsx        # Lenis wrapper
+  Reveal.tsx              # IntersectionObserver
+
+lib/
+  projects.ts             # Mock data (will become DB queries)
+
+scripts/
+  verify-home.ts          # Section + invariant checks
+```
+
+## Environment Variables
+
+`.env.local` (gitignored, never commit):
+
+```bash
+# Neon PostgreSQL
+DATABASE_URL="postgresql://..."
+
+# Admin auth (checked server-side)
+ADMIN_USERNAME="your-username"
+ADMIN_PASSWORD="your-password"
+
+# Cloudinary (optional, for transforms)
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your-cloud"
+```
+
+## Verification
+
+```bash
+npx tsx scripts/verify-home.ts
+```
+
+Checks:
+- All required files exist
+- Section IDs present (#top, #wow, #work, etc.)
+- Single marquee usage
+- Skills list has 6 labels
+- Discipline-specific content
+- Motion safety nets (reduced-motion CSS)
+- Zero em/en dashes in UI
+- CTA consistency
+
+## Git Workflow
+
+```bash
+git add .
+git commit -m "feat: add hero GSAP timeline"
+git push
+```
+
+No tests, no CI, no remote configured yet. Commit every major change per `AGENTS.md`.
+
+## Design References
+
+Visual inspiration from Lando Norris site (not a copy):
+- Bold large-type scroll storytelling
+- Lime-dominant brand identity adapted
+- Kinetic hero with scrub exit
+- Skills marquee pattern (adapted for skill labels, not project headers)
+
+See `docs/references/` for screenshots.
+
+---
+
+**Status:** Active development. Refer to `prd.md` for full spec, `AGENTS.md` for build rules.

@@ -95,7 +95,15 @@ A bold, experimental, lime-dominant portfolio with lime-green primary identity a
 
 ### Stack (locked, not reopened)
 
-- Frontend: Next.js, React, TypeScript, Tailwind CSS. Interaction: GSAP, Lenis, Framer Motion. Data: Neon PostgreSQL + Drizzle ORM. Media: Cloudinary. Deploy: Vercel.
+- Frontend: Next.js, React, TypeScript, Tailwind CSS. UI primitives: shadcn/ui. Interaction: GSAP, Lenis, Framer Motion. Data: Neon PostgreSQL + Drizzle ORM. Media: Cloudinary. Deploy: Vercel.
+
+### UI component policy (shadcn)
+
+- shadcn/ui is installed (Base UI variant, style `base-nova`) and approved for accessibility-heavy primitives only: `button`, `badge`, `dialog`, `tabs`, `accordion`, `input`, `select`, `checkbox` (all added under `components/ui/`). Add more via `npx shadcn@latest add <name>`.
+- These are `@base-ui/react` primitives, not Radix; `cn` re-exports from the `cn` package via `lib/utils.ts`. Generated files are owned source.
+- shadcn reads Tailwind v4 tokens in `app/globals.css`; keep the lime/black theme there, not in shadcn config.
+- Kinetic and identity components stay bespoke, never shadcn: `Hero` (GSAP char stagger), `WowStrip` (marquee), `DriftWord` (scroll scrub), `ProjectCard` (hover states), `MagneticButton` (pointer effect), `Reveal` (IntersectionObserver). Wrapping these in shadcn would fight the lime-dominant visual language.
+- Rationale: free focus traps, keyboard nav, and form state for the admin console and gallery overlay, without diluting the brand components.
 
 ## Testing Decisions
 
@@ -134,3 +142,4 @@ A bold, experimental, lime-dominant portfolio with lime-green primary identity a
 14. Marquee = skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds), not project headers; featured covers sit in a static row below it
 15. Hero = full-viewport lime, MANHILL DWINARNO kinetic type with GSAP stagger + scrub, dials at 9 / 8 / 4
 16. Sections = lime/black color-block storytelling with scrub-drifting outlined section words
+17. UI primitives = shadcn/ui for a11y-heavy components only (button, badge, dialog, tabs, accordion, input, select, checkbox); kinetic/brand components stay bespoke

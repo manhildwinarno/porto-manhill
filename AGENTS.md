@@ -22,8 +22,18 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 ## Stack reality (check before importing)
 
 - Installed: `next@16.3.5`, `drizzle-orm` + `drizzle-kit` (rc), `@neondatabase/serverless`, `tailwindcss@4` via `@tailwindcss/postcss`, `gsap`, `lenis`, `framer-motion`, `tsx`, `dotenv`.
-- NOT installed despite PRD: any Cloudinary SDK, `@vercel/analytics`. Install before use; do not assume APIs from training.
+- Installed shadcn stack: `shadcn`, `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`. `components.json` uses style `base-nova`, baseColor `neutral`, icons `lucide`, `css: app/globals.css`, aliases `@/components/ui` + `@/lib/utils`.
+- NOT installed yet despite PRD: any Cloudinary SDK, `@vercel/analytics`. Install before use; do not assume APIs from training.
 - No auth library: admin is custom single-admin session checked server-side against env vars only.
+
+## UI component policy (shadcn installed, scoped)
+
+- Already added under `components/ui/`: `button`, `badge`, `dialog`, `tabs`, `accordion`, `input`, `select`, `checkbox`. Add more with `npx shadcn@latest add <name>`.
+- These are Base UI (`@base-ui/react`) primitives, NOT Radix — do not assume Radix APIs (`asChild`, etc.) from training. Read the file in `components/ui/` before use.
+- `cn` re-exports from the `cn` package via `lib/utils.ts`; import as `@/lib/utils`. Do not reintroduce `clsx` + `tailwind-merge`.
+- Generated files in `components/ui/` are owned source — edit freely; do not treat as vendored.
+- Keep bespoke, never shadcn: `Hero` (GSAP char stagger), `WowStrip` (marquee), `DriftWord` (scroll scrub), `ProjectCard` (hover states), `MagneticButton` (pointer effect), `Reveal` (IntersectionObserver). Wrapping these fights the lime-dominant visual language.
+- shadcn styles read Tailwind v4 tokens from `app/globals.css`; keep the lime/black theme there, not in shadcn config.
 
 ## V1 scope locks (from PRD — do not expand)
 

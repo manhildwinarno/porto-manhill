@@ -51,7 +51,7 @@ export default function WorkFilter({
         Showing {visible.length} of {projects.length}
       </p>
       <div className="mt-6">
-        <ProjectGrid projects={visible} />
+        <ProjectGrid projects={visible} tone={tone} stagger />
       </div>
     </div>
   );

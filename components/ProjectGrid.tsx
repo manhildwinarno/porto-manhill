@@ -6,15 +6,16 @@ type Props = {
   projects: Project[];
   layout?: "grid" | "bento" | "feature";
   stagger?: boolean;
+  tone?: "dark" | "lime";
 };
 
-function Card({ project, index, stagger }: { project: Project; index: number; stagger: boolean }) {
-  const card = <ProjectCard project={project} />;
+function Card({ project, index, stagger, tone }: { project: Project; index: number; stagger: boolean; tone: "dark" | "lime" }) {
+  const card = <ProjectCard project={project} tone={tone} />;
   if (!stagger) return card;
-  return <Reveal delay={index * 80}>{card}</Reveal>;
+  return <Reveal delay={index * 90}>{card}</Reveal>;
 }
 
-export default function ProjectGrid({ projects, layout = "grid", stagger = false }: Props) {
+export default function ProjectGrid({ projects, layout = "grid", stagger = false, tone = "dark" }: Props) {
   if (projects.length === 0) {
     return (
       <div className="rounded-2xl border border-zinc-800 p-10 text-center">
@@ -31,10 +32,10 @@ export default function ProjectGrid({ projects, layout = "grid", stagger = false
     return (
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="md:row-span-2">
-          <Card project={first} index={0} stagger={stagger} />
+          <Card project={first} index={0} stagger={stagger} tone={tone} />
         </div>
         {rest.map((p, i) => (
-          <Card key={p.slug} project={p} index={i + 1} stagger={stagger} />
+          <Card key={p.slug} project={p} index={i + 1} stagger={stagger} tone={tone} />
         ))}
       </div>
     );
@@ -44,11 +45,11 @@ export default function ProjectGrid({ projects, layout = "grid", stagger = false
     return (
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <Card project={projects[0]} index={0} stagger={stagger} />
+          <Card project={projects[0]} index={0} stagger={stagger} tone={tone} />
         </div>
         <div className="grid gap-6 lg:col-span-2">
           {projects.slice(1).map((p, i) => (
-            <Card key={p.slug} project={p} index={i + 1} stagger={stagger} />
+            <Card key={p.slug} project={p} index={i + 1} stagger={stagger} tone={tone} />
           ))}
         </div>
       </div>
@@ -58,7 +59,7 @@ export default function ProjectGrid({ projects, layout = "grid", stagger = false
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {projects.map((p, i) => (
-        <Card key={p.slug} project={p} index={i} stagger={stagger} />
+        <Card key={p.slug} project={p} index={i} stagger={stagger} tone={tone} />
       ))}
     </div>
   );

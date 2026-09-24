@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 @theme {
   --color-void: #000000;
@@ -8,6 +12,57 @@
   --color-zinc-line: #27272a;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Site is black-first by design: shadcn tokens mapped to the lime/black
+   palette so shadcn primitives inherit the brand, not neutral defaults. */
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0a0a0a;
+  --card-foreground: #ffffff;
+  --popover: #0a0a0a;
+  --popover-foreground: #ffffff;
+  --primary: #cdf22b;
+  --primary-foreground: #000000;
+  --secondary: #18181b;
+  --secondary-foreground: #ffffff;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #cdf22b;
+  --accent-foreground: #000000;
+  --destructive: #ef4444;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #cdf22b;
+  --radius: 0.625rem;
 }
 
 html {
@@ -51,7 +106,7 @@ body {
   animation-play-state: paused;
 }
 
-/* Outlined display words: alternation in the skills marquee */
+/* Outlined display type: solid vs stroke alternation + section drift words */
 .text-stroke-lime {
   -webkit-text-stroke: 2px #cdf22b;
   color: transparent;
@@ -59,6 +114,11 @@ body {
 
 .text-stroke-ink {
   -webkit-text-stroke: 2px rgba(0, 0, 0, 0.4);
+  color: transparent;
+}
+
+.text-stroke-paper {
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.85);
   color: transparent;
 }
 
@@ -82,6 +142,44 @@ body {
   transform: translateY(0);
 }
 
+/* Notched label tab on project cards: sits on the border, background
+   matches the section so it reads as a cut in the frame. */
+.notch-tab {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-left: 1px solid var(--notch-line, #27272a);
+  border-top: 1px solid var(--notch-line, #27272a);
+  border-top-left-radius: 0.75rem;
+  background: var(--notch-bg, #000000);
+}
+
+/* Menu link strike: straight lime bar, drawn on hover */
+.strike-link {
+  position: relative;
+  display: inline-block;
+}
+
+.strike-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 52%;
+  height: 0.14em;
+  width: 0%;
+  background: #cdf22b;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.strike-link:hover::after,
+.strike-link:focus-visible::after {
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -93,5 +191,17 @@ body {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .strike-link::after {
+    transition: none;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
   }
 }

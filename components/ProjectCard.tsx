@@ -3,41 +3,78 @@ import Link from "next/link";
 import type { Project } from "@/lib/projects";
 import TagBadge from "./TagBadge";
 
-export default function ProjectCard({ project }: { project: Project }) {
+type Props = {
+  project: Project;
+  tone?: "dark" | "lime";
+};
+
+// Project card with notched label tab (title + year) on bottom-right
+// corner. Hover raises a lime border frame and slightly lifts the
+// notch. Adapted from the helmet gallery pattern: cards with clean
+// borders plus a year badge that sits on the border edge.
+export default function ProjectCard({ project, tone = "dark" }: Props) {
+  const onLime = tone === "lime";
+  const notchBg = onLime ? "#CDF22B" : "#000000";
+  const notchLine = onLime ? "rgba(0,0,0,0.3)" : "#27272a";
+  const borderDefault = onLime ? "rgba(0,0,0,0.15)" : "#27272a";
+
   return (
     <Link
       href={`/project/${project.slug}`}
-      className="group block overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 transition-colors hover:border-[#CDF22B]"
+      className="group relative block overflow-hidden rounded-3xl border transition-colors"
+      style={{
+        borderColor: borderDefault,
+        ["--notch-bg" as string]: notchBg,
+        ["--notch-line" as string]: notchLine,
+      }}
     >
-      <div className="relative aspect-[3/2] overflow-hidden">
+      {/* Cover */}
+      <div className="relative aspect-[4/3] overflow-hidden bg-zinc-950">
         <Image
           src={project.cover}
           alt={`${project.title} cover`}
           fill
-          sizes="(max-width: 768px) 100vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
       </div>
-      <div className="p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="text-xl font-semibold tracking-tight text-white">
-            {project.title}
-          </h3>
-          <span className="shrink-0 font-mono text-xs text-zinc-500">
-            {project.year}
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-zinc-400">{project.role}</p>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+
+      {/* Content */}
+      <div className="relative p-6">
+        <p
+          className={`text-sm leading-relaxed ${
+            onLime ? "text-black/80" : "text-zinc-300"
+          }`}
+        >
           {project.tldr}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <TagBadge label={project.discipline} />
-          {project.craft.map((c) => (
-            <TagBadge key={c} label={c} />
+          <TagBadge label={project.discipline} tone={tone} />
+          {project.craft.slice(0, 2).map((c) => (
+            <TagBadge key={c} label={c} tone={tone} />
           ))}
         </div>
+
+        {/* Notched tab: sits on border edge, background matches section */}
+        <div
+          className="notch-tab text-sm font-bold transition-transform group-hover:-translate-y-1"
+          style={{
+            background: notchBg,
+            borderColor: notchLine,
+          }}
+        >
+          <span className={onLime ? "text-black" : "text-white"}>
+            {project.title}
+          </span>
+          <span className="text-[#CDF22B]">{project.year}</span>
+        </div>
       </div>
+
+      {/* Lime border frame on hover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-3xl border-2 border-[#CDF22B] opacity-0 transition-opacity group-hover:opacity-100"
+      />
     </Link>
   );
 }
