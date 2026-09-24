@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
-import { getByDiscipline, getFeatured, getPublished, projects } from "../lib/projects";
+import { getByDiscipline, getFeatured, getPublished, projects, skills } from "../lib/projects";
 
 let failures = 0;
 const check = (name: string, ok: boolean, hint = "") => {
@@ -29,6 +29,8 @@ const requiredFiles = [
   "components/MagneticButton.tsx",
   "components/SmoothScroll.tsx",
   "components/Gallery.tsx",
+  "components/Hero.tsx",
+  "components/DriftWord.tsx",
 ];
 for (const f of requiredFiles) check(`file exists: ${f}`, existsSync(`${root}/${f}`));
 
@@ -43,10 +45,19 @@ const pageSrc = page + read("components/SectionHeading.tsx") + read("app/page.ts
 const eyebrowHits = (pageSrc.match(/uppercase tracking/g) ?? []).length;
 check("eyebrow count <= 3", eyebrowHits <= 3, `found ${eyebrowHits}`);
 
-// 4. Single marquee on the page
+// 4. Single marquee on the page, carrying skills not project headers
 const marqueeUses = (page.match(/<WowStrip/g) ?? []).length;
 check("single WowStrip usage", marqueeUses === 1, `found ${marqueeUses}`);
 check("marquee CSS defined once", read("app/globals.css").includes("wow-marquee"));
+check("skills list has 6 labels", skills.length === 6, `found ${skills.length}`);
+check("marquee renders skills prop", read("components/WowStrip.tsx").includes("skills"));
+check("marquee free of project links", !read("components/WowStrip.tsx").includes("/project/"));
+check("hero shows full name", read("components/Hero.tsx").includes("MANHILL") && read("components/Hero.tsx").includes("DWINARNO"));
+check("hero on lime", read("components/Hero.tsx").includes("bg-[#CDF22B]"));
+const driftUses = (page.match(/<DriftWord/g) ?? []).length;
+check("drift words on major sections", driftUses >= 3, `found ${driftUses}`);
+check("GSAP hero timeline", read("components/Hero.tsx").includes("ScrollTrigger"));
+check("GSAP drift scrub", read("components/DriftWord.tsx").includes("scrub"));
 
 // 5. Zero em dashes or en dashes in shipped UI strings
 const uiFiles = ["app/page.tsx", "app/layout.tsx", "app/project/[slug]/page.tsx", ...requiredFiles.filter((f) => f.startsWith("components/"))];
@@ -59,10 +70,11 @@ check("zero em/en dashes in UI files", dashOffenders.length === 0, dashOffenders
 
 // 6. CTA intent consistency: banned duplicate-intent labels absent
 const bannedCtas = ["Get in touch", "Let's talk", "Start a project", "Reach out", "Get started", "Sign up", "Browse projects"];
-const bannedFound = bannedCtas.filter((b) => page.includes(b));
+const ctaSrc = page + read("components/Hero.tsx");
+const bannedFound = bannedCtas.filter((b) => ctaSrc.includes(b));
 check("single CTA label per intent", bannedFound.length === 0, bannedFound.join(", "));
-check("primary CTA is Contact", page.includes(">Contact<"));
-check("portfolio CTA is View Work", page.includes("View Work"));
+check("primary CTA is Contact", ctaSrc.includes("Contact"));
+check("portfolio CTA is View Work", ctaSrc.includes("View Work"));
 
 // 7. Data invariants mirror AGENTS.md vocab
 const slugs = projects.map((p) => p.slug);

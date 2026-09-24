@@ -28,7 +28,9 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 ## V1 scope locks (from PRD — do not expand)
 
 - Read-only showcase: no visitor accounts, stars, reactions, comments, or moderation UI.
-- Single long home, no `/work` index. Order: hero → wow strip (marquee + 3 best covers, proof = spectacle) → discipline sections → About/Education/Skills → Achievements → Contact.
+- Single long home, no `/work` index. Order: lime hero with MANHILL DWINARNO → skills marquee + featured row → discipline sections → About/Education/Skills → Achievements → lime Contact closer.
+- Hero is full-viewport lime with kinetic name type (GSAP char stagger + scroll-scrub exit). Lime owns roughly half the page (hero, work band, Visual, About, contact); black is the depth canvas.
+- The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Featured covers sit in a static row below it.
 - Every published project gets a slug URL + Cloudinary OG cover. Drafts are never public.
 - Analytics = external Vercel Analytics only; no in-dashboard analytics view.
 - Media = paste Cloudinary URL + numeric order field in admin. No upload widget, no binaries in Postgres, gallery honors explicit order.
@@ -48,7 +50,8 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 
 ## Motion + visual (curated set only)
 
-- Allowed v1: Lenis smooth scroll, scroll reveals, marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries.
+- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + scroll-scrub exit, scrub-drifting outlined section words (`DriftWord`), stagger card reveals, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries.
 - Banned v1: horizontal-scroll mazes, global custom cursor, command palette, easter eggs.
+- GSAP lives in isolated `"use client"` leaves (`Hero`, `DriftWord`) with `gsap.context` + revert cleanup, gated by `prefers-reduced-motion`. No `window` scroll listeners anywhere.
 - Every motion needs a `prefers-reduced-motion` fallback and a mobile path where content + Contact/Resume/GitHub CTAs still work.
 - Palette: lime `#CDF22B` dominant, black `#000000` canvas, white text, blue `#1E47FB` as rare surprise accent. Bold experimental, never at the cost of readability or LCP.

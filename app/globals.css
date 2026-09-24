@@ -43,12 +43,29 @@ body {
 }
 
 .wow-track {
-  animation: wow-marquee 28s linear infinite;
+  animation: wow-marquee 30s linear infinite;
   will-change: transform;
 }
 
 .wow-mask:hover .wow-track {
   animation-play-state: paused;
+}
+
+/* Outlined display words: alternation in the skills marquee */
+.text-stroke-lime {
+  -webkit-text-stroke: 2px #cdf22b;
+  color: transparent;
+}
+
+.text-stroke-ink {
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.4);
+  color: transparent;
+}
+
+/* Hero character reveal */
+.hero-char {
+  display: inline-block;
+  will-change: transform;
 }
 
 /* Scroll reveal, transform and opacity only */

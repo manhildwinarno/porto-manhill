@@ -8,15 +8,16 @@ As a student and aspiring software engineer with strong visual-design skills, I 
 
 ## Solution
 
-A bold, experimental, black-canvas portfolio with lime-green primary identity and selective blue surprise accents. V1 is a **read-only showcase** (no visitor accounts or comments) optimized for a **recruiter in 30 seconds** with a **single long home ordered wow-first**, plus **per-project shareable URLs**. Content is managed in a minimal solo-admin console backed by Neon + Drizzle, with media on Cloudinary by URL reference. Motion is a curated wow set with reduced-motion and mobile fallbacks.
+A bold, experimental, lime-dominant portfolio with lime-green primary identity and selective blue surprise accents. The hero is a full-viewport lime canvas carrying the name MANHILL DWINARNO in massive kinetic type. V1 is a **read-only showcase** (no visitor accounts or comments) optimized for a **recruiter in 30 seconds** with a **single long home ordered hero-first**, a **skills marquee** (Motion Graphics, Video Editing, Frontend Developer, etc.) plus featured proof row, plus **per-project shareable URLs**. Content is managed in a minimal solo-admin console backed by Neon + Drizzle, with media on Cloudinary by URL reference. Motion is GSAP ScrollTrigger-led (hero char stagger, scroll scrubs, drifting section words) with reduced-motion and mobile fallbacks.
 
 ## User Stories
 
 ### Visitors (read-only)
 
 1. As a recruiter, I want to grasp Engineer × Designer positioning within 30 seconds, so that I keep scrolling.
-2. As a recruiter, I want to see 3 best cases immediately after the hero wow strip, so that proof precedes profile.
-3. As a visitor, I want a wow-first home strip with motion, so that I do not get bored.
+2. As a recruiter, I want the hero to show the name MANHILL DWINARNO at massive scale on lime, so that identity lands before anything else.
+3. As a visitor, I want a skills marquee (Motion Graphics, Video Editing, Frontend Developer, etc.), so that capabilities read instantly without boredom.
+4. As a recruiter, I want 3 featured cases directly below the skills marquee, so that proof follows the skill signal.
 4. As a visitor, I want to browse work by Engineering / Visual / Physical, so that range is legible without 10+ categories.
 5. As a visitor, I want to filter by craft tags (Software, Web, AI, Systems / Graphic, Motion, Video / IoT, Electronics, Product), so that I find relevant proof fast.
 6. As a visitor, I want to filter by context (Academic, Competition, Personal, Team), so that I understand provenance.
@@ -58,7 +59,7 @@ A bold, experimental, black-canvas portfolio with lime-green primary identity an
 
 - Top-level disciplines: Engineering / Visual / Physical. Academic and Competition are context tags, not sections.
 - Tag vocab v1 (controlled): Engineering craft — Software, Web, AI, Systems; Visual craft — Graphic (includes Poster), Motion, Video; Physical craft — IoT, Electronics, Product (includes Prototype); Context — Academic, Competition, Personal, Team. Stack/tools is a separate free-form field, not tags.
-- Home v1: single long home, no separate work index. Order: hero → wow strip doubling as proof (motion marquee + 3 best covers) → full discipline sections → About/Education/Skills → Achievements → Contact. Per-project detail pages exist alongside home.
+- Home v1: single long home, no separate work index. Order: lime hero with name → skills marquee + featured row → full discipline sections → About/Education/Skills → Achievements → lime Contact closer. Lime owns hero, work filter band, Visual and About sections, and contact (roughly half the page); black stays the depth canvas for grids and reading. Per-project detail pages exist alongside home.
 
 ### Content and case model
 
@@ -84,7 +85,7 @@ A bold, experimental, black-canvas portfolio with lime-green primary identity an
 
 ### Motion and interaction v1
 
-- Curated set only: smooth scrolling, scroll-driven reveals, infinite marquee with pause on hover, magnetic buttons on desktop-capable pointers, image/video reveals, page transitions, interactive cards, full-screen galleries. Explicitly out: horizontal-scroll mazes, global custom cursor, command palette/keyboard navigation, easter eggs.
+- Curated GSAP-led set: Lenis smooth scroll, hero character stagger plus scroll-scrub exit, scroll-scrubbed drifting outlined section words, stagger reveals on cards, infinite skills marquee with pause on hover, magnetic buttons on fine pointers only, image reveals, page transitions, interactive cards, fullscreen galleries. Explicitly out: horizontal-scroll mazes, global custom cursor, command palette/keyboard navigation, easter eggs.
 - Every motion ships with `prefers-reduced-motion` handling and a mobile fallback that preserves content and CTA reachability.
 
 ### SEO, sharing, analytics
@@ -130,3 +131,6 @@ A bold, experimental, black-canvas portfolio with lime-green primary identity an
 11. Tags = leaner merged vocab (Poster→Graphic, Prototype→Product)
 12. Blocks = discipline-gated publish rule
 13. Seams = split in two (public / admin)
+14. Marquee = skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds), not project headers; featured covers sit in a static row below it
+15. Hero = full-viewport lime, MANHILL DWINARNO kinetic type with GSAP stagger + scrub, dials at 9 / 8 / 4
+16. Sections = lime/black color-block storytelling with scrub-drifting outlined section words

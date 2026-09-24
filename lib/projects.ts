@@ -147,3 +147,14 @@ export function getByDiscipline(d: Discipline): Project[] {
 export function getBySlug(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug && p.published);
 }
+
+// Skills marquee content for #wow. Single source of truth so the
+// marquee, About, and admin stay in sync.
+export const skills: string[] = [
+  "Motion Graphics",
+  "Video Editing",
+  "Frontend Developer",
+  "Graphic Design",
+  "Interface Design",
+  "IoT Builds",
+];

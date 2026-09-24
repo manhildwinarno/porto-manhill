@@ -5,7 +5,7 @@ import { useRef } from "react";
 type Props = {
   href: string;
   children: React.ReactNode;
-  variant?: "lime" | "ghost";
+  variant?: "lime" | "ghost" | "black" | "ink";
 };
 
 // Magnetic pull toward the cursor on fine pointers only.
@@ -31,7 +31,11 @@ export default function MagneticButton({ href, children, variant = "lime" }: Pro
   const styles =
     variant === "lime"
       ? "bg-[#CDF22B] text-black"
-      : "border border-zinc-700 text-white";
+      : variant === "black"
+        ? "bg-black text-[#CDF22B]"
+        : variant === "ink"
+          ? "border border-black/40 text-black"
+          : "border border-zinc-700 text-white";
 
   return (
     <a

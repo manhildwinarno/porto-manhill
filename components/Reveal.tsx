@@ -5,9 +5,10 @@ import { useEffect, useRef } from "react";
 type Props = {
   children: React.ReactNode;
   className?: string;
+  delay?: number;
 };
 
-export default function Reveal({ children, className = "" }: Props) {
+export default function Reveal({ children, className = "", delay = 0 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +34,11 @@ export default function Reveal({ children, className = "" }: Props) {
   }, []);
 
   return (
-    <div ref={ref} className={`reveal ${className}`}>
+    <div
+      ref={ref}
+      className={`reveal ${className}`}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
       {children}
     </div>
   );
