@@ -32,15 +32,17 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 - These are Base UI (`@base-ui/react`) primitives, NOT Radix — do not assume Radix APIs (`asChild`, etc.) from training. Read the file in `components/ui/` before use.
 - `cn` re-exports from the `cn` package via `lib/utils.ts`; import as `@/lib/utils`. Do not reintroduce `clsx` + `tailwind-merge`.
 - Generated files in `components/ui/` are owned source — edit freely; do not treat as vendored.
-- Keep bespoke, never shadcn: `Hero` (GSAP char stagger), `WowStrip` (marquee), `DriftWord` (scroll scrub), `ProjectCard` (hover states), `MagneticButton` (pointer effect), `Reveal` (IntersectionObserver). Wrapping these fights the lime-dominant visual language.
+- Keep bespoke, never shadcn: `Hero` (GSAP char stagger + portrait wipe), `ManifestoStrip` (word stagger), `WowStrip` (marquee), `DriftWord` (scroll scrub), `NotchedCard` (hover frame), `FanStack` (tilted cards), `HamburgerMenu` (fullscreen nav), `MagneticButton` (pointer effect), `Reveal` (IntersectionObserver). Wrapping these fights the lime-dominant visual language.
+- Use shadcn for a11y-heavy primitives only: `Dialog` (Gallery fullscreen + mobile menu focus trap), `Tabs` (WorkFilter), `Accordion` (case-study blocks on detail pages), form set in admin (`Input`, `Select`, `Checkbox`, `Button`, `Badge`).
 - shadcn styles read Tailwind v4 tokens from `app/globals.css`; keep the lime/black theme there, not in shadcn config.
 
 ## V1 scope locks (from PRD — do not expand)
 
 - Read-only showcase: no visitor accounts, stars, reactions, comments, or moderation UI.
-- Single long home, no `/work` index. Order: lime hero with MANHILL DWINARNO → skills marquee + featured row → discipline sections → About/Education/Skills → Achievements → lime Contact closer.
-- Hero is full-viewport lime with kinetic name type (GSAP char stagger + scroll-scrub exit). Lime owns roughly half the page (hero, work band, Visual, About, contact); black is the depth canvas.
+- Single long home, no `/work` index. Order: lime hero with portrait wipe + MANHILL DWINARNO → manifesto strip → skills marquee + featured row → discipline sections → About/Education/Skills → Achievements (fanned cards) → lime Contact closer → footer with skills strip.
+- Hero is full-viewport lime with portrait reveal wipe (GSAP clipPath) + kinetic name type (char stagger + scroll-scrub exit). Lime owns ~60% of viewport (hero, work band, Visual, About, contact, footer).
 - The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Featured covers sit in a static row below it.
+- Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log).
 - Every published project gets a slug URL + Cloudinary OG cover. Drafts are never public.
 - Analytics = external Vercel Analytics only; no in-dashboard analytics view.
 - Media = paste Cloudinary URL + numeric order field in admin. No upload widget, no binaries in Postgres, gallery honors explicit order.
@@ -60,8 +62,9 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 
 ## Motion + visual (curated set only)
 
-- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + scroll-scrub exit, scrub-drifting outlined section words (`DriftWord`), stagger card reveals, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries.
-- Banned v1: horizontal-scroll mazes, global custom cursor, command palette, easter eggs.
-- GSAP lives in isolated `"use client"` leaves (`Hero`, `DriftWord`) with `gsap.context` + revert cleanup, gated by `prefers-reduced-motion`. No `window` scroll listeners anywhere.
+- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + scroll-scrub exit, hero portrait wipe reveal (clipPath), manifesto word stagger, scrub-drifting outlined section words (`DriftWord`), stagger card reveals with notch pop, fanned card scrub-tilt on Achievements, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries with Dialog focus trap, menu link lime strike-through (scaleX), cycling nav background.
+- Banned v1: horizontal-scroll mazes, global custom cursor, command palette, easter eggs, hand-drawn SVG scribbles.
+- GSAP lives in isolated `"use client"` leaves (`Hero`, `DriftWord`, `ManifestoStrip`, `FanStack`, `HamburgerMenu`) with `gsap.context` + revert cleanup, gated by `prefers-reduced-motion`. No `window` scroll listeners anywhere.
 - Every motion needs a `prefers-reduced-motion` fallback and a mobile path where content + Contact/Resume/GitHub CTAs still work.
-- Palette: lime `#CDF22B` dominant, black `#000000` canvas, white text, blue `#1E47FB` as rare surprise accent. Bold experimental, never at the cost of readability or LCP.
+- Palette: lime `#CDF22B` dominant (~60% viewport), black `#000000` canvas, white text, blue `#1E47FB` as rare surprise accent. Bold experimental, never at the cost of readability or LCP.
+- Differentiation from landonorris.com (see `docs/design.md`): straight lime bar strike not scribble, scale+brightness hover not lime tint overlay, single sans family not serif mixing, your portrait not helmet motif, skills not partner logos.

@@ -9,6 +9,7 @@ import Hero from "@/components/Hero";
 import Manifesto from "@/components/Manifesto";
 import DriftWord from "@/components/DriftWord";
 import MagneticButton from "@/components/MagneticButton";
+import FanStack from "@/components/FanStack";
 
 export default function Home() {
   const published = getPublished();
@@ -169,19 +170,14 @@ export default function Home() {
               body="Competitions and hackathons that shaped how I ship under time pressure."
             />
           </Reveal>
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { title: "Hackathon finalist", body: "Built and demoed a working prototype in 48 hours." },
-              { title: "Design award", body: "Poster series selected in a campus showcase." },
-              { title: "IoT demo day", body: "Sensor node demo with live readings on stage." },
-            ].map((a, i) => (
-              <Reveal key={a.title} delay={i * 90}>
-                <div className="rounded-3xl border border-zinc-800 p-8">
-                  <h3 className="text-lg font-semibold text-white">{a.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{a.body}</p>
-                </div>
-              </Reveal>
-            ))}
+          <div className="mt-10">
+            <FanStack
+              items={[
+                { title: "Hackathon finalist", body: "Built and demoed a working prototype in 48 hours.", meta: "2025" },
+                { title: "Design award", body: "Poster series selected in a campus showcase.", meta: "2024" },
+                { title: "IoT demo day", body: "Sensor node demo with live readings on stage.", meta: "2024" },
+              ]}
+            />
           </div>
         </div>
       </section>
