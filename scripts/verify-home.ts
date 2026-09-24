@@ -1,0 +1,95 @@
+import { readFileSync, existsSync } from "node:fs";
+import { getByDiscipline, getFeatured, getPublished, projects } from "../lib/projects";
+
+let failures = 0;
+const check = (name: string, ok: boolean, hint = "") => {
+  console.log(`${ok ? "PASS" : "FAIL"} - ${name}${ok || !hint ? "" : ` (${hint})`}`);
+  if (!ok) failures += 1;
+};
+
+const root = process.cwd();
+const read = (p: string) => readFileSync(`${root}/${p}`, "utf8");
+
+// 1. Routes and components exist
+const requiredFiles = [
+  "app/page.tsx",
+  "app/layout.tsx",
+  "app/globals.css",
+  "app/project/[slug]/page.tsx",
+  "lib/projects.ts",
+  "components/Navbar.tsx",
+  "components/Footer.tsx",
+  "components/SectionHeading.tsx",
+  "components/TagBadge.tsx",
+  "components/ProjectCard.tsx",
+  "components/ProjectGrid.tsx",
+  "components/WorkFilter.tsx",
+  "components/WowStrip.tsx",
+  "components/Reveal.tsx",
+  "components/MagneticButton.tsx",
+  "components/SmoothScroll.tsx",
+  "components/Gallery.tsx",
+];
+for (const f of requiredFiles) check(`file exists: ${f}`, existsSync(`${root}/${f}`));
+
+// 2. Every home section present with anchor id
+const page = read("app/page.tsx");
+for (const id of ["top", "wow", "work", "engineering", "visual", "physical", "about", "achievements", "contact"]) {
+  check(`section #${id} present`, page.includes(`id="${id}"`));
+}
+
+// 3. Eyebrow restraint: max 3 micro labels across page + heading component
+const pageSrc = page + read("components/SectionHeading.tsx") + read("app/page.tsx");
+const eyebrowHits = (pageSrc.match(/uppercase tracking/g) ?? []).length;
+check("eyebrow count <= 3", eyebrowHits <= 3, `found ${eyebrowHits}`);
+
+// 4. Single marquee on the page
+const marqueeUses = (page.match(/<WowStrip/g) ?? []).length;
+check("single WowStrip usage", marqueeUses === 1, `found ${marqueeUses}`);
+check("marquee CSS defined once", read("app/globals.css").includes("wow-marquee"));
+
+// 5. Zero em dashes or en dashes in shipped UI strings
+const uiFiles = ["app/page.tsx", "app/layout.tsx", "app/project/[slug]/page.tsx", ...requiredFiles.filter((f) => f.startsWith("components/"))];
+const dashOffenders: string[] = [];
+for (const f of uiFiles) {
+  const src = read(f);
+  if (src.includes("\u2014") || src.includes("\u2013")) dashOffenders.push(f);
+}
+check("zero em/en dashes in UI files", dashOffenders.length === 0, dashOffenders.join(", "));
+
+// 6. CTA intent consistency: banned duplicate-intent labels absent
+const bannedCtas = ["Get in touch", "Let's talk", "Start a project", "Reach out", "Get started", "Sign up", "Browse projects"];
+const bannedFound = bannedCtas.filter((b) => page.includes(b));
+check("single CTA label per intent", bannedFound.length === 0, bannedFound.join(", "));
+check("primary CTA is Contact", page.includes(">Contact<"));
+check("portfolio CTA is View Work", page.includes("View Work"));
+
+// 7. Data invariants mirror AGENTS.md vocab
+const slugs = projects.map((p) => p.slug);
+check("slugs unique", new Set(slugs).size === slugs.length);
+check("published projects exist", getPublished().length > 0);
+check("featured strip has 3", getFeatured(3).length === 3);
+const disciplines = ["Engineering", "Visual", "Physical"] as const;
+for (const d of disciplines) check(`${d} has published work`, getByDiscipline(d).length > 0);
+const craftAllowed = new Set(["Software", "Web", "AI", "Systems", "Graphic", "Motion", "Video", "IoT", "Electronics", "Product"]);
+const contextAllowed = new Set(["Academic", "Competition", "Personal", "Team"]);
+check("craft tags in vocab", projects.every((p) => p.craft.every((c) => craftAllowed.has(c))));
+check("context tags in vocab", projects.every((p) => p.context.every((c) => contextAllowed.has(c))));
+check("published have covers", getPublished().every((p) => p.cover.startsWith("http")));
+
+// 8. Motion safety nets present
+check("reduced motion CSS", read("app/globals.css").includes("prefers-reduced-motion"));
+check("Reveal uses IntersectionObserver", read("components/Reveal.tsx").includes("IntersectionObserver"));
+check("Lenis gated by reduced motion", read("components/SmoothScroll.tsx").includes("prefers-reduced-motion"));
+check("MagneticButton pointer fine gate", read("components/MagneticButton.tsx").includes("pointer: fine"));
+check("no window scroll listener", !read("components/Reveal.tsx").includes('addEventListener("scroll"') && !read("components/WowStrip.tsx").includes('addEventListener("scroll"'));
+
+// 9. Viewport and nav rules
+check("no h-screen hero", !page.includes("h-screen"));
+check("navbar height h-16", read("components/Navbar.tsx").includes("h-16"));
+
+if (failures > 0) {
+  console.error(`\n${failures} check(s) failed.`);
+  process.exit(1);
+}
+console.log("\nAll section checks passed.");
