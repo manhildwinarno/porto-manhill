@@ -1,0 +1,132 @@
+# Personal Portfolio — PRD (v1)
+
+Source: grill session + `/to-spec` synthesis. Status: draft for implementation (two seams: public + admin).
+
+## Problem Statement
+
+As a student and aspiring software engineer with strong visual-design skills, I need a personal portfolio that proves **Software Engineer × Designer** in one experience: functional engineering, technical systems understanding, interface/visual craft, physical/IoT builds, and visual communication. A traditional CV site or thumbnail gallery does not do this. The site itself must demonstrate the claim.
+
+## Solution
+
+A bold, experimental, black-canvas portfolio with lime-green primary identity and selective blue surprise accents. V1 is a **read-only showcase** (no visitor accounts or comments) optimized for a **recruiter in 30 seconds** with a **single long home ordered wow-first**, plus **per-project shareable URLs**. Content is managed in a minimal solo-admin console backed by Neon + Drizzle, with media on Cloudinary by URL reference. Motion is a curated wow set with reduced-motion and mobile fallbacks.
+
+## User Stories
+
+### Visitors (read-only)
+
+1. As a recruiter, I want to grasp Engineer × Designer positioning within 30 seconds, so that I keep scrolling.
+2. As a recruiter, I want to see 3 best cases immediately after the hero wow strip, so that proof precedes profile.
+3. As a visitor, I want a wow-first home strip with motion, so that I do not get bored.
+4. As a visitor, I want to browse work by Engineering / Visual / Physical, so that range is legible without 10+ categories.
+5. As a visitor, I want to filter by craft tags (Software, Web, AI, Systems / Graphic, Motion, Video / IoT, Electronics, Product), so that I find relevant proof fast.
+6. As a visitor, I want to filter by context (Academic, Competition, Personal, Team), so that I understand provenance.
+7. As a visitor, I want each project to have its own shareable URL with OG cover, so that I can share and search finds it.
+8. As a visitor, I want a universal project header (title, discipline, year, role, TL;DR, cover, tags, links), so that scanning is consistent.
+9. As a visitor on an Engineering project, I want Problem, Build, Stack, and Results blocks, so that I trust engineering depth.
+10. As a visitor on a Visual project, I want Intent, Process/Iterations, 3+ gallery images, and Results/Use, so that I trust design depth.
+11. As a visitor on a Physical project, I want Problem, Hardware/BOM + Build, process + result gallery, and Results, so that I trust hardware depth.
+12. As a visitor, I want galleries to support images and video via Cloudinary delivery, so that motion/poster/video work reads well.
+13. As a visitor, I want ordered media (numeric order), so that narrative sequence is intentional.
+14. As a visitor, I want Education, Skills, Achievements, and Contact on the same long home, so that no separate About hunt is needed.
+15. As a visitor on mobile, I want full readability with motion fallbacks, so that wow never breaks usability.
+16. As a visitor preferring reduced motion, I want animations disabled or minimized, so that the site stays accessible.
+17. As a visitor, I want fast loads with responsive media, so that large galleries do not stall.
+18. As a visitor, I want Contact / Resume / GitHub / socials reachable from home, so that the recruiter funnel completes.
+19. As a peer, I want stack and process detail on demand, so that depth exists beyond the 30-second scan.
+
+### Admin (solo owner)
+
+20. As the owner, I want to create, edit, and delete projects, so that I continuously add work.
+21. As the owner, I want draft/published toggles, so that unfinished work stays hidden.
+22. As the owner, I want to assign one discipline plus craft and context tags, so that taxonomy stays controlled.
+23. As the owner, I want to paste Cloudinary URLs with numeric ordering, so that I avoid building an upload widget in v1.
+24. As the owner, I want publish blocked until the discipline's required blocks are filled (drafts exempt), so that quality is enforced without rigid sameness.
+25. As the owner, I want a featured flag with date fallback ordering, so that home curation is cheap.
+26. As the owner, I want single-admin login to `/admin` verified server-side against Vercel Environment Variables, never literals in source, so that secrets never leak even in early commits.
+27. As the owner, I want no roles or multi-user complexity in v1, so that maintenance stays solo-scale.
+28. As the owner, I want traffic insight via external Vercel Analytics (no custom dashboard view), so that analytics costs nothing to build.
+
+## Implementation Decisions
+
+### Positioning and visual identity
+
+- Positioning locked: Software Engineer × Designer; inspiration from bold large-type scroll storytelling, not a copy of layout/components/branding.
+- Palette locked: primary lime `#CDF22B` as dominant brand color, black `#000000` canvas, white `#FFFFFF` text, blue `#1E47FB` as selective surprise accent only.
+- Direction: bold, modern, experimental, technical, creative; usability, performance, and accessibility are hard constraints, not afterthoughts.
+
+### Information architecture
+
+- Top-level disciplines: Engineering / Visual / Physical. Academic and Competition are context tags, not sections.
+- Tag vocab v1 (controlled): Engineering craft — Software, Web, AI, Systems; Visual craft — Graphic (includes Poster), Motion, Video; Physical craft — IoT, Electronics, Product (includes Prototype); Context — Academic, Competition, Personal, Team. Stack/tools is a separate free-form field, not tags.
+- Home v1: single long home, no separate work index. Order: hero → wow strip doubling as proof (motion marquee + 3 best covers) → full discipline sections → About/Education/Skills → Achievements → Contact. Per-project detail pages exist alongside home.
+
+### Content and case model
+
+- Universal header required for publish on all types: title, slug, discipline, year, role, TL;DR, cover reference, craft + context tags, gallery minimum 1, links slot (may be empty for pure visual).
+- Discipline-gated publish rule: drafts may be incomplete; publish is rejected until required blocks are present. Optional blocks attach to any type but never gate publish.
+- Required sets: Engineering — Problem/Context, Build/Implementation, Stack, Results; Visual — Intent/Context, Process/Iterations, Gallery 3+, Results/Use (Build/Architecture/Hardware hidden by default); Physical — Problem, Hardware/BOM + Build, process + result gallery, Results.
+- Commonly optional: Challenges, Lessons learned, Video, Architecture diagram, external/GitHub/live links.
+
+### Seams (split)
+
+- Seam A (public): home composition, discipline/tag filtering, project detail rendering, gallery/media delivery, motion layer, metadata/OG generation.
+- Seam B (admin): session-guarded console, project CRUD, draft/published + discipline-gated validation, tag assignment, media URL + order fields, featured flag and ordering. No comment moderation surface exists in v1 because visitor interaction is deferred.
+
+### Data and media
+
+- Relational data in Neon PostgreSQL via Drizzle ORM; no media binaries in the database, only Cloudinary references plus ordering and alt metadata.
+- Media handling v1: upload directly in Cloudinary, paste URL into admin form, set numeric order. No drag-drop uploader widget.
+- Ordering: explicit order field primary; featured boolean included as low-effort curation; upload-date fallback if featured is omitted.
+
+### Auth and security
+
+- Single-admin login for `/admin`, credentials stored as Vercel Environment Variables and checked server-side against `process.env` values only. No secret strings in source at any commit. No roles in v1.
+
+### Motion and interaction v1
+
+- Curated set only: smooth scrolling, scroll-driven reveals, infinite marquee with pause on hover, magnetic buttons on desktop-capable pointers, image/video reveals, page transitions, interactive cards, full-screen galleries. Explicitly out: horizontal-scroll mazes, global custom cursor, command palette/keyboard navigation, easter eggs.
+- Every motion ships with `prefers-reduced-motion` handling and a mobile fallback that preserves content and CTA reachability.
+
+### SEO, sharing, analytics
+
+- Every published project gets a slug URL with title, description, and Cloudinary OG cover. Home plus detail pages are indexable.
+- Analytics is external Vercel Analytics only; no in-dashboard analytics view in v1.
+
+### Stack (locked, not reopened)
+
+- Frontend: Next.js, React, TypeScript, Tailwind CSS. Interaction: GSAP, Lenis, Framer Motion. Data: Neon PostgreSQL + Drizzle ORM. Media: Cloudinary. Deploy: Vercel.
+
+## Testing Decisions
+
+- Test external behavior, not implementation: published vs draft visibility, discipline-gated publish rejection, tag filtering correctness, OG/slug resolvability, reduced-motion and mobile fallbacks, admin session gating without probing secret values.
+- Coverage split by seam: Seam A — home order and wow strip renders proof fast, filters narrow correctly, detail pages resolve by slug with correct required blocks per discipline, galleries respect order, no-JS/keyboard baseline still exposes content and contact. Seam B — CRUD round-trips, draft hidden publicly, publish validation per discipline, invalid login rejected without leaking which field failed, env-based auth works with placeholder values in test.
+- Prior art in repo: none — fresh template with no test harness. Propose the smallest harness that covers the two seams (public rendering + admin validation/auth) and expand only if v2 visitor interaction lands.
+
+## Out of Scope
+
+- Visitor stars, reactions, comments, profiles, optional login, moderation, and project statistics.
+- Drag-drop upload widget or in-dashboard media picker, multi-user roles, custom analytics views.
+- Horizontal-scroll sections, global custom/contextual cursor, command palette, easter eggs, separate `/work` index page, 10+ category nav, rigid one-template-for-all case pages.
+
+## Further Notes
+
+- The wow-first vs recruiter-first tension is resolved by making the wow strip carry the 3 best covers — spectacle and proof are the same element.
+- Featured flag stays only because it is a boolean plus sort; if it complicates Seam B, date ordering alone carries v1.
+- V2 candidates (deferred, not designed now): lightweight visitor signals or full social with auth provider decision, separate work index with search, command palette, easter eggs.
+
+## Decision Log (grill session)
+
+1. V1 = read-only showcase, no visitor auth/stars/comments — defer to v2
+2. Audience = recruiters / internship hiring first, CTA Contact/Resume/GitHub
+3. IA = 3–4 disciplines + tags, not 10+ categories
+4. Case pages = universal header + optional blocks
+5. Admin = CRUD + draft/published + tags/disciplines, env-based auth, manual Cloudinary URL + numeric order, no roles, Vercel Analytics external, featured boolean
+5b. Admin creds in Vercel Environment Variables, server-side `process.env` check, never literals
+6. Motion = curated wow set with fallbacks
+7. SEO/share = per-project slug URLs + OG cover
+8. Home = single long home + detail pages, no separate `/work` index
+9. Labels = Engineering / Visual / Physical
+10. Home order = Wow first (wow strip doubles as proof)
+11. Tags = leaner merged vocab (Poster→Graphic, Prototype→Product)
+12. Blocks = discipline-gated publish rule
+13. Seams = split in two (public / admin)
