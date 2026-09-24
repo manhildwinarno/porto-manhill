@@ -1,69 +1,202 @@
 import Image from "next/image";
+import { getByDiscipline, getFeatured, getPublished } from "@/lib/projects";
+import SectionHeading from "@/components/SectionHeading";
+import ProjectGrid from "@/components/ProjectGrid";
+import WorkFilter from "@/components/WorkFilter";
+import WowStrip from "@/components/WowStrip";
+import Reveal from "@/components/Reveal";
+import MagneticButton from "@/components/MagneticButton";
+import TagBadge from "@/components/TagBadge";
 
 export default function Home() {
+  const published = getPublished();
+  const featured = getFeatured(3);
+  const engineering = getByDiscipline("Engineering");
+  const visual = getByDiscipline("Visual");
+  const physical = getByDiscipline("Physical");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div id="top">
+      {/* Hero: split, fits first viewport */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 pt-20">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-[#CDF22B]">
+              Software Engineer x Designer
+            </p>
+            <h1 className="mt-4 text-4xl md:text-5xl lg:text-6xl tracking-tighter leading-none font-bold text-white">
+              Bold builds with a sharp visual eye
+            </h1>
+            <p className="mt-5 max-w-[65ch] text-base leading-relaxed text-zinc-400">
+              I build software, visuals, and hardware prototypes with a bold
+              design eye.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <MagneticButton href="#contact">Contact</MagneticButton>
+              <MagneticButton href="#work" variant="ghost">
+                View Work
+              </MagneticButton>
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-2xl border border-zinc-800">
             <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              src="https://picsum.photos/seed/manhill-hero/1200/900"
+              alt="Selected build and design work collage"
+              width={1200}
+              height={900}
+              priority
+              className="h-auto w-full object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="absolute bottom-4 left-4 flex gap-2">
+              <TagBadge label="Engineering" />
+              <TagBadge label="Visual" />
+              <TagBadge label="Physical" />
+            </div>
+          </div>
         </div>
-      </main>
+      </section>
+
+      {/* Wow strip: the single marquee */}
+      <section id="wow" aria-label="Featured work strip">
+        <WowStrip projects={featured} />
+      </section>
+
+      {/* Work index with in place filter */}
+      <section id="work" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 md:py-24">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Selected Work"
+            title="Work by discipline"
+            body="Filter by Engineering, Visual, or Physical. Each card opens a case page with process and outcome."
+          />
+        </Reveal>
+        <div className="mt-8">
+          <WorkFilter projects={published} />
+        </div>
+      </section>
+
+      {/* Engineering: feature layout */}
+      <section id="engineering" className="border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <Reveal>
+            <SectionHeading
+              title="Engineering"
+              body="Software and systems work where function leads and clarity wins."
+            />
+          </Reveal>
+          <div className="mt-8">
+            <ProjectGrid projects={engineering} layout="feature" />
+          </div>
+        </div>
+      </section>
+
+      {/* Visual: bento layout */}
+      <section id="visual" className="border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <Reveal>
+            <SectionHeading
+              title="Visual"
+              body="Graphic, motion, and video work built on type scale and contrast."
+            />
+          </Reveal>
+          <div className="mt-8">
+            <ProjectGrid projects={visual} layout="bento" />
+          </div>
+        </div>
+      </section>
+
+      {/* Physical: standard grid */}
+      <section id="physical" className="border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <Reveal>
+            <SectionHeading
+              title="Physical"
+              body="IoT, electronics, and product prototypes tested by hand."
+            />
+          </Reveal>
+          <div className="mt-8">
+            <ProjectGrid projects={physical} />
+          </div>
+        </div>
+      </section>
+
+      {/* About: grouped chunks, not a long rule list */}
+      <section id="about" className="border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <Reveal>
+            <SectionHeading
+              title="About"
+              body="Student and aspiring software engineer with a strong visual practice."
+            />
+          </Reveal>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-zinc-800 p-6">
+              <h3 className="text-lg font-semibold text-white">Education</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                University studies with coursework across software, systems, and
+                design. Academic projects ship as Engineering or Physical cases.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-zinc-800 bg-[#CDF22B] p-6">
+              <h3 className="text-lg font-semibold text-black">Build</h3>
+              <p className="mt-2 text-sm leading-relaxed text-black">
+                Next.js, React, TypeScript, Tailwind, Neon, Drizzle, ESP32,
+                firmware basics.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-zinc-800 p-6">
+              <h3 className="text-lg font-semibold text-white">Visual</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                Graphic systems, posters, motion idents, short video edits with
+                a type first approach.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Achievements: card grid for breadth */}
+      <section id="achievements" className="border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <Reveal>
+            <SectionHeading
+              title="Achievements"
+              body="Competitions and hackathons that shaped how I ship under time pressure."
+            />
+          </Reveal>
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { title: "Hackathon finalist", body: "Built and demoed a working prototype in 48 hours." },
+              { title: "Design award", body: "Poster series selected in a campus showcase." },
+              { title: "IoT demo day", body: "Sensor node demo with live readings on stage." },
+            ].map((a) => (
+              <div key={a.title} className="rounded-2xl border border-zinc-800 p-6">
+                <h3 className="text-lg font-semibold text-white">{a.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{a.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact: one intent label everywhere */}
+      <section id="contact" className="border-t border-zinc-800">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Contact"
+              title="Start with a hello"
+              body="For internships, freelance visual work, or build collabs. Replies within a few days."
+            />
+          </Reveal>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <MagneticButton href="mailto:hello@example.com">Contact</MagneticButton>
+            <MagneticButton href="https://github.com" variant="ghost">
+              GitHub
+            </MagneticButton>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
