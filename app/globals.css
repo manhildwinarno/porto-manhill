@@ -122,9 +122,56 @@ body {
   color: transparent;
 }
 
-/* Hero character reveal */
+/* Hero: masked line reveal. The inner line is pre-offset below the
+   clip so the name never flashes before GSAP takes over. Reduced
+   motion skips the offset entirely and shows the name at rest. */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-top: 0.12em;
+  margin-top: -0.12em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-line-inner {
+    transform: translateY(115%);
+  }
+}
+
+/* Hero characters: hover wave. Each char lifts and flashes the rare
+   blue shock accent, neighbours lift a touch in sympathy. */
 .hero-char {
   display: inline-block;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.3s ease;
+}
+
+.hero-name:hover .hero-char:hover {
+  transform: translateY(-0.06em) scale(1.05);
+  color: #1e47fb;
+}
+
+.hero-name:hover .hero-char:hover + .hero-char,
+.hero-name:hover .hero-char:has(+ .hero-char:hover) {
+  transform: translateY(-0.03em);
+}
+
+/* Soft light that trails the cursor across the lime canvas. Purely
+   decorative, sits under the type, clipped to the hero. */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44rem;
+  height: 44rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0) 62%
+  );
+  pointer-events: none;
   will-change: transform;
 }
 

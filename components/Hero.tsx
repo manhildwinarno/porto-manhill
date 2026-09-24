@@ -9,10 +9,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 function Word({ text }: { text: string }) {
   return (
-    <span className="block overflow-hidden" aria-label={text}>
-      <span aria-hidden="true" className="inline-block">
+    <span className="hero-line" aria-label={text}>
+      <span className="hero-line-inner inline-block" aria-hidden="true">
         {text.split("").map((c, i) => (
-          <span key={i} className="hero-char inline-block">
+          <span key={i} className="hero-char">
             {c}
           </span>
         ))}
@@ -21,47 +21,83 @@ function Word({ text }: { text: string }) {
   );
 }
 
-// Full viewport lime hero, pure typographic. Giant name loads with
-// char stagger, then the whole block drifts and fades on scroll scrub.
-// No portrait, no wipe panels - bold editorial type only.
+// Centered typographic hero on lime canvas.
+// Motion layers:
+// 1. Entrance: both name lines slide up from behind masked bounds (expo.out).
+// 2. Cursor glow: soft radial highlight trails the cursor via quickTo.
+// 3. Hover wave: hovering individual characters lifts them with a blue flash.
+// 4. Scroll scrub: entire centered stack drifts up and fades smoothly on scroll.
+// Strict prefers-reduced-motion fallback degrades to a clean static poster.
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = root.current;
+    const g = glow.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Cursor glow tracking on fine pointers only (no React re-renders)
+    const isFine = window.matchMedia("(pointer: fine)").matches;
+    const isReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    let cleanupPointer: (() => void) | undefined;
+
+    if (g && isFine && !isReduced) {
+      const setX = gsap.quickTo(g, "x", { duration: 0.5, ease: "power3" });
+      const setY = gsap.quickTo(g, "y", { duration: 0.5, ease: "power3" });
+
+      const onMove = (e: MouseEvent) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left - g.offsetWidth / 2;
+        const y = e.clientY - r.top - g.offsetHeight / 2;
+        setX(x);
+        setY(y);
+        if (g.style.opacity !== "1") g.style.opacity = "1";
+      };
+
+      const onLeave = () => {
+        g.style.opacity = "0";
+      };
+
+      el.addEventListener("mousemove", onMove);
+      el.addEventListener("mouseleave", onLeave);
+      cleanupPointer = () => {
+        el.removeEventListener("mousemove", onMove);
+        el.removeEventListener("mouseleave", onLeave);
+      };
+    }
+
+    if (isReduced) return cleanupPointer;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".hero-char",
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1,
-          stagger: 0.035,
-          ease: "expo.out",
-          delay: 0.2,
-        },
-      );
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
 
-      gsap.fromTo(
+      tl.to(".hero-line-inner", {
+        y: "0%",
+        duration: 1,
+        stagger: 0.1,
+        delay: 0.15,
+      });
+
+      tl.fromTo(
         ".hero-fade",
-        { opacity: 0, y: 30 },
+        { opacity: 0, y: 20 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
-          stagger: 0.12,
+          duration: 0.7,
+          stagger: 0.08,
           ease: "power3.out",
-          delay: 0.8,
         },
+        "-=0.5",
       );
 
-      gsap.to(".hero-inner", {
-        yPercent: -15,
-        opacity: 0.05,
+      gsap.to(".hero-stack", {
+        yPercent: -18,
+        opacity: 0.06,
         ease: "none",
         scrollTrigger: {
           trigger: el,
@@ -72,13 +108,26 @@ export default function Hero() {
       });
     }, el);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      cleanupPointer?.();
+    };
   }, []);
 
   return (
-    <section ref={root} className="relative -mt-16 bg-[#CDF22B] text-black">
-      <div className="hero-inner relative z-10 mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-end px-4 pt-28 pb-16 md:px-8 md:pb-20">
-        <div className="hero-fade mb-4 inline-flex items-center gap-3 rounded-full border border-black/20 bg-black/5 px-4 py-2 backdrop-blur-sm">
+    <section
+      ref={root}
+      className="relative -mt-16 overflow-hidden bg-[#CDF22B] text-black"
+    >
+      {/* Cursor glow: trails the pointer across the lime canvas */}
+      <div
+        ref={glow}
+        aria-hidden="true"
+        className="hero-glow opacity-0 transition-opacity duration-500"
+      />
+
+      <div className="hero-stack relative z-10 mx-auto flex min-h-[100dvh] max-w-6xl flex-col items-center justify-center px-4 pt-20 pb-12 text-center md:px-8">
+        <div className="hero-fade mb-5 inline-flex items-center gap-2.5 rounded-full border border-black/20 bg-black/5 px-4 py-1.5 backdrop-blur-sm">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-black opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-black" />
@@ -88,30 +137,23 @@ export default function Hero() {
           </span>
         </div>
 
-        <h1 className="text-[19vw] font-bold leading-[0.8] tracking-tighter md:text-[15vw] lg:text-[13rem]">
+        <h1 className="hero-name text-[18vw] font-bold leading-[0.82] tracking-tighter md:text-[14vw] lg:text-[11.5rem]">
           <Word text="MANHILL" />
           <Word text="DWINARNO" />
         </h1>
 
-        <p className="hero-fade mt-6 text-sm font-medium uppercase tracking-widest opacity-70">
-          Software / Systems / Motion / Hardware
+        <p className="hero-fade mt-8 max-w-[42ch] text-lg font-medium leading-relaxed text-black/85 md:text-xl">
+          Student engineer and designer. Building software systems, kinetic
+          visuals, and physical prototypes that work.
         </p>
 
-        <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <p className="hero-fade max-w-[45ch] text-xl font-semibold leading-snug md:text-2xl">
-            I build software, visuals, and hardware that move.{" "}
-            <span className="opacity-70">
-              Three disciplines, one standard: it works and it looks right.
-            </span>
-          </p>
-          <div className="hero-fade flex flex-wrap gap-3">
-            <MagneticButton href="#contact" variant="black">
-              Contact
-            </MagneticButton>
-            <MagneticButton href="#work" variant="ink">
-              View Work
-            </MagneticButton>
-          </div>
+        <div className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-3">
+          <MagneticButton href="#contact" variant="black">
+            Contact
+          </MagneticButton>
+          <MagneticButton href="#work" variant="ink">
+            View Work
+          </MagneticButton>
         </div>
       </div>
     </section>
