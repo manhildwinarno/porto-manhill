@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
 import type { Project } from "@/lib/projects";
+
+gsap.registerPlugin(SplitText);
 
 const links = [
   { href: "#work", label: "WORK" },
@@ -19,12 +23,14 @@ const socials = [
 ];
 
 // Sticky header with a fullscreen overlay menu. The overlay cycles
-// project covers as background previews while links sit on top with a
-// straight lime strike on hover. Menu is a focus-managed dialog:
-// Escape closes, body scroll locks, first link takes focus.
+// project covers as background previews while nav links use GSAP
+// SplitText to push characters away from cursor on hover. Menu is a
+// focus-managed dialog: Escape closes, body scroll locks.
 export default function Navbar({ previews }: { previews: Project[] }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const navRef = useRef<HTMLDivElement>(null);
+  const splitsRef = useRef<SplitText[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,6 +55,67 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     );
     return () => window.clearInterval(id);
   }, [open, previews.length]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || !open) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    splitsRef.current.forEach((s) => s.revert());
+    splitsRef.current = [];
+
+    const linkEls = nav.querySelectorAll<HTMLElement>(".nav-link-text");
+    linkEls.forEach((el) => {
+      const split = SplitText.create(el, {
+        type: "chars",
+        charsClass: "nav-char",
+      });
+      splitsRef.current.push(split);
+
+      const chars = split.chars;
+      const parent = el.parentElement!;
+
+      const onEnter = (e: MouseEvent) => {
+        const rect = parent.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dirX = e.clientX - centerX > 0 ? 1 : -1;
+        const dirY = e.clientY - centerY > 0 ? 1 : -1;
+
+        gsap.fromTo(
+          chars,
+          { x: 0, y: 0, rotation: 0 },
+          {
+            x: (i) => gsap.utils.random(-15, 15) * dirX,
+            y: (i) => gsap.utils.random(-20, 20) * dirY,
+            rotation: (i) => gsap.utils.random(-8, 8),
+            duration: 0.4,
+            ease: "power3.out",
+            stagger: 0.012,
+          },
+        );
+      };
+
+      const onLeave = () => {
+        gsap.to(chars, {
+          x: 0,
+          y: 0,
+          rotation: 0,
+          duration: 0.5,
+          ease: "elastic.out(1, 0.5)",
+          stagger: 0.01,
+        });
+      };
+
+      parent.addEventListener("mouseenter", onEnter);
+      parent.addEventListener("mouseleave", onLeave);
+    });
+
+    return () => {
+      splitsRef.current.forEach((s) => s.revert());
+      splitsRef.current = [];
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 h-16">
@@ -120,17 +187,23 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             ))}
           </div>
 
-          {/* Giant nav links */}
-          <div className="flex flex-col justify-between">
+          {/* Giant nav links with character split hover */}
+          <div ref={navRef} className="flex flex-col justify-between">
             <ul className="flex flex-col gap-1">
               {links.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="strike-link text-5xl font-bold tracking-tighter text-white md:text-7xl"
+                    className="group block overflow-hidden py-1"
                   >
-                    {l.label}
+                    <span
+                      className="nav-link-text block text-5xl font-bold tracking-tighter text-white md:text-7xl"
+                      aria-hidden="true"
+                    >
+                      {l.label}
+                    </span>
+                    <span className="sr-only">{l.label}</span>
                   </Link>
                 </li>
               ))}

@@ -152,9 +152,14 @@ body {
   color: #1e47fb;
 }
 
-.hero-name:hover .hero-char:hover + .hero-char,
 .hero-name:hover .hero-char:has(+ .hero-char:hover) {
   transform: translateY(-0.03em);
+}
+
+/* Nav menu link characters: radial push on hover via GSAP SplitText */
+.nav-char {
+  display: inline-block;
+  will-change: transform;
 }
 
 /* Soft light that trails the cursor across the lime canvas. Purely
