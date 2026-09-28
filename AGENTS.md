@@ -42,7 +42,7 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 - Single long home, no `/work` index. Order: lime hero with MANHILL DWINARNO → manifesto strip → skills marquee + featured row → discipline sections → About/Education/Skills → Achievements (fanned cards) → lime Contact closer → footer with skills strip.
 - Hero is full-viewport lime with kinetic name type (char stagger + scroll-scrub exit). Lime owns ~60% of viewport (hero, work band, Visual, About, contact, footer).
 - The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Featured covers sit in a static row below it.
-- Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log).
+- Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log). Active frontend taste skill: `design-taste-frontend` only — do NOT use `design-taste-frontend-v1`, `gpt-taste`, `high-end-visual-design`, `industrial-brutalist-ui`, `minimalist-ui`, `ui-ux-pro-max`, or `frontend-design` for this project (they conflict with the locked bold/lime-dominant/kinetic-type direction).
 - Every published project gets a slug URL + Cloudinary OG cover. Drafts are never public.
 - Analytics = external Vercel Analytics only; no in-dashboard analytics view.
 - Media = paste Cloudinary URL + numeric order field in admin. No upload widget, no binaries in Postgres, gallery honors explicit order.
