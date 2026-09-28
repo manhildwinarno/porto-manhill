@@ -6,7 +6,7 @@ import WorkFilter from "@/components/WorkFilter";
 import WowStrip from "@/components/WowStrip";
 import Reveal from "@/components/Reveal";
 import Hero from "@/components/Hero";
-import Manifesto from "@/components/Manifesto";
+import ManifestoStrip from "@/components/ManifestoStrip";
 import DriftWord from "@/components/DriftWord";
 import MagneticButton from "@/components/MagneticButton";
 import FanStack from "@/components/FanStack";
@@ -22,8 +22,8 @@ export default function Home() {
     <div id="top">
       <Hero />
 
-      {/* Statement: narrative rhythm between hero and proof */}
-      <Manifesto />
+      {/* Manifesto strip: flows directly into WowStrip with no gap */}
+      <ManifestoStrip />
 
       {/* Wow: skills marquee plus featured proof row */}
       <section id="wow" aria-label="Skills and featured work" className="bg-black">

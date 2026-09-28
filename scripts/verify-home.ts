@@ -30,6 +30,7 @@ const requiredFiles = [
   "components/SmoothScroll.tsx",
   "components/Gallery.tsx",
   "components/Hero.tsx",
+  "components/ManifestoStrip.tsx",
   "components/DriftWord.tsx",
 ];
 for (const f of requiredFiles) check(`file exists: ${f}`, existsSync(`${root}/${f}`));

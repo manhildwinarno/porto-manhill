@@ -86,9 +86,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
           chars,
           { x: 0, y: 0, rotation: 0 },
           {
-            x: (i) => gsap.utils.random(-15, 15) * dirX,
-            y: (i) => gsap.utils.random(-20, 20) * dirY,
-            rotation: (i) => gsap.utils.random(-8, 8),
+            x: () => gsap.utils.random(-15, 15) * dirX,
+            y: () => gsap.utils.random(-20, 20) * dirY,
+            rotation: () => gsap.utils.random(-8, 8),
             duration: 0.4,
             ease: "power3.out",
             stagger: 0.012,

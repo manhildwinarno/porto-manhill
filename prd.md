@@ -59,7 +59,7 @@ A bold, experimental, lime-dominant portfolio with lime-green primary identity a
 
 - Top-level disciplines: Engineering / Visual / Physical. Academic and Competition are context tags, not sections.
 - Tag vocab v1 (controlled): Engineering craft — Software, Web, AI, Systems; Visual craft — Graphic (includes Poster), Motion, Video; Physical craft — IoT, Electronics, Product (includes Prototype); Context — Academic, Competition, Personal, Team. Stack/tools is a separate free-form field, not tags.
-- Home v1: single long home, no separate work index. Order: lime hero with name → skills marquee + featured row → full discipline sections → About/Education/Skills → Achievements → lime Contact closer. Lime owns hero, work filter band, Visual and About sections, and contact (roughly half the page); black stays the depth canvas for grids and reading. Per-project detail pages exist alongside home.
+- Home v1: single long home, no separate work index. Order: lime hero with name → manifesto strip → skills marquee + featured row → full discipline sections → About/Education/Skills → Achievements → lime Contact closer. Lime owns hero, manifesto strip, work filter band, Visual and About sections, and contact (roughly half the page); black stays the depth canvas for grids and reading. Per-project detail pages exist alongside home.
 
 ### Content and case model
 
