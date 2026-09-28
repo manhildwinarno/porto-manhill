@@ -69,7 +69,7 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - Fullscreen menu: giant stacked links, lime strike-through on hover (scribble style)
 - Cycling background preview (blurred project images)
 
-**Our adaptation**: same fullscreen + giant links, straight lime bar strike (not scribble), cycling project thumbnails with blur.
+**Our adaptation**: same fullscreen + giant links, character-scatter hover via GSAP SplitText (radial push, elastic return), cycling project thumbnails with blur.
 
 ## Motion Mechanics (interaction notes + GSAP plan)
 
@@ -87,7 +87,9 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 - **Manifesto rise**: word-by-word stagger from below (yPercent 30 → 0, 0.08s stagger)
 - **Notch pop**: card notch tab scales from 0.9 → 1 on viewport entry
 - **Fan tilt**: Achievements cards rotate(-2 to 2deg), scrub-straighten on scroll proximity
-- **Menu link strike**: CSS scaleX 0 → 1 on hover for lime bar (no drawSVG)
+- **Menu link character-scatter**: GSAP SplitText radial push on cursor entry (±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text)
+- **Directional scroll reveal**: content blocks enter from off-viewport on an axis-specific direction (right-to-left for image clusters, bottom-up as default) at their scroll trigger point - distinct from the existing card stagger opacity reveal. Vary entry axis per section type: project cards bottom-up, gallery images side-in.
+- **Background color scrub**: section background transitions gradually along scroll progress (black canvas warming toward a lime-tinted dark tone at discipline section boundaries, scoped strictly to locked lime/black tokens without introducing new hues).
 - **Gallery highlight pulse**: lime circle badge scale loop (1 → 1.15 → 1, 2s ease-in-out infinite)
 - **Footer headline char reveal**: similar to hero, smaller stagger (0.03s)
 
@@ -95,7 +97,9 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 | Their mechanic | Our version | Why different |
 |---|---|---|
 | Lime hover tint on images | Scale 1.05 + brightness 1.1 | Avoid identical lime overlay use |
-| Scribble strike-through | Straight lime bar scaleX | No hand-drawn SVG mimicry |
+| Scribble strike-through | Character-scatter radial push (GSAP SplitText) | Completely different mechanic class (radial dispersion vs line effect), not a line-effect variant |
+| Uniform scroll entry direction | Directional scroll reveal (axis-specific) | Varies per section type (cards bottom-up, gallery side-in) for intentional rhythm vs uniform entry |
+| Multi-hue background scrub | Background color scrub (lime/black locked) | Scoped strictly to existing lime/black tokens without introducing new hues |
 | Partner logo marquee | Skill labels marquee | Different content domain |
 | Helmet portrait motif | Pure kinetic type hero, no image | No face in hero, type-first identity |
 | Numbered gallery badge (plain circle) | Lime stroke circle + index | Visual weight adjusted |
@@ -122,7 +126,7 @@ New bespoke:
 - `ManifestoStrip` — italic keyword highlighting, word-stagger reveal
 - `NotchedCard` — replaces current ProjectCard implementation
 - `FanStack` — Achievements as fanned tilted cards with scrub-straighten
-- `HamburgerMenu` — fullscreen with giant links + strike + cycling bg
+- `HamburgerMenu` — fullscreen with giant links + character-scatter hover + cycling bg
 - `FooterMarquee` — duplicate WowStrip logic, skills at bottom
 
 ## Accessibility Checks

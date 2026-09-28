@@ -85,7 +85,7 @@ A bold, experimental, lime-dominant portfolio with lime-green primary identity a
 
 ### Motion and interaction v1
 
-- Curated GSAP-led set: Lenis smooth scroll, hero character stagger plus scroll-scrub exit, scroll-scrubbed drifting outlined section words, stagger reveals on cards, infinite skills marquee with pause on hover, magnetic buttons on fine pointers only, image reveals, page transitions, interactive cards, fullscreen galleries. Explicitly out: horizontal-scroll mazes, global custom cursor, command palette/keyboard navigation, easter eggs.
+- Curated GSAP-led set: Lenis smooth scroll, hero character stagger plus scroll-scrub exit, scroll-scrubbed drifting outlined section words, stagger reveals on cards, directional scroll reveal (axis-specific: cards bottom-up, gallery side-in), background color scrub along scroll progress (black canvas to lime-tinted dark tone at discipline boundaries, locked lime/black tokens only), fanned card scrub-tilt on Achievements, infinite skills marquee with pause on hover, magnetic buttons on fine pointers only, image reveals, page transitions, interactive cards, fullscreen galleries with Dialog focus trap, menu link character-scatter hover (GSAP SplitText, radial push on cursor entry ±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text), cycling nav background. Explicitly out: horizontal-scroll mazes, global custom cursor, command palette/keyboard navigation, easter eggs.
 - Every motion ships with `prefers-reduced-motion` handling and a mobile fallback that preserves content and CTA reachability.
 
 ### SEO, sharing, analytics
@@ -143,3 +143,4 @@ A bold, experimental, lime-dominant portfolio with lime-green primary identity a
 15. Hero = full-viewport lime, MANHILL DWINARNO kinetic type with GSAP stagger + scrub, dials at 9 / 8 / 4
 16. Sections = lime/black color-block storytelling with scrub-drifting outlined section words
 17. UI primitives = shadcn/ui for a11y-heavy components only (button, badge, dialog, tabs, accordion, input, select, checkbox); kinetic/brand components stay bespoke
+18. Nav hover revised from lime strike-through to character-scatter (SplitText) — approved retroactively after implementation, commit 65a701d.

@@ -141,7 +141,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="relative z-50 grid h-12 w-12 place-items-center rounded-xl bg-white text-black transition-transform hover:-translate-y-0.5"
+            className="relative z-50 grid h-12 w-12 place-items-center rounded-xl bg-white text-black transition-transform hover:-translate-y-0.5 cursor-pointer"
           >
             {open ? (
               <span className="text-xl leading-none">x</span>

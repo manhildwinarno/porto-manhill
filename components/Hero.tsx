@@ -132,17 +132,17 @@ export default function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-black opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-black" />
           </span>
-          <span className="text-xs font-semibold uppercase tracking-wider">
+          <span className="text-xs font-semibold uppercase tracking-wider cursor-default">
             Available for internships and builds 2026
           </span>
         </div>
 
-        <h1 className="hero-name text-[18vw] font-bold leading-[0.82] tracking-tighter md:text-[14vw] lg:text-[11.5rem]">
+        <h1 className="hero-name text-[18vw] font-bold leading-[0.82] tracking-tighter md:text-[14vw] lg:text-[11.5rem] cursor-pointer">
           <Word text="MANHILL" />
           <Word text="DWINARNO" />
         </h1>
 
-        <p className="hero-fade mt-8 max-w-[42ch] text-lg font-medium leading-relaxed text-black/85 md:text-xl">
+        <p className="hero-fade mt-8 max-w-[42ch] text-lg font-medium leading-relaxed text-black/85 md:text-xl cursor-default">
           Student engineer and designer. Building software systems, kinetic
           visuals, and physical prototypes that work.
         </p>
