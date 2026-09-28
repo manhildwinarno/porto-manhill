@@ -5,6 +5,7 @@ import ProjectCard from "@/components/ProjectCard";
 import WorkFilter from "@/components/WorkFilter";
 import WowStrip from "@/components/WowStrip";
 import Reveal from "@/components/Reveal";
+import DirectionalReveal from "@/components/DirectionalReveal";
 import Hero from "@/components/Hero";
 import ManifestoStrip from "@/components/ManifestoStrip";
 import DriftWord from "@/components/DriftWord";
@@ -38,9 +39,9 @@ export default function Home() {
           </Reveal>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {featured.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 90}>
+              <DirectionalReveal key={p.slug} direction="up" delay={i * 100}>
                 <ProjectCard project={p} />
-              </Reveal>
+              </DirectionalReveal>
             ))}
           </div>
         </div>

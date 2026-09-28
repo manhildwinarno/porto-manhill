@@ -232,6 +232,20 @@ body {
   width: 100%;
 }
 
+/* Directional scroll reveal: axis-specific entry */
+.directional-reveal {
+  opacity: 0;
+  transform: var(--reveal-transform);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.directional-reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -240,6 +254,11 @@ body {
     animation: none;
   }
   .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .directional-reveal {
     opacity: 1;
     transform: none;
     transition: none;
