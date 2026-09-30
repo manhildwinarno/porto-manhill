@@ -68,3 +68,16 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 - Every motion needs a `prefers-reduced-motion` fallback and a mobile path where content + Contact/Resume/GitHub CTAs still work.
 - Palette: lime `#CDF22B` dominant (~60% viewport), black `#000000` canvas, white text, blue `#1E47FB` as rare surprise accent. Bold experimental, never at the cost of readability or LCP.
 - Differentiation from landonorris.com (see `docs/design.md`): character-scatter is a fundamentally different mechanic (radial dispersion) vs their scribble-line hover, not just a styling variation; directional scroll reveal varies entry axis per section type vs their uniform entry; background color scrub scoped to locked lime/black tokens without introducing new hues; scale+brightness hover not lime tint overlay; single sans family not serif mixing; pure kinetic type hero not portrait motif; skills not partner logos.
+
+## Pre/Post-Build Spec Compliance
+
+**BEFORE building any visual/motion component:**
+- Re-read the relevant section of `docs/design.md` in full (not from memory of earlier sessions) — layout pattern, exact motion values, differentiation rationale.
+- Confirm which taste-layer skill is active: `design-taste-frontend` ONLY, per the consolidation decision already locked. Do not let any other installed skill (`industrial-brutalist-ui`, `minimalist-ui`, or others) influence this build even if triggered automatically.
+
+**AFTER building any visual/motion component:**
+- Self-check against `docs/design.md` line by line: color usage, typography, exact motion parameters (easing curve, duration, stagger) — not approximate, the literal documented values.
+- Explicitly list in your response any place where you deviated from spec and why — deviations must be flagged, never silent.
+- Run Playwright screenshot verification (desktop + mobile + reduced-motion) before reporting the section as done.
+
+**If a build seems to require deviating from the spec** (e.g. a documented value doesn't work well in practice), STOP and ask before proceeding — do not silently substitute your own judgment for the locked spec.
