@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/projects";
@@ -13,10 +16,31 @@ type Props = {
 // notch. Adapted from the helmet gallery pattern: cards with clean
 // borders plus a year badge that sits on the border edge.
 export default function ProjectCard({ project, tone = "dark" }: Props) {
+  const notchRef = useRef<HTMLDivElement>(null);
   const onLime = tone === "lime";
   const notchBg = onLime ? "#CDF22B" : "#000000";
   const notchLine = onLime ? "rgba(0,0,0,0.3)" : "#27272a";
   const borderDefault = onLime ? "rgba(0,0,0,0.15)" : "#27272a";
+
+  useEffect(() => {
+    const el = notchRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.style.transition = "transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          el.style.transform = "scale(1)";
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    el.style.transform = "scale(0.85)";
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <Link
@@ -57,6 +81,7 @@ export default function ProjectCard({ project, tone = "dark" }: Props) {
 
         {/* Notched tab: sits on border edge, background matches section */}
         <div
+          ref={notchRef}
           className="notch-tab text-sm font-bold transition-transform group-hover:-translate-y-1"
           style={{
             background: notchBg,

@@ -136,12 +136,12 @@ export default function Home() {
           </Reveal>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <DirectionalReveal direction="up" delay={0}>
-              <div className="rounded-3xl border-2 border-black/15 bg-black p-8 transition-all hover:border-black/30 hover:shadow-2xl">
-                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#CDF22B]">
-                  <span className="text-lg font-bold text-black">📚</span>
+              <div className="group relative rounded-3xl border-2 border-[#CDF22B] bg-black p-8 transition-all hover:shadow-[0_0_40px_rgba(205,242,43,0.3)]">
+                <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#CDF22B]">
+                  <span className="text-xl font-bold text-black">📚</span>
                 </div>
-                <h3 className="text-lg font-semibold text-white">Education</h3>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                <h3 className="text-xl font-bold text-white">Education</h3>
+                <p className="mt-4 text-sm leading-relaxed text-zinc-300">
                   University studies with coursework across software, systems,
                   and design. Academic projects ship as Engineering or Physical
                   cases.
@@ -149,24 +149,24 @@ export default function Home() {
               </div>
             </DirectionalReveal>
             <DirectionalReveal direction="up" delay={100}>
-              <div className="rounded-3xl border-2 border-black/15 bg-white p-8 transition-all hover:border-black/30 hover:shadow-2xl">
-                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black">
-                  <span className="text-lg font-bold text-[#CDF22B]">⚡</span>
+              <div className="rounded-3xl border-2 border-black/20 bg-white p-8 transition-all hover:border-black/40 hover:shadow-xl">
+                <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-black">
+                  <span className="text-xl font-bold text-[#CDF22B]">⚡</span>
                 </div>
-                <h3 className="text-lg font-semibold text-black">Build</h3>
-                <p className="mt-3 text-sm leading-relaxed text-black/80">
+                <h3 className="text-xl font-bold text-black">Build</h3>
+                <p className="mt-4 text-sm leading-relaxed text-black/80">
                   Next.js, React, TypeScript, Tailwind, Neon, Drizzle, ESP32,
                   firmware basics.
                 </p>
               </div>
             </DirectionalReveal>
             <DirectionalReveal direction="up" delay={200}>
-              <div className="rounded-3xl border-2 border-black/15 bg-black p-8 transition-all hover:border-black/30 hover:shadow-2xl">
-                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#CDF22B]">
-                  <span className="text-lg font-bold text-black">🎨</span>
+              <div className="rounded-3xl border-2 border-zinc-800 bg-black p-8 transition-all hover:border-zinc-600 hover:shadow-xl">
+                <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#CDF22B]">
+                  <span className="text-xl font-bold text-black">🎨</span>
                 </div>
-                <h3 className="text-lg font-semibold text-white">Visual</h3>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                <h3 className="text-xl font-bold text-white">Visual</h3>
+                <p className="mt-4 text-sm leading-relaxed text-zinc-300">
                   Graphic systems, posters, motion idents, short video edits
                   with a type first approach.
                 </p>

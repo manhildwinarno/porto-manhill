@@ -45,11 +45,7 @@ export default function Footer() {
           duration: 0.8,
           stagger: 0.03,
           ease: "expo.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          },
+          delay: 0.2,
         },
       );
     }, el);
@@ -88,17 +84,11 @@ export default function Footer() {
               ref={headlineRef}
               className="text-5xl font-bold leading-tight tracking-tighter text-white md:text-7xl"
             >
-              <span className="block overflow-hidden">
-                <span className="inline-block">{splitText("BUILD.")}</span>
-              </span>
+              {splitText("BUILD.")}
               <br />
-              <span className="block overflow-hidden">
-                <span className="inline-block">{splitText("DESIGN.")}</span>
-              </span>
+              {splitText("DESIGN.")}
               <br />
-              <span className="block overflow-hidden text-[#CDF22B]">
-                <span className="inline-block">{splitText("DELIVER.")}</span>
-              </span>
+              <span className="text-[#CDF22B]">{splitText("DELIVER.")}</span>
             </h2>
           </div>
 

@@ -30,13 +30,11 @@ export default function FanStack({ items }: { items: FanItem[] }) {
       const mid = (cards.length - 1) / 2;
       cards.forEach((card, i) => {
         const offset = i - mid;
-        const tilt = offset * -2;
-        // Set initial rotation immediately
-        gsap.set(card, { rotation: tilt });
+        const tilt = offset * -4.5;
+        gsap.set(card, { rotation: tilt, transformOrigin: "center center" });
       });
 
-      // Create scrub animation
-      const scrub = gsap.to(cards, {
+      gsap.to(cards, {
         rotation: 0,
         ease: "none",
         scrollTrigger: {
@@ -46,9 +44,6 @@ export default function FanStack({ items }: { items: FanItem[] }) {
           scrub: 1,
         },
       });
-
-      // Return function to kill scrub
-      return () => scrub.scrollTrigger?.kill();
     }, el);
 
     return () => ctx.revert();
