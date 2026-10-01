@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function SmoothScroll() {
   useEffect(() => {
@@ -21,6 +18,7 @@ export default function SmoothScroll() {
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
+      ScrollTrigger.refresh();
     })();
     return () => {
       cancelAnimationFrame(raf);

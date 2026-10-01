@@ -21,16 +21,17 @@ const socials = [
   { href: "mailto:hello@example.com", label: "Email" },
 ];
 
-// Footer with giant headline, sitemap columns, skills strip at bottom,
-// and a thin lime accent frame. Adapted from the partner marquee
-// pattern: brand identity statement plus logo strip, but replaced
-// with skills labels to stay consistent with #wow marquee content.
-// Headline has character-stagger reveal per design.md (0.03s stagger).
+// Footer per design.md: massive centered headline with char stagger reveal,
+// large abstract lime graphic centerpiece (~400px outlined monogram or layered shapes),
+// 2-column nav grid below, scrolling skills marquee at bottom, lime frame 3 sides.
 export default function Footer() {
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const centerpieceRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = headlineRef.current;
+    const centerpiece = centerpieceRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -42,15 +43,59 @@ export default function Footer() {
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.8,
+          duration: 1,
           stagger: 0.03,
           ease: "expo.out",
-          delay: 0.2,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 90%",
+            once: true,
+          },
         },
       );
+
+      // Centerpiece fade+scale after headline
+      if (centerpiece) {
+        gsap.fromTo(
+          centerpiece,
+          { scale: 0.95, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 1,
+            ease: "expo.out",
+            delay: 0.4,
+            scrollTrigger: {
+              trigger: el,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      }
     }, el);
 
     return () => ctx.revert();
+  }, []);
+
+  // Marquee loop
+  useEffect(() => {
+    const marquee = marqueeRef.current;
+    if (!marquee) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const content = marquee.querySelector(".marquee-content");
+    if (!content) return;
+
+    const clone = content.cloneNode(true) as HTMLElement;
+    marquee.appendChild(clone);
+
+    gsap.to([content, clone], {
+      x: "-100%",
+      duration: 60,
+      ease: "none",
+      repeat: -1,
+    });
   }, []);
 
   const splitText = (text: string) =>
@@ -61,95 +106,114 @@ export default function Footer() {
     ));
 
   return (
-    <footer className="relative border-t border-zinc-800 bg-black">
+    <footer className="relative bg-black">
       {/* Lime accent frame on three sides */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-full w-1 bg-[#CDF22B]"
+        className="pointer-events-none absolute left-0 top-0 h-full w-[2px] bg-[#CDF22B]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-0 h-full w-1 bg-[#CDF22B]"
+        className="pointer-events-none absolute right-0 top-0 h-full w-[2px] bg-[#CDF22B]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 h-1 w-full bg-[#CDF22B]"
+        className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full bg-[#CDF22B]"
       />
 
-      <div className="mx-auto max-w-[1600px] px-4 md:px-8">
-        {/* Headline + columns */}
-        <div className="grid gap-12 py-16 md:grid-cols-2 md:py-24">
+      <div className="mx-auto max-w-[1600px] px-4 py-16 md:px-8 md:py-24">
+        {/* Massive centered headline */}
+        <h2
+          ref={headlineRef}
+          className="mx-auto mb-12 max-w-5xl text-center text-6xl font-bold leading-[1.1] tracking-tighter text-white md:mb-16 md:text-8xl lg:text-9xl"
+        >
+          {splitText("BUILD.")}
+          <br />
+          {splitText("DESIGN.")}
+          <br />
+          <span className="text-[#CDF22B]">{splitText("DELIVER.")}</span>
+        </h2>
+
+        {/* Large abstract lime graphic centerpiece: outlined "M" monogram */}
+        <div
+          ref={centerpieceRef}
+          aria-hidden="true"
+          className="mx-auto mb-16 flex h-[300px] w-[300px] items-center justify-center md:mb-24 md:h-[400px] md:w-[400px]"
+        >
+          <svg
+            viewBox="0 0 200 200"
+            className="h-full w-full"
+            fill="none"
+            stroke="#CDF22B"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {/* Abstract layered rectangles with outlined "M" negative space */}
+            <rect x="20" y="40" width="160" height="120" rx="8" opacity="0.3" />
+            <rect x="30" y="50" width="140" height="100" rx="6" opacity="0.5" />
+            {/* "M" shape with geometric construction */}
+            <path d="M 60 140 L 60 80 L 100 120 L 140 80 L 140 140" strokeWidth="6" />
+          </svg>
+        </div>
+
+        {/* 2-column nav grid */}
+        <div className="mx-auto mb-16 grid max-w-4xl gap-12 md:mb-24 md:grid-cols-2">
           <div>
-            <h2
-              ref={headlineRef}
-              className="text-5xl font-bold leading-tight tracking-tighter text-white md:text-7xl"
-            >
-              {splitText("BUILD.")}
-              <br />
-              {splitText("DESIGN.")}
-              <br />
-              <span className="text-[#CDF22B]">{splitText("DELIVER.")}</span>
-            </h2>
+            <p className="mb-6 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              Pages
+            </p>
+            <ul className="space-y-3">
+              {mainLinks.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className="text-4xl font-bold text-white transition-colors hover:text-[#CDF22B] md:text-6xl"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+          <div className="text-right">
+            <p className="mb-6 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              Follow on
+            </p>
+            <ul className="space-y-3">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    className="text-2xl font-semibold text-white transition-colors hover:text-[#CDF22B] md:text-3xl"
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-          <div className="grid gap-8 sm:grid-cols-2">
-            <div>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                Sitemap
-              </p>
-              <ul className="space-y-2">
-                {mainLinks.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="text-sm text-zinc-300 transition-colors hover:text-[#CDF22B]"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                Connect
-              </p>
-              <ul className="space-y-2">
-                {socials.map((s) => (
-                  <li key={s.label}>
-                    <a
-                      href={s.href}
-                      className="text-sm text-zinc-300 transition-colors hover:text-[#CDF22B]"
-                    >
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+        {/* Scrolling skills marquee */}
+        <div className="relative overflow-hidden border-t border-[#CDF22B] py-8">
+          <div ref={marqueeRef} className="flex whitespace-nowrap">
+            <div className="marquee-content flex items-center gap-12">
+              {skills.map((s, i) => (
+                <span
+                  key={i}
+                  className="text-4xl font-bold uppercase tracking-wider text-[#CDF22B] md:text-6xl"
+                >
+                  {s}
+                </span>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Skills strip */}
-        <div className="border-t border-zinc-800 py-8">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-zinc-500">
-            What I do
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {skills.map((s) => (
-              <span
-                key={s}
-                className="rounded-full border border-zinc-800 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"
-              >
-                {s}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="border-t border-zinc-800 py-6">
-          <p className="text-xs text-zinc-500">
+        {/* Micro legal */}
+        <div className="mt-8 text-center">
+          <p className="text-[11px] text-zinc-600">
             © {new Date().getFullYear()} Manhill Dwinarno. Engineer × Designer.
           </p>
         </div>
