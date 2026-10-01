@@ -76,10 +76,10 @@ export default function About() {
               ref={(node) => { cardsRef.current[i] = node; }}
               className={`about-card group absolute w-full md:w-[46%] lg:w-[30%] ${
                 i === 0
-                  ? "left-0 top-0 md:left-[2%]"
+                  ? "left-0 top-0 md:left-[2%] md:top-[40px]"
                   : i === 1
-                    ? "left-0 top-[280px] md:left-[48%] md:top-[40px]"
-                    : "left-0 top-[560px] md:left-[22%] md:top-[240px] lg:left-[64%] lg:top-0"
+                    ? "left-0 top-[280px] md:left-[38%] md:top-[200px]"
+                    : "left-0 top-[560px] md:left-[20%] md:top-[420px] lg:left-[68%] lg:top-[20px]"
               }`}
             >
               <div
