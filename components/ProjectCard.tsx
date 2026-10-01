@@ -35,7 +35,7 @@ export default function ProjectCard({ project, tone = "dark" }: Props) {
           alt={`${project.title} cover`}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          className="object-cover transition-transform duration-700 group-hover:scale-105 group-hover:brightness-110"
         />
       </div>
 
@@ -75,6 +75,7 @@ export default function ProjectCard({ project, tone = "dark" }: Props) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-3xl border-2 border-[#CDF22B] opacity-0 transition-opacity group-hover:opacity-100"
       />
+
     </Link>
   );
 }

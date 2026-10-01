@@ -30,19 +30,25 @@ export default function FanStack({ items }: { items: FanItem[] }) {
       const mid = (cards.length - 1) / 2;
       cards.forEach((card, i) => {
         const offset = i - mid;
-        const tilt = offset * -2.2;
+        const tilt = offset * -2;
+        // Set initial rotation immediately
         gsap.set(card, { rotation: tilt });
-        gsap.to(card, {
-          rotation: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            end: "center 55%",
-            scrub: 1,
-          },
-        });
       });
+
+      // Create scrub animation
+      const scrub = gsap.to(cards, {
+        rotation: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 85%",
+          end: "center 55%",
+          scrub: 1,
+        },
+      });
+
+      // Return function to kill scrub
+      return () => scrub.scrollTrigger?.kill();
     }, el);
 
     return () => ctx.revert();
@@ -57,7 +63,7 @@ export default function FanStack({ items }: { items: FanItem[] }) {
         <article
           key={a.title}
           className="fan-card group relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 transition-colors hover:border-[#CDF22B]"
-          style={{ transformOrigin: "center bottom" }}
+          style={{ transformOrigin: "center center" }}
         >
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-lg font-semibold text-white">{a.title}</h3>

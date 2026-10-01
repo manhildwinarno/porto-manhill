@@ -77,7 +77,7 @@ export default function WorkFilter({
               <DirectionalReveal
                 key={`${t}-${p.slug}`}
                 direction="up"
-                delay={i * 80}
+                delay={i * 90}
               >
                 <ProjectCard project={p} tone={tone} />
               </DirectionalReveal>

@@ -89,7 +89,7 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 - **Fan tilt**: Achievements cards rotate(-2 to 2deg), scrub-straighten on scroll proximity
 - **Menu link character-scatter**: GSAP SplitText radial push on cursor entry (±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text)
 - **Directional scroll reveal**: content blocks enter from off-viewport on an axis-specific direction (right-to-left for image clusters, bottom-up as default) at their scroll trigger point - distinct from the existing card stagger opacity reveal. Vary entry axis per section type: project cards bottom-up, gallery images side-in.
-- **Background color scrub**: section background transitions gradually along scroll progress (black canvas warming toward a lime-tinted dark tone at discipline section boundaries, scoped strictly to locked lime/black tokens without introducing new hues).
+- **Background color scrub**: section background transitions gradually along scroll progress (black canvas warming toward an intermediate tone derived from the lime token at discipline section boundaries, no new hues).
 - **Gallery highlight pulse**: lime circle badge scale loop (1 → 1.15 → 1, 2s ease-in-out infinite)
 - **Footer headline char reveal**: similar to hero, smaller stagger (0.03s)
 
@@ -99,7 +99,7 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 | Lime hover tint on images | Scale 1.05 + brightness 1.1 | Avoid identical lime overlay use |
 | Scribble strike-through | Character-scatter radial push (GSAP SplitText) | Completely different mechanic class (radial dispersion vs line effect), not a line-effect variant |
 | Uniform scroll entry direction | Directional scroll reveal (axis-specific) | Varies per section type (cards bottom-up, gallery side-in) for intentional rhythm vs uniform entry |
-| Multi-hue background scrub | Background color scrub (lime/black locked) | Scoped strictly to existing lime/black tokens without introducing new hues |
+| Multi-hue background scrub | Background color scrub (lime/black derived) | Intermediate tone derived from lime token without introducing new hues |
 | Partner logo marquee | Skill labels marquee | Different content domain |
 | Helmet portrait motif | Pure kinetic type hero, no image | No face in hero, type-first identity |
 | Numbered gallery badge (plain circle) | Lime stroke circle + index | Visual weight adjusted |

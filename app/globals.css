@@ -132,9 +132,16 @@ body {
   margin-top: -0.12em;
 }
 
+/* Hero character initial offset: 110% yPercent per design.md spec.
+   Characters are pre-offset below the .hero-line clip so the name
+   never flashes before GSAP animates them up. The .hero-ready class
+   is added after entrance completes to allow hover wave to take over. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-line-inner {
-    transform: translateY(115%);
+  .hero-char {
+    transform: translateY(110%);
+  }
+  .hero-ready .hero-char {
+    transform: none;
   }
 }
 
@@ -208,6 +215,17 @@ body {
   border-top: 1px solid var(--notch-line, #27272a);
   border-top-left-radius: 0.75rem;
   background: var(--notch-bg, #000000);
+  transform: scale(0.9);
+  animation: notch-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes notch-pop {
+  from { transform: scale(0.9); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch-tab { animation: none; transform: scale(1); }
 }
 
 /* Menu link strike: straight lime bar, drawn on hover */
@@ -246,6 +264,28 @@ body {
   transform: none;
 }
 
+/* Gallery highlight pulse: lime circle badge scale loop per design.md */
+.gallery-index-badge {
+  animation: gallery-pulse 2s ease-in-out infinite;
+}
+
+@keyframes gallery-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* Footer headline character reveal: per design.md 0.03s stagger */
+.footer-char {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-char {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -265,6 +305,9 @@ body {
   }
   .strike-link::after {
     transition: none;
+  }
+  .gallery-index-badge {
+    animation: none;
   }
 }
 

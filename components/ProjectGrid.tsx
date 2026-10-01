@@ -1,6 +1,6 @@
 import type { Project } from "@/lib/projects";
 import ProjectCard from "./ProjectCard";
-import Reveal from "./Reveal";
+import DirectionalReveal from "./DirectionalReveal";
 
 type Props = {
   projects: Project[];
@@ -12,7 +12,11 @@ type Props = {
 function Card({ project, index, stagger, tone }: { project: Project; index: number; stagger: boolean; tone: "dark" | "lime" }) {
   const card = <ProjectCard project={project} tone={tone} />;
   if (!stagger) return card;
-  return <Reveal delay={index * 90}>{card}</Reveal>;
+  return (
+    <DirectionalReveal direction="up" delay={index * 90}>
+      {card}
+    </DirectionalReveal>
+  );
 }
 
 export default function ProjectGrid({ projects, layout = "grid", stagger = false, tone = "dark" }: Props) {

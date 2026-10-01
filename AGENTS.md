@@ -42,7 +42,7 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 - Single long home, no `/work` index. Order: lime hero with MANHILL DWINARNO → manifesto strip → skills marquee + featured row → discipline sections → About/Education/Skills → Achievements (fanned cards) → lime Contact closer → footer with skills strip.
 - Hero is full-viewport lime with kinetic name type (char stagger + scroll-scrub exit). Lime owns ~60% of viewport (hero, work band, Visual, About, contact, footer).
 - The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Featured covers sit in a static row below it.
-- Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log). Active frontend taste skill: `design-taste-frontend` only — do NOT use `design-taste-frontend-v1`, `gpt-taste`, `high-end-visual-design`, `industrial-brutalist-ui`, `minimalist-ui`, `ui-ux-pro-max`, or `frontend-design` for this project (they conflict with the locked bold/lime-dominant/kinetic-type direction).
+- Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log). Active frontend skill: `design-taste-frontend` only.
 - Every published project gets a slug URL + Cloudinary OG cover. Drafts are never public.
 - Analytics = external Vercel Analytics only; no in-dashboard analytics view.
 - Media = paste Cloudinary URL + numeric order field in admin. No upload widget, no binaries in Postgres, gallery honors explicit order.
@@ -62,7 +62,7 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 
 ## Motion + visual (curated set only)
 
-- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + scroll-scrub exit, manifesto word stagger, scrub-drifting outlined section words (`DriftWord`), stagger card reveals with notch pop, directional scroll reveal (axis-specific entry: project cards bottom-up, gallery images side-in), background color scrub along scroll progress (black canvas warming toward a lime-tinted dark tone at discipline boundaries, lime/black tokens only), fanned card scrub-tilt on Achievements, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries with Dialog focus trap, menu link character-scatter hover (GSAP SplitText, radial push on cursor entry ±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text), cycling nav background.
+- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + scroll-scrub exit, manifesto word stagger, scrub-drifting outlined section words (`DriftWord`), stagger card reveals with notch pop, directional scroll reveal (axis-specific entry: project cards bottom-up, gallery images side-in), background color scrub along scroll progress (black canvas warming toward an intermediate tone derived from the lime token at discipline boundaries, no new hues), fanned card scrub-tilt on Achievements, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries with Dialog focus trap, menu link character-scatter hover (GSAP SplitText, radial push on cursor entry ±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text), cycling nav background.
 - Banned v1: horizontal-scroll mazes, global custom cursor, command palette, easter eggs, hand-drawn SVG scribbles, portrait hero images.
 - GSAP lives in isolated `"use client"` leaves (`Hero`, `DriftWord`, `ManifestoStrip`, `FanStack`, `HamburgerMenu`) with `gsap.context` + revert cleanup, gated by `prefers-reduced-motion`. No `window` scroll listeners anywhere.
 - Every motion needs a `prefers-reduced-motion` fallback and a mobile path where content + Contact/Resume/GitHub CTAs still work.
@@ -72,10 +72,12 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 ## Pre/Post-Build Spec Compliance
 
 **BEFORE building any visual/motion component:**
+
 - Re-read the relevant section of `docs/design.md` in full (not from memory of earlier sessions) — layout pattern, exact motion values, differentiation rationale.
-- Confirm which taste-layer skill is active: `design-taste-frontend` ONLY, per the consolidation decision already locked. Do not let any other installed skill (`industrial-brutalist-ui`, `minimalist-ui`, or others) influence this build even if triggered automatically.
+- Confirm which taste-layer skill is active: `design-taste-frontend` ONLY.
 
 **AFTER building any visual/motion component:**
+
 - Self-check against `docs/design.md` line by line: color usage, typography, exact motion parameters (easing curve, duration, stagger) — not approximate, the literal documented values.
 - Explicitly list in your response any place where you deviated from spec and why — deviations must be flagged, never silent.
 - Run Playwright screenshot verification (desktop + mobile + reduced-motion) before reporting the section as done.

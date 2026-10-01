@@ -1,5 +1,12 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { skills } from "@/lib/projects";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const mainLinks = [
   { href: "#work", label: "Work" },
@@ -18,7 +25,45 @@ const socials = [
 // and a thin lime accent frame. Adapted from the partner marquee
 // pattern: brand identity statement plus logo strip, but replaced
 // with skills labels to stay consistent with #wow marquee content.
+// Headline has character-stagger reveal per design.md (0.03s stagger).
 export default function Footer() {
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const el = headlineRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      const chars = gsap.utils.toArray<HTMLElement>(".footer-char");
+      gsap.fromTo(
+        chars,
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.03,
+          ease: "expo.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
+  const splitText = (text: string) =>
+    text.split("").map((c, i) => (
+      <span key={i} className="footer-char inline-block">
+        {c === " " ? "\u00A0" : c}
+      </span>
+    ));
+
   return (
     <footer className="relative border-t border-zinc-800 bg-black">
       {/* Lime accent frame on three sides */}
@@ -39,12 +84,21 @@ export default function Footer() {
         {/* Headline + columns */}
         <div className="grid gap-12 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <h2 className="text-5xl font-bold leading-tight tracking-tighter text-white md:text-7xl">
-              BUILD.
+            <h2
+              ref={headlineRef}
+              className="text-5xl font-bold leading-tight tracking-tighter text-white md:text-7xl"
+            >
+              <span className="block overflow-hidden">
+                <span className="inline-block">{splitText("BUILD.")}</span>
+              </span>
               <br />
-              DESIGN.
+              <span className="block overflow-hidden">
+                <span className="inline-block">{splitText("DESIGN.")}</span>
+              </span>
               <br />
-              <span className="text-[#CDF22B]">DELIVER.</span>
+              <span className="block overflow-hidden text-[#CDF22B]">
+                <span className="inline-block">{splitText("DELIVER.")}</span>
+              </span>
             </h2>
           </div>
 

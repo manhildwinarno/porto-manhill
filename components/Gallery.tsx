@@ -67,7 +67,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
-            <span className="absolute bottom-4 left-4 font-mono text-xs text-[#CDF22B]">
+            <span className="absolute bottom-4 left-4 font-mono text-xs text-[#CDF22B] gallery-index-badge">
               {String(i + 1).padStart(2, "0")}
             </span>
           </button>

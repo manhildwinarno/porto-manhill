@@ -75,12 +75,26 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
 
-      tl.to(".hero-line-inner", {
-        y: "0%",
-        duration: 1,
-        stagger: 0.1,
-        delay: 0.15,
-      });
+      // Hero name rise (design.md): per-character stagger from below the
+      // line mask — yPercent 110 -> 0, 0.035s stagger, 1s expo.out.
+      tl.fromTo(
+        ".hero-char",
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 1,
+          stagger: 0.035,
+          delay: 0.15,
+          onComplete: () => {
+            // Release the inline transform + CSS pre-offset so the
+            // transform-based hover wave can drive characters again.
+            el.querySelectorAll<HTMLElement>(".hero-name").forEach((n) =>
+              n.classList.add("hero-ready"),
+            );
+            gsap.set(".hero-char", { clearProps: "transform" });
+          },
+        },
+      );
 
       tl.fromTo(
         ".hero-fade",

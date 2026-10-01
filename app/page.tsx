@@ -9,8 +9,9 @@ import DirectionalReveal from "@/components/DirectionalReveal";
 import Hero from "@/components/Hero";
 import ManifestoStrip from "@/components/ManifestoStrip";
 import DriftWord from "@/components/DriftWord";
-import MagneticButton from "@/components/MagneticButton";
+// import MagneticButton from "@/components/MagneticButton";
 import FanStack from "@/components/FanStack";
+import SectionBackgroundScrub from "@/components/SectionBackgroundScrub";
 
 export default function Home() {
   const published = getPublished();
@@ -67,53 +68,59 @@ export default function Home() {
       {/* Engineering on black */}
       <section id="engineering" className="bg-black">
         <DriftWord word="ENGINEERING" />
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Software and systems"
-              title="Engineering"
-              body="Software and systems work where function leads and clarity wins."
-            />
-          </Reveal>
-          <div className="mt-8">
-            <ProjectGrid projects={engineering} layout="feature" stagger />
+        <SectionBackgroundScrub from="#000000" to="color-mix(in srgb, #CDF22B 8%, #000000)">
+          <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Software and systems"
+                title="Engineering"
+                body="Software and systems work where function leads and clarity wins."
+              />
+            </Reveal>
+            <div className="mt-8">
+              <ProjectGrid projects={engineering} layout="feature" stagger />
+            </div>
           </div>
-        </div>
+        </SectionBackgroundScrub>
       </section>
 
       {/* Visual on lime */}
-      <section id="visual" className="bg-[#CDF22B] text-black">
-        <DriftWord word="VISUAL" tone="lime" />
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <Reveal>
-            <SectionHeading
-              tone="lime"
-              eyebrow="Graphic, motion, video"
-              title="Visual"
-              body="Graphic, motion, and video work built on type scale and contrast."
-            />
-          </Reveal>
-          <div className="mt-8">
-            <ProjectGrid projects={visual} layout="bento" stagger tone="lime" />
+      <SectionBackgroundScrub from="color-mix(in srgb, #CDF22B 8%, #000000)" to="#CDF22B">
+        <section id="visual" className="bg-[#CDF22B] text-black">
+          <DriftWord word="VISUAL" tone="lime" />
+          <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
+            <Reveal>
+              <SectionHeading
+                tone="lime"
+                eyebrow="Graphic, motion, video"
+                title="Visual"
+                body="Graphic, motion, and video work built on type scale and contrast."
+              />
+            </Reveal>
+            <div className="mt-8">
+              <ProjectGrid projects={visual} layout="bento" stagger tone="lime" />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionBackgroundScrub>
 
       {/* Physical on black */}
       <section id="physical" className="bg-black">
         <DriftWord word="PHYSICAL" />
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <Reveal>
-            <SectionHeading
-              eyebrow="IoT, electronics, product"
-              title="Physical"
-              body="IoT, electronics, and product prototypes tested by hand."
-            />
-          </Reveal>
-          <div className="mt-8">
-            <ProjectGrid projects={physical} stagger />
+        <SectionBackgroundScrub from="#CDF22B" to="#000000">
+          <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
+            <Reveal>
+              <SectionHeading
+                eyebrow="IoT, electronics, product"
+                title="Physical"
+                body="IoT, electronics, and product prototypes tested by hand."
+              />
+            </Reveal>
+            <div className="mt-8">
+              <ProjectGrid projects={physical} stagger />
+            </div>
           </div>
-        </div>
+        </SectionBackgroundScrub>
       </section>
 
       {/* About on lime */}
@@ -127,9 +134,12 @@ export default function Home() {
               body="Manhill Dwinarno. Student and aspiring software engineer with a strong visual practice."
             />
           </Reveal>
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Reveal delay={0}>
-              <div className="rounded-3xl bg-black p-8">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <DirectionalReveal direction="up" delay={0}>
+              <div className="rounded-3xl border-2 border-black/15 bg-black p-8 transition-all hover:border-black/30 hover:shadow-2xl">
+                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#CDF22B]">
+                  <span className="text-lg font-bold text-black">📚</span>
+                </div>
                 <h3 className="text-lg font-semibold text-white">Education</h3>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                   University studies with coursework across software, systems,
@@ -137,25 +147,31 @@ export default function Home() {
                   cases.
                 </p>
               </div>
-            </Reveal>
-            <Reveal delay={90}>
-              <div className="rounded-3xl bg-white p-8">
+            </DirectionalReveal>
+            <DirectionalReveal direction="up" delay={100}>
+              <div className="rounded-3xl border-2 border-black/15 bg-white p-8 transition-all hover:border-black/30 hover:shadow-2xl">
+                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black">
+                  <span className="text-lg font-bold text-[#CDF22B]">⚡</span>
+                </div>
                 <h3 className="text-lg font-semibold text-black">Build</h3>
-                <p className="mt-3 text-sm leading-relaxed text-black">
+                <p className="mt-3 text-sm leading-relaxed text-black/80">
                   Next.js, React, TypeScript, Tailwind, Neon, Drizzle, ESP32,
                   firmware basics.
                 </p>
               </div>
-            </Reveal>
-            <Reveal delay={180}>
-              <div className="rounded-3xl bg-black p-8">
+            </DirectionalReveal>
+            <DirectionalReveal direction="up" delay={200}>
+              <div className="rounded-3xl border-2 border-black/15 bg-black p-8 transition-all hover:border-black/30 hover:shadow-2xl">
+                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#CDF22B]">
+                  <span className="text-lg font-bold text-black">🎨</span>
+                </div>
                 <h3 className="text-lg font-semibold text-white">Visual</h3>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                   Graphic systems, posters, motion idents, short video edits
                   with a type first approach.
                 </p>
               </div>
-            </Reveal>
+            </DirectionalReveal>
           </div>
         </div>
       </section>
@@ -195,13 +211,33 @@ export default function Home() {
               body="For internships, freelance visual work, or build collabs. Replies within a few days."
             />
           </Reveal>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <MagneticButton href="mailto:hello@example.com" variant="black">
-              Contact
-            </MagneticButton>
-            <MagneticButton href="https://github.com" variant="ink">
-              GitHub
-            </MagneticButton>
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <DirectionalReveal direction="up" delay={0}>
+              <a
+                href="mailto:hello@example.com"
+                className="group flex items-center justify-between rounded-3xl border-2 border-black/15 bg-white p-6 transition-all hover:border-[#CDF22B] hover:bg-[#CDF22B] hover:text-black"
+              >
+                <div className="flex flex-col items-start">
+                  <span className="text-lg font-bold text-black group-hover:text-black">Email</span>
+                  <span className="text-sm text-zinc-500 group-hover:text-black/70">hello@example.com</span>
+                </div>
+                <span className="text-2xl group-hover:translate-x-1 transition-transform">→</span>
+              </a>
+            </DirectionalReveal>
+            <DirectionalReveal direction="up" delay={100}>
+              <a
+                href="https://github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between rounded-3xl border-2 border-black/15 bg-white p-6 transition-all hover:border-[#CDF22B] hover:bg-[#CDF22B] hover:text-black"
+              >
+                <div className="flex flex-col items-start">
+                  <span className="text-lg font-bold text-black group-hover:text-black">GitHub</span>
+                  <span className="text-sm text-zinc-500 group-hover:text-black/70">@github.com</span>
+                </div>
+                <span className="text-2xl group-hover:translate-x-1 transition-transform">→</span>
+              </a>
+            </DirectionalReveal>
           </div>
         </div>
       </section>
