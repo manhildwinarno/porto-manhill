@@ -28,11 +28,15 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 
 **Our adaptation**: pure typographic hero, MANHILL / DWINARNO split, availability status badge, discipline ticker, lime CTAs below. No portrait image.
 
-### Below Hero (below-hero-section)
-- **Manifesto strip**: 2-line statement, key words in italic (same family), no color change
-- Flows directly into next section with no gap
+### Manifesto Strip (below-hero-section)
+- **Reference pattern**: 2/3 left column with large multi-line statement (~64-80px, line-height 1.15, ~120px leading), certain keywords in italic (same sans family, lime color in reference); 1/3 right column with small body copy (~14px, ~280px measure); ~120px top padding from hero, ~80px between columns; dark background with geometric line art
+- **Type roles**: Statement 64-80px tight tracking (-0.02em), white with italic lime keywords; body 14px gray; scale ratio ~5:1
+- **Motion**: Word-by-word stagger reveal from `yPercent: 30, opacity: 0` → visible (0.08s stagger, 0.6s expo.out per word, trigger: section enters 80vh); italic keywords have slight scale pulse on reveal (1→1.05→1, 0.4s elastic.out, one-shot); body copy delayed fade (+0.4s delay, 0.8s opacity 0→1)
+- **Parallax opportunity**: Statement words at 0.92x scroll speed inside container (subtle layered depth), body copy at 1x
 
-**Our adaptation**: "I build software that moves. Visual systems that land. Hardware you can hold." — skill keywords in italic, same Geist Sans.
+**Our adaptation**: Single-line statement "I build software systems that *land*. Visual systems that *pop*. Hardware you can *hold*." — italic keywords in lime, rest white. Word-stagger choreography with italic highlighting. **No hand-drawn signature flourish** (banned). Use abstract lime geometric shape (outlined rectangle or static accent line) if visual anchor needed.
+
+**Differentiation**: Word-stagger choreography with italic lime highlighting (they use static italic in same family); we add kinetic rhythm. Avoids signature flourish approach entirely.
 
 ### Work Grid (showoff, experience-section + hover variants)
 - **Notched cards**: top-left notch with title + lime year tab
@@ -42,12 +46,36 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 
 **Our adaptation**: same notch + tab structure, lime border on hover, discipline badge inside tab instead of generic year.
 
+**Layered parallax (Featured row + Gallery only)**: Cover image at 1.08-1.1x scroll speed inside card `overflow-hidden` frame. Image positioned absolutely with `height: 112%`, GSAP ScrollTrigger scrubs `yPercent: 0 → -12` as card moves through viewport. Trigger: `start: "top bottom", end: "bottom top", scrub: 1`. Scoped explicitly to Featured row large cards and Gallery process images only (v1).
+
+### About Section (WHAT'S UP ON SOCIALS analog)
+- **Reference pattern**: Off-white section, serif headline, fanned photo cards with rotation + scattered layout (~3-5 cards), each card rotated -8° to +8°, organic placement with overlaps
+- **Type roles**: Headline ~80px serif centered, card captions ~16px sans
+- **Motion**: Card fan-in — photos rotate from spread positions → cluster on reveal (estimate: rotation variance → tight group, 0.6s elastic.out)
+
+**Our adaptation**: Lime background section, "PROFILE" eyebrow + "About" headline (sans, not serif for consistency), **scattered card layout with subtle rotation** (-3° to +3° variance, not literal fan-in but irregular grid placement). **Abstract geometric icons** replace emoji (Education: 3 stacked bars, Build: 2×2 grid with enlarged dot, Visual: concentric circles/focal target). Cards have lime accent borders, maintain white/black bg contrast per tone. **No photo clusters, no emoji** per audit requirement.
+
+**Motion**: Cards enter with DirectionalReveal bottom-up, subtle rotation variance applied on mount (GSAP `rotation: gsap.utils.random(-3, 3)` per card, one-shot), no scrub animation.
+
+**Differentiation**: Scattered layout with abstract icons vs photo-heavy fanned clusters. Maintains bold visual rhythm but avoids portrait-showcase aesthetic.
+
+### Achievements Section (experience-section fanned cards)
+- **Reference pattern**: Off-white/cream section, serif headline "EXPERIENCE", 3 large rounded cards in row, each card shows **helmet product photo** filling ~70% card area (centered, ~600×400px), title + lime year in corner notch, subtle hover tilt
+- **Type roles**: Headline ~80px serif, card title ~28px sans in notch, year ~28px lime
+- **Motion**: Card stagger reveal from `scale: 0.92, opacity: 0`, notch tab pop (0.9→1, elastic), hover tilt
+
+**Our adaptation**: Black section with "PROOF" drift word, "COMPETITIONS AND HACKATHONS" eyebrow, "Achievements" headline (sans). **FanStack rotation -4.5° to +4.5° at rest** (locked, do not change), scrub-to-upright on scroll proximity (trigger: top 85%, end: center 55%, scrub: 1). **Large abstract color-block visual anchor per card** (not product photos, not text-only): Each card has a decorative geometric element (lime circle expanding on hover from corner, or abstract gradient block background, or outlined shape overlay). Text remains primary (title + body + year), but visual anchor adds focal weight.
+
+**Differentiation**: Text-primary cards with abstract geometric visual anchors (expanding circles, gradient blocks) vs image-first product showcase. Maintains bold card presence but avoids product photography dependency. FanStack rotation mechanic preserved.
+
 ### Gallery (gallery-section, gallery-section-2)
 - Horizontal scroll with centered images
 - One image marked with a circled number badge
 - Captions below in small caps: "LOCATION, YEAR"
 
 **Our adaptation**: vertical scroll (Lenis-friendly), lime circled index on featured image, same caption style with real locations.
+
+**Layered parallax**: Gallery images at 1.1x scroll speed inside `overflow-hidden` frame, same spec as Featured row cards above.
 
 ### Contact (contact-section, contact-hovered-card-section)
 - Grid of rounded cards with icon + label
@@ -57,12 +85,13 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 **Our adaptation**: same card lift, use for email/GitHub/resume links, lime background reversed (white cards on lime).
 
 ### Footer (footer-and-marquee-section, footer-contact-hovered)
-- Giant closing statement above footer proper
-- 3-column footer: links left, social center, legal right
-- Skills marquee at bottom edge with lime separator line above
-- Lime frame border around entire footer block
+- **Reference pattern**: Black background with lime frame border (2px solid, 3 sides: left/right/bottom); massive serif headline centered "ALWAYS BRINGING / THE FIGHT." (~120-140px line-height), **hand-drawn lime signature overlay crosses center**, **centered helmet product photo below headline** (~600px height); 2-column grid (left: PAGES nav, right: FOLLOW ON social); horizontal scrolling partner logo marquee at bottom edge (lime separator line above); micro legal text
+- **Type roles**: Headline ~120-140px serif white + lime keywords tight leading; nav links ~40-60px sans; social links ~28px; marquee logos ~60-80px; micro legal 11px gray
+- **Motion**: Headline char stagger (yPercent 110→0, 0.03s stagger, 1s expo.out, trigger: top 90vh); signature flourish draw (1.5s ease-out, follows headline); product photo fade+scale (scale 0.95→1, opacity 0→1, 1s expo.out); marquee continuous loop (60s linear); nav link character-scatter hover per AGENTS.md spec
 
-**Our adaptation**: same structure, our closing line, sitemap/social/legal columns, skills strip with lime top border.
+**Our adaptation**: Headline "BUILD. / DESIGN. / DELIVER." (sans, not serif for consistency), **large abstract lime graphic or outlined shape as centerpiece below headline** (not product photo, not hand-drawn signature — both banned/differentiated). Use geometric lime shape (large outlined "M" monogram at ~400px, or abstract color blocks, or layered outlined rectangles) as focal point. Sitemap + social columns, skills marquee at bottom (not partner logos). Lime frame border on 3 sides preserved.
+
+**Differentiation**: Abstract geometric centerpiece (outlined monogram or layered shapes) instead of product photo or hand-drawn signature. Maintains bold focal point but avoids product-showcase aesthetic and banned SVG scribbles.
 
 ### Nav (hamburger variants)
 - Hamburger icon (not hovered: white lines, hovered: lime fill behind icon)

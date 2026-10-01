@@ -8,6 +8,7 @@ import Reveal from "@/components/Reveal";
 import DirectionalReveal from "@/components/DirectionalReveal";
 import Hero from "@/components/Hero";
 import ManifestoStrip from "@/components/ManifestoStrip";
+import About from "@/components/About";
 import DriftWord from "@/components/DriftWord";
 // import MagneticButton from "@/components/MagneticButton";
 import FanStack from "@/components/FanStack";
@@ -137,8 +138,13 @@ export default function Home() {
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <DirectionalReveal direction="up" delay={0}>
               <div className="group relative rounded-3xl border-2 border-[#CDF22B] bg-black p-8 transition-all hover:shadow-[0_0_40px_rgba(205,242,43,0.3)]">
-                <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#CDF22B]">
-                  <span className="text-xl font-bold text-black">📚</span>
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CDF22B]">
+                  {/* Abstract geometric icon: 3 stacked horizontal bars */}
+                  <svg className="h-6 w-6 text-black" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="3" rx="1.5" />
+                    <rect x="3" y="10" width="14" height="3" rx="1.5" />
+                    <rect x="3" y="16" width="10" height="3" rx="1.5" />
+                  </svg>
                 </div>
                 <h3 className="text-xl font-bold text-white">Education</h3>
                 <p className="mt-4 text-sm leading-relaxed text-zinc-300">
@@ -150,8 +156,14 @@ export default function Home() {
             </DirectionalReveal>
             <DirectionalReveal direction="up" delay={100}>
               <div className="rounded-3xl border-2 border-black/20 bg-white p-8 transition-all hover:border-black/40 hover:shadow-xl">
-                <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-black">
-                  <span className="text-xl font-bold text-[#CDF22B]">⚡</span>
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-black">
+                  {/* Abstract geometric icon: 2x2 grid with one enlarged dot */}
+                  <svg className="h-6 w-6 text-[#CDF22B]" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="2" />
+                    <rect x="14" y="3" width="7" height="7" rx="2" />
+                    <rect x="3" y="14" width="7" height="7" rx="2" />
+                    <circle cx="17.5" cy="17.5" r="4.5" />
+                  </svg>
                 </div>
                 <h3 className="text-xl font-bold text-black">Build</h3>
                 <p className="mt-4 text-sm leading-relaxed text-black/80">
@@ -162,8 +174,12 @@ export default function Home() {
             </DirectionalReveal>
             <DirectionalReveal direction="up" delay={200}>
               <div className="rounded-3xl border-2 border-zinc-800 bg-black p-8 transition-all hover:border-zinc-600 hover:shadow-xl">
-                <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#CDF22B]">
-                  <span className="text-xl font-bold text-black">🎨</span>
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CDF22B]">
+                  {/* Abstract geometric icon: concentric circles / focal target */}
+                  <svg className="h-6 w-6 text-black" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="4" fill="currentColor" />
+                  </svg>
                 </div>
                 <h3 className="text-xl font-bold text-white">Visual</h3>
                 <p className="mt-4 text-sm leading-relaxed text-zinc-300">
