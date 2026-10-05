@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import OrganicShapeBackground from "./OrganicShapeBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,16 +59,21 @@ export default function Hero() {
 
       // Shrink-to-center + fade on scroll: pin the hero while it compresses
       // toward viewport center, then releases into Manifesto.
-      gsap.to(".hero-stack", {
-        scale: 0.6,
-        opacity: 0,
-        ease: "none",
+      const scrubTl = gsap.timeline({
         scrollTrigger: {
           trigger: el,
           start: "top top",
-          end: "bottom top",
-          scrub: 0.6,
+          end: "+=90%",
+          pin: true,
+          pinSpacing: true,
+          scrub: 1,
         },
+      });
+
+      scrubTl.to(".hero-stack", {
+        scale: 0.4,
+        opacity: 1,
+        ease: "power2.inOut",
       });
     }, el);
 
@@ -83,9 +87,6 @@ export default function Hero() {
       ref={root}
       className="relative -mt-16 overflow-hidden bg-[#CDF22B] text-black"
     >
-      {/* Looping organic outline shape background (hover-reactive) */}
-      <OrganicShapeBackground interactive />
-
       <div className="hero-stack relative z-10 mx-auto flex min-h-[100dvh] max-w-6xl flex-col items-center justify-center px-4 pt-20 pb-12 text-center md:px-8">
         <h1 className="hero-name text-[18vw] font-bold leading-[0.82] tracking-tighter md:text-[14vw] lg:text-[11.5rem] cursor-pointer">
           <Word text="MANHILL" />

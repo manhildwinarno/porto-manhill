@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import OrganicShapeBackground from "./OrganicShapeBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -90,9 +89,6 @@ export default function ManifestoStrip() {
       aria-label="Manifesto statement"
       className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#CDF22B] px-4 py-12 text-black md:px-8 md:py-16"
     >
-      {/* Shared organic outline motif (static) */}
-      <OrganicShapeBackground />
-
       <div className="relative z-10 mx-auto w-full max-w-[1500px]">
         <h2 className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-center text-5xl font-bold leading-[1.0] tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
           {words.map((w, i) => (

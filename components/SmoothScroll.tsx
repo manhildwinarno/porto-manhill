@@ -7,13 +7,13 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
-    let lenis: { raf: (t: number) => void; destroy: () => void; on: (event: string, cb: () => void) => void } | null = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let lenis: any = null;
     (async () => {
       const mod = await import("lenis");
       const Lenis = mod.default;
-      const instance = new Lenis({ lerp: 0.1, smoothWheel: true });
-      lenis = instance as typeof lenis;
-      instance.on('scroll', ScrollTrigger.update);
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
       const loop = (time: number) => {
         lenis?.raf(time);
         raf = requestAnimationFrame(loop);

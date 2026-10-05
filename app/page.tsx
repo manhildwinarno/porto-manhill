@@ -9,12 +9,16 @@ import AboutExperience from "@/components/AboutExperience";
 import AboutEducation from "@/components/AboutEducation";
 import DriftWord from "@/components/DriftWord";
 import FanStack from "@/components/FanStack";
+import TopoBackground from "@/components/TopoBackground";
 
 export default function Home() {
   const published = getPublished();
 
   return (
-    <div id="top">
+    <div id="top" className="relative">
+      {/* Fixed topographic background — visible through lime sections, hidden by black */}
+      <TopoBackground className="fixed inset-0 -z-10" />
+
       {/* 1. Hero: Name only, organic outline loop + hover, shrink-to-center exit */}
       <Hero />
 
