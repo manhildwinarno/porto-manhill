@@ -26,7 +26,11 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - Giant name split across 2 lines, slight offset between words
 - Minimal lower-third with role + scroll prompt
 
-**Our adaptation**: pure typographic hero, MANHILL / DWINARNO split, availability status badge, discipline ticker, lime CTAs below. No portrait image.
+**Our adaptation**: pure typographic hero, MANHILL / DWINARNO split, name only (no badge, tagline, or CTAs). Background is `TopoBackground` — a port of `components/ui/terrain-erosion-carve.tsx` reduced to its ambient layer: marching-squares topographic contours over 2-octave value noise, slow traveling drift (~10s cycle) plus sediment specks, no carve interaction, no readout. Scope locked Hero → Manifesto (one canvas per section); extension toward Footer only after LCP/frame-cost measurement. No portrait image.
+
+**Perf gates**: decorative only (`aria-hidden`, `pointer-events: none`, `absolute inset-0`, never blocks LCP text paint); `devicePixelRatio` capped at 2; 96×96 heightfield; `IntersectionObserver` sleeps the rAF loop off-screen; `prefers-reduced-motion` renders one static frame.
+
+**Exit**: GSAP ScrollTrigger `pin: true` + `pinSpacing: true`, `start: "top top"`, `end: "+=120%"`, `scrub: 1` tied to a shrink-to-center timeline (`.hero-stack` → `scale: 0.2`, `opacity: 0`, `power2.inOut`). Screen locks on the Hero while the title compresses to center; scroll releases to Manifesto only after the exit completes.
 
 ### Manifesto Strip (below-hero-section)
 - **Reference pattern**: 2/3 left column with large multi-line statement (~64-80px, line-height 1.15, ~120px leading), certain keywords in italic (same sans family, lime color in reference); 1/3 right column with small body copy (~14px, ~280px measure); ~120px top padding from hero, ~80px between columns; dark background with geometric line art
@@ -34,7 +38,7 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - **Motion**: Word-by-word stagger reveal from `yPercent: 30, opacity: 0` → visible (0.08s stagger, 0.6s expo.out per word, trigger: section enters 80vh); italic keywords have slight scale pulse on reveal (1→1.05→1, 0.4s elastic.out, one-shot); body copy delayed fade (+0.4s delay, 0.8s opacity 0→1)
 - **Parallax opportunity**: Statement words at 0.92x scroll speed inside container (subtle layered depth), body copy at 1x
 
-**Our adaptation**: Single-line statement "I build software systems that *land*. Visual systems that *pop*. Hardware you can *hold*." — italic keywords in lime, rest white. Word-stagger choreography with italic highlighting. **No hand-drawn signature flourish** (banned). Use abstract lime geometric shape (outlined rectangle or static accent line) if visual anchor needed.
+**Our adaptation**: Single-line statement "I build software systems that *land*. Visual systems that *pop*. Hardware you can *hold*." — italic keywords in lime, rest white. Word-stagger choreography with italic highlighting. **No hand-drawn signature flourish** (banned). Background shares the Hero treatment (lime + `TopoBackground` contour field, static-feel instance — same component, ambient drift continues).
 
 **Differentiation**: Word-stagger choreography with italic lime highlighting (they use static italic in same family); we add kinetic rhythm. Avoids signature flourish approach entirely.
 
@@ -45,6 +49,11 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - 3-column on desktop, stacks on mobile
 
 **Our adaptation**: same notch + tab structure, lime border on hover, discipline badge inside tab instead of generic year.
+
+### Work title + filter (Redesign v2)
+- **Problem**: the `SectionHeading` title reads too plain; the stock shadcn `Tabs` bar reads plain/AI-generated.
+- **Title**: redesigned font + structure around `components/ui/flipping-word-swap.tsx` — per-character `rotationX` flip (rest `0°` ↔ revealed `-82°`→`0°`, `duration` 400ms, `stagger` 44ms, `power2.in/out`, perspective 800px), hover/focus trigger, `aria-pressed` + `aria-label` swap, reduced-motion = instant swap. Exact word1/word2 pair locked at build time.
+- **Tabs**: custom restyle in lime/black tokens (segmented pill or underline-index treatment — proposal presented at build time); no new hues, no stock shadcn chrome.
 
 **Layered parallax (Featured row + Gallery only)**: Cover image at 1.08-1.1x scroll speed inside card `overflow-hidden` frame. Image positioned absolutely with `height: 112%`, GSAP ScrollTrigger scrubs `yPercent: 0 → -12` as card moves through viewport. Trigger: `start: "top bottom", end: "bottom top", scrub: 1`. Scoped explicitly to Featured row large cards and Gallery process images only (v1).
 
@@ -59,6 +68,17 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 
 **Differentiation**: Scattered layout with abstract icons vs photo-heavy fanned clusters. Maintains bold visual rhythm but avoids portrait-showcase aesthetic.
 
+### About — Experience (Redesign v2, pinned horizontal scrub)
+- **Reference**: `docs/references/landonorris-gallery-section-2 (scrolled).webp` — horizontal gallery band with staggered cards along a line (verify asset path at build time).
+- **Layout**: horizontal track, cards in alternating top/bottom (staggered) positions along a horizontal year line at the top of the track.
+- **Motion**: GSAP ScrollTrigger `pin: true`, scrub right → left (`x: -(track.scrollWidth - window.innerWidth)`, `scrub: 1`). Cards and year line start invisible (`opacity: 0`) and reveal on scrub. Section locks until the last experience card, then releases to the next section. Reduced-motion: static stacked cards, no pin.
+- Mock data until real content is provided.
+
+### About — Education (Redesign v2, vertical scrub)
+- **Layout**: vertical card stack beside a vertical year line on the left edge.
+- **Motion**: year line grows downward on scrub (`scaleY: 0 → 1`); cards fade + slide from top (`opacity: 0, y: 40` → visible, `power3.out`). Reduced-motion: static stack.
+- Mock data until real content is provided.
+
 ### Achievements Section (experience-section fanned cards)
 - **Reference pattern**: Off-white/cream section, serif headline "EXPERIENCE", 3 large rounded cards in row, each card shows **helmet product photo** filling ~70% card area (centered, ~600×400px), title + lime year in corner notch, subtle hover tilt
 - **Type roles**: Headline ~80px serif, card title ~28px sans in notch, year ~28px lime
@@ -67,6 +87,10 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 **Our adaptation**: Black section with "PROOF" drift word, "COMPETITIONS AND HACKATHONS" eyebrow, "Achievements" headline (sans). **FanStack rotation -4.5° to +4.5° at rest** (locked, do not change), scrub-to-upright on scroll proximity (trigger: top 85%, end: center 55%, scrub: 1). **Large abstract color-block visual anchor per card** (not product photos, not text-only): Each card has a decorative geometric element (lime circle expanding on hover from corner, or abstract gradient block background, or outlined shape overlay). Text remains primary (title + body + year), but visual anchor adds focal weight.
 
 **Differentiation**: Text-primary cards with abstract geometric visual anchors (expanding circles, gradient blocks) vs image-first product showcase. Maintains bold card presence but avoids product photography dependency. FanStack rotation mechanic preserved.
+
+### Certification & Achievements (Redesign v2 — FanStack retired here)
+- The `"PROOF"` drift word is removed. Section headline uses `components/ui/flipping-word-swap.tsx` (same flip params as the Work title).
+- Gallery uses `components/ui/card-hand-gallery.tsx` (`CardHandGallery`): symmetric arc fan around the hand middle (`stepDeg ≤ 9°`), active card lifted with side title/description + index counter, spring transitions, drag-to-select on fine pointers only (`cardWidth` 224px, 5:7 ratio, shrinks to fit narrow containers). Ships with 3 placeholder cards; owner fills in real certificate art later. Reduced-motion via `useReducedMotion` (short fades, no spring).
 
 ### Gallery (gallery-section, gallery-section-2)
 - Horizontal scroll with centered images
@@ -89,9 +113,9 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - **Type roles**: Headline ~120-140px serif white + lime keywords tight leading; nav links ~40-60px sans; social links ~28px; marquee logos ~60-80px; micro legal 11px gray
 - **Motion**: Headline char stagger (yPercent 110→0, 0.03s stagger, 1s expo.out, trigger: top 90vh); signature flourish draw (1.5s ease-out, follows headline); product photo fade+scale (scale 0.95→1, opacity 0→1, 1s expo.out); marquee continuous loop (60s linear); nav link character-scatter hover per AGENTS.md spec
 
-**Our adaptation**: Headline "BUILD. / DESIGN. / DELIVER." (sans, not serif for consistency), **large abstract lime graphic or outlined shape as centerpiece below headline** (not product photo, not hand-drawn signature — both banned/differentiated). Use geometric lime shape (large outlined "M" monogram at ~400px, or abstract color blocks, or layered outlined rectangles) as focal point. Sitemap + social columns, skills marquee at bottom (not partner logos). Lime frame border on 3 sides preserved.
+**Our adaptation (Redesign v2)**: Headline "BUILD. / DESIGN. / DELIVER." becomes a `components/ui/text-morph.tsx` sequence (`words: ["BUILD.", "DESIGN.", "DELIVER."]`, `interval` 2600ms, `morphDuration` 680ms gooey blur/threshold morph with SVG filter; stage auto-sizes to the widest word; reduced-motion shows the first word statically; `aria-label` announces the current word). No page-links/sitemap column. Socials are Lucide icon buttons (Linkedin, Github, Instagram, Mail) with magnetic hover (reuse `MagneticButton`), not text-only. Ambient background element behind the footer content — `TopoBackground` extension only if its perf gates pass, otherwise a static geometric treatment. No SVG path-draw, no clipped framing, no product photo, no hand-drawn signature.
 
-**Differentiation**: Abstract geometric centerpiece (outlined monogram or layered shapes) instead of product photo or hand-drawn signature. Maintains bold focal point but avoids product-showcase aesthetic and banned SVG scribbles.
+**Differentiation**: gooey text-morph headline + icon-only magnetic socials + ambient contour background vs serif headline + signature flourish + product photo + sitemap/social text columns.
 
 ### Nav (hamburger variants)
 - Hamburger icon (not hovered: white lines, hovered: lime fill behind icon)
@@ -113,6 +137,12 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 
 ### New (v3, from refs)
 - **Hero name rise**: character stagger from yPercent 110 → 0 (0.035s stagger, 1s expo.out)
+- **Hero pinned exit**: `pin: true` + `pinSpacing: true`, `end: "+=120%"`, `scrub: 1` → `.hero-stack` scale 0.2 + fade (`power2.inOut`); lock until exit completes
+- **TopoBackground**: marching-squares contour field (terrain-erosion-carve ambient port), drift ~10s cycle + sediment specks; dpr ≤ 2, 96-grid, IntersectionObserver sleep, static frame on reduced-motion
+- **Experience pinned scrub**: horizontal right → left, cards/line from invisible, alternating top/bottom layout, lock until last card
+- **Education scrub**: year line `scaleY` grow + cards fade/slide from top
+- **FlippingWordSwap headlines**: per-char rotationX flip ±82°, 400ms/44ms, hover/focus, reduced-motion instant
+- **TextMorph footer headline**: BUILD. → DESIGN. → DELIVER., 2600ms hold, 680ms gooey morph, reduced-motion static
 - **Manifesto rise**: word-by-word stagger from below (yPercent 30 → 0, 0.08s stagger)
 - **Notch pop**: card notch tab scales from 0.9 → 1 on viewport entry
 - **Fan tilt**: Achievements cards rotate(-2 to 2deg), scrub-straighten on scroll proximity
@@ -133,12 +163,18 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 | Helmet portrait motif | Pure kinetic type hero, no image | No face in hero, type-first identity |
 | Numbered gallery badge (plain circle) | Lime stroke circle + index | Visual weight adjusted |
 | Serif + sans mixing | Single sans family (Geist) | Consistency with existing theme |
+| Static section titles | FlippingWordSwap char-flip on hover/focus | Kinetic headline interaction vs static type |
+| Static footer headline | TextMorph gooey word cycle | Ambient motion headline vs fixed statement |
+| FanStack tilt cards for proof | CardHandGallery arc fan with lifted active card | Selectable certificate fan with side detail vs decorative tilt stack |
 
 ## Component Inventory
 
 Bespoke (keep, extend):
-- `Hero` — typographic char-stagger + scroll-scrub exit (no portrait)
-- `DriftWord` — keep as-is
+- `Hero` — typographic char-stagger + pinned scroll-scrub exit (no portrait)
+- `TopoBackground` — ambient contour-field canvas ported from `terrain-erosion-carve` (no interaction)
+- `AboutExperience` — pinned horizontal scrub, staggered top/bottom cards + year line
+- `AboutEducation` — vertical scrub, growing year line + card stack
+- `DriftWord` — keep as-is (PROOF instance removed with achievements rework)
 - `WowStrip` — keep, add second instance for footer
 - `MagneticButton` — keep
 - `ProjectCard` — rebuild with notch + tab + lime hover frame
@@ -154,9 +190,15 @@ shadcn (wire in):
 New bespoke:
 - `ManifestoStrip` — italic keyword highlighting, word-stagger reveal
 - `NotchedCard` — replaces current ProjectCard implementation
-- `FanStack` — Achievements as fanned tilted cards with scrub-straighten
+- `FanStack` — fanned tilted cards with scrub-straighten (retired from Achievements; kept for potential reuse)
 - `HamburgerMenu` — fullscreen with giant links + character-scatter hover + cycling bg
 - `FooterMarquee` — duplicate WowStrip logic, skills at bottom
+
+21st.dev-sourced (under `components/ui/`, owned source — read before use, keep lime/black tokens):
+- `flipping-word-swap` — Work + Achievements headlines
+- `card-hand-gallery` — Achievements certificate fan (3 placeholders)
+- `text-morph` — Footer BUILD./DESIGN./DELIVER. sequence
+- `terrain-erosion-carve` — source port for `TopoBackground` (ambient layer only)
 
 ## Accessibility Checks
 

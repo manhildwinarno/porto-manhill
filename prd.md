@@ -28,28 +28,34 @@ Supersedes the v1 home order and the per-discipline section layout below whereve
 
 ### Section specs
 
-- **Hero** — content reduced to the name only (MANHILL DWINARNO), clean and immediately interactive. Background: organic outline shape(s) looping continuously (SVG stroke paths, GSAP/CSS loop); the shapes react on hover and the background shifts on hover. Exit: GSAP ScrollTrigger pin + scrub — hero shrinks toward center and fades, handing off to Manifesto.
-- **Manifesto** — background matches Hero (lime + the same organic outline motif). Retain the word-stagger reveal on scroll trigger.
-- **About — Experience** — horizontal scroll scrub, right → left, along a horizontal year line.
-- **About — Education** — vertical scroll scrub, top → down, along a vertical year line.
-- **WowStrip** — marquee with per-item hover: backlight (glow) + z-scale lift. Replaces the flat alternating white/outline type.
-- **Work** — one grid with a filter: All / Engineer / Visual / Physical. No per-discipline sections. Entrance uses the existing DirectionalReveal bottom-up pattern; light 1.08x parallax on the featured cover image only.
-- **Certification & Achievements** — reuse FanStack as-is (-2° to 2°, scrub-straighten). Do not rebuild.
-- **Footer (contact merged)** — headline char reveal (reuse Hero, 0.03s stagger); abstract lime shape centerpiece with scale + opacity reveal → pulse loop (reuse gallery highlight pulse, no SVG path-draw); social icon row (LinkedIn, GitHub, Instagram, email) with DirectionalReveal stagger + magnetic hover (reuse MagneticButton). Fix the clipped/plain shape framing.
+- **Hero** — content reduced to the name only (MANHILL DWINARNO), clean and immediately interactive. Background: `TopoBackground` (ported from `components/ui/terrain-erosion-carve.tsx`) — a marching-squares topographic contour field over 2-octave value noise with slow ambient drift (~10s cycle) and sediment specks; interaction layers stripped (no carve drag, no readout). Scope locked to Hero → Manifesto; extension to Footer is optional pending an LCP/perf check (see perf gates below). Exit: GSAP ScrollTrigger `pin: true` + `pinSpacing: true`, `start: "top top"`, `end: "+=120%"`, `scrub: 1` tied to a shrink-to-center timeline (`.hero-stack` → `scale: 0.2`, `opacity: 0`, `power2.inOut`). The screen locks on the Hero while the title shrinks to center; scroll releases to Manifesto only after the exit completes.
+- **Manifesto** — background matches Hero (lime + the same `TopoBackground` instance pattern, one canvas per section). Retain the word-stagger reveal on scroll trigger.
+- **Background perf gates (TopoBackground)** — canvas is decorative only (`aria-hidden`, `pointer-events: none`, `absolute inset-0`, never blocks LCP text paint); `devicePixelRatio` capped at 2; heightfield grid 96×96; `IntersectionObserver` pauses the rAF loop off-screen; `prefers-reduced-motion` renders a single static frame. Measure LCP + frame cost before extending past Manifesto.
+- **About — Experience** — GSAP ScrollTrigger `pin: true` horizontal scrub, right → left, along a horizontal year line. Cards and line start invisible (`opacity: 0`) and reveal on scrub; cards use an alternating top/bottom (staggered) layout per reference `docs/references/landonorris-gallery-section-2 (scrolled).webp` (verify asset path at build time). The section locks until the last experience card, then releases to the next section.
+- **About — Education** — vertical scroll scrub, top → down, along a vertical year line. (Unchanged.)
+- **WowStrip** — marquee with per-item hover: backlight (glow) + z-scale lift. Replaces the flat alternating white/outline type. (Unchanged.)
+- **Work** — one grid with a filter: All / Engineer / Visual / Physical. No per-discipline sections. Entrance uses the existing DirectionalReveal bottom-up pattern; light 1.08x parallax on the featured cover image only. Section title is redesigned (font + structure — the current `SectionHeading` reads too plain) using `components/ui/flipping-word-swap.tsx` (per-char `rotationX` flip `82°`, `duration` 400ms, `stagger` 44ms, hover/focus trigger, reduced-motion = instant swap; exact word1/word2 pair locked at build time). The `Tabs` filter bar is redesigned away from the stock shadcn look (custom pill/segment styling in lime/black tokens — proposal presented at build time, no new hues).
+- **Certification & Achievements** — the `"PROOF"` drift word is removed; the section headline uses `components/ui/flipping-word-swap.tsx` (same params as Work). `FanStack` is retired for this section.
+- **Achievements gallery** — uses `components/ui/card-hand-gallery.tsx` (`CardHandGallery`: symmetric arc fan, active card lifted with side title/description, drag on fine pointers only, `cardWidth` 224px). Ships with 3 placeholder cards; owner fills in real certificate art later.
+- **Footer (contact merged)** — headline "BUILD. / DESIGN. / DELIVER." becomes a `components/ui/text-morph.tsx` sequence (`words: ["BUILD.", "DESIGN.", "DELIVER."]`, `interval` 2600ms, `morphDuration` 680ms gooey blur/threshold morph; reduced-motion shows the first word statically). Page-links column is removed (no sitemap links). Socials become Lucide icon buttons (Linkedin, Github, Instagram, Mail) with magnetic hover (reuse `MagneticButton`), not text-only. Background gets an ambient element — `TopoBackground` extension only if the perf gates above pass, otherwise a static geometric treatment; no SVG path-draw, no clipped framing.
+
+### Build sequencing (locked)
+
+- Build strictly in list order (1 background → 2 hero exit → 3 experience → 4 work → 6 achievements headline → 7 achievements gallery → 8 footer). Do not start the next section until the user verifies the current one with "lanjut".
 
 ### Motion reuse map
 
 | Section | Motion | Reuse / new |
 |---|---|---|
-| Hero | Shrink-to-center scroll-scrub exit | New (GSAP pin + scrub) |
-| Hero | Organic outline loop + hover | New |
+| Hero | Pinned shrink-to-center scroll-scrub exit (`pin` + `pinSpacing`, `end: "+=120%"`, scale 0.2 + fade) | New (GSAP pin + scrub) |
+| Hero + Manifesto | `TopoBackground` contour field (from terrain-erosion-carve, ambient only) | New (perf-gated, Hero → Manifesto locked) |
 | Manifesto | Word-stagger reveal | Reuse existing |
-| About — Experience | Horizontal scrub + year line | New |
+| About — Experience | Pinned horizontal scrub + year line, staggered top/bottom cards | New |
 | About — Education | Vertical scrub + year line | New |
 | WowStrip | Hover backlight + z-scale | New |
-| Work | DirectionalReveal bottom-up + 1.08x cover parallax | Reuse locked patterns |
-| Certification & Achievements | FanStack -2°…2° scrub-straighten | Reuse as-is |
-| Footer | Char reveal + shape pulse + magnetic socials | Reuse existing patterns |
+| Work | DirectionalReveal bottom-up + 1.08x cover parallax; title via FlippingWordSwap; custom tabs | Reuse locked patterns + new title/tabs |
+| Certification & Achievements | FlippingWordSwap headline (no PROOF word) + CardHandGallery fan | New (FanStack retired here) |
+| Footer | TextMorph headline + Lucide magnetic icon socials, no page links | New (reuse MagneticButton) |
 
 ### Navbar fixes
 
@@ -58,9 +64,10 @@ Supersedes the v1 home order and the per-discipline section layout below whereve
 
 ### Open questions (confirm before build)
 
-- Hero hover detail: cursor-parallax drift of the shapes + hovered-shape scale/brighten (proposed).
-- HIRE ME colour: blue accent vs black (proposed blue accent).
+- `TopoBackground` extension past Manifesto (toward Footer): pending LCP/frame-cost measurement.
+- HIRE ME colour: resolved — black `#000000`.
 - Whether the 3-card featured row survives above the Work filter, or the filter grid fully replaces it.
+- FlippingWordSwap word1/word2 pairs for the Work and Achievements headlines (locked at build time).
 - Real content for Experience, Education, and Certification is pending (placeholder until provided).
 
 ## User Stories

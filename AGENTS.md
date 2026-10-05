@@ -24,15 +24,17 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 Spec source of truth: `prd.md` section "Redesign v2 (Oct 2026)" overrides earlier v1 layout details. Visual styling source of truth: `docs/design.md`.
 
 Page order on home:
-1. `Navbar` (character-scatter hover fix clipping; HIRE ME recolored off lime)
-2. `Hero` (name only, organic outline loop + hover, shrink-to-center pin+scrub exit)
-3. `Manifesto` (shares Hero background treatment, retains word-stagger reveal)
-4. `About` — Experience (horizontal scrub, right → left, along a year line)
+1. `Navbar` (character-scatter hover fix clipping; HIRE ME recolored to black `#000000`)
+2. `Hero` (name only; `TopoBackground` contour field from terrain-erosion-carve; pinned shrink-to-center scrub exit: `pin` + `pinSpacing`, `end: "+=120%"`, scale 0.2 + fade, lock until exit completes)
+3. `Manifesto` (shares Hero background treatment, retains word-stagger reveal; `TopoBackground` scope locked Hero → Manifesto, footer extension pending LCP/perf check)
+4. `About` — Experience (pinned horizontal scrub, right → left, along a year line; cards/line start invisible; alternating top/bottom card layout per landonorris gallery-section-2 reference; lock until last card)
 5. `About` — Education (vertical scrub, top → down, along a year line)
 6. `WowStrip` (skills marquee, hover backlight + z-scale)
-7. `Work` (single filtered grid: All / Engineer / Visual / Physical; DirectionalReveal bottom-up; 1.08x cover parallax)
-8. `Certification & Achievements` (reuse `FanStack` -2°…2° scrub-straighten as-is, do not rebuild)
-9. `Footer` (contact merged; char reveal + shape pulse + magnetic socials; no SVG path-draw)
+7. `Work` (single filtered grid: All / Engineer / Visual / Physical; DirectionalReveal bottom-up; 1.08x cover parallax; redesigned title via `flipping-word-swap.tsx`; custom tab styling, no stock shadcn look)
+8. `Certification & Achievements` (no "PROOF" drift word; headline via `flipping-word-swap.tsx`; gallery via `card-hand-gallery.tsx` with 3 placeholders; `FanStack` retired here)
+9. `Footer` (contact merged, no page links; headline via `text-morph.tsx` BUILD./DESIGN./DELIVER.; Lucide icon socials + magnetic hover; ambient background element, no SVG path-draw)
+
+Build sequencing (locked): build strictly in list order (1 background → 2 hero exit → 3 experience → 4 work → 6 achievements headline → 7 achievements gallery → 8 footer). Do not start the next section until the user verifies the current one with "lanjut".
 
 ## Stack reality (check before importing)
 
@@ -43,7 +45,7 @@ Page order on home:
 
 ## UI component policy (shadcn installed, scoped)
 
-- Already added under `components/ui/`: `button`, `badge`, `dialog`, `tabs`, `accordion`, `input`, `select`, `checkbox`. Add more with `npx shadcn@latest add <name>`.
+- Already added under `components/ui/`: `button`, `badge`, `dialog`, `tabs`, `accordion`, `input`, `select`, `checkbox`, plus 21st.dev-sourced `terrain-erosion-carve`, `flipping-word-swap`, `card-hand-gallery`, `text-morph`. Add more with `npx shadcn@latest add <name>`.
 - These are Base UI (`@base-ui/react`) primitives, NOT Radix — do not assume Radix APIs (`asChild`, etc.) from training. Read the file in `components/ui/` before use.
 - `cn` re-exports from the `cn` package via `lib/utils.ts`; import as `@/lib/utils`. Do not reintroduce `clsx` + `tailwind-merge`.
 - Generated files in `components/ui/` are owned source — edit freely; do not treat as vendored.
@@ -55,7 +57,7 @@ Page order on home:
 
 - Read-only showcase: no visitor accounts, stars, reactions, comments, or moderation UI.
 - Home follows **Redesign v2 page order** defined above: Navbar → Hero → Manifesto → About Experience → About Education → WowStrip → Work (single filtered grid) → Certification & Achievements → Footer (merged Contact). Per-discipline dedicated sections removed in favor of the single filter grid.
-- Hero is full-viewport lime with kinetic name type (MANHILL DWINARNO only). Organic outline shape loop + hover. Shrink-to-center pin+scrub exit into Manifesto.
+- Hero is full-viewport lime with kinetic name type (MANHILL DWINARNO only). `TopoBackground` contour field (terrain-erosion-carve port, ambient only). Pinned shrink-to-center scrub exit into Manifesto.
 - The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Adds hover backlight + z-scale.
 - Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log). Active frontend skill: `design-taste-frontend` only.
 - Every published project gets a slug URL + Cloudinary OG cover. Drafts are never public.
@@ -77,9 +79,9 @@ Page order on home:
 
 ## Motion + visual (curated set only)
 
-- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + scroll-scrub exit, manifesto word stagger, scrub-drifting outlined section words (`DriftWord`), stagger card reveals with notch pop, directional scroll reveal (axis-specific entry: project cards bottom-up, gallery images side-in), background color scrub along scroll progress (black canvas warming toward an intermediate tone derived from the lime token at discipline boundaries, no new hues), fanned card scrub-tilt on Achievements, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries with Dialog focus trap, menu link character-scatter hover (GSAP SplitText, radial push on cursor entry ±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text), cycling nav background, layered parallax scrub (image at 1.08–1.1x inside overflow-hidden frame, GSAP ScrollTrigger scrub yPercent 0 → -12, scoped explicitly to Featured row and Gallery images only, v1).
-- Banned v1: horizontal-scroll mazes, global custom cursor, command palette, easter eggs, hand-drawn SVG scribbles, portrait hero images.
-- GSAP lives in isolated `"use client"` leaves (`Hero`, `DriftWord`, `ManifestoStrip`, `FanStack`, `HamburgerMenu`) with `gsap.context` + revert cleanup, gated by `prefers-reduced-motion`. No `window` scroll listeners anywhere.
+- Allowed v1: Lenis smooth scroll, GSAP hero char stagger + pinned scroll-scrub exit (`pin` + `pinSpacing`, `end: "+=120%"`, scale 0.2 + fade), `TopoBackground` ambient contour field (perf-gated: dpr ≤ 2, 96-grid, IntersectionObserver sleep, static frame on reduced-motion), manifesto word stagger, scrub-drifting outlined section words (`DriftWord`), stagger card reveals with notch pop, directional scroll reveal (axis-specific entry: project cards bottom-up, gallery images side-in), background color scrub along scroll progress (black canvas warming toward an intermediate tone derived from the lime token at discipline boundaries, no new hues), pinned horizontal scrub on Experience (cards/line start invisible, alternating top/bottom layout), `FlippingWordSwap` headlines (rotationX ±82°, 400ms/44ms, hover/focus), `TextMorph` footer headline (2600ms interval, 680ms gooey morph), `CardHandGallery` fan for achievements, skills marquee (pause on hover), magnetic buttons on fine pointers only, media reveals, page transitions, interactive cards, fullscreen galleries with Dialog focus trap, menu link character-scatter hover (GSAP SplitText, radial push on cursor entry ±15px X / ±20px Y, ±8° rotation, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return, reduced-motion fallback to static text), cycling nav background, layered parallax scrub (image at 1.08–1.1x inside overflow-hidden frame, GSAP ScrollTrigger scrub yPercent 0 → -12, scoped explicitly to Featured row and Gallery images only, v1).
+- Banned v1: horizontal-scroll mazes (exception: the single-axis pinned Experience scrub, explicitly specced), global custom cursor, command palette, easter eggs, hand-drawn SVG scribbles, portrait hero images.
+- GSAP lives in isolated `"use client"` leaves (`Hero`, `DriftWord`, `ManifestoStrip`, `AboutExperience`, `HamburgerMenu`, plus self-contained `flipping-word-swap` / `text-morph` / `TopoBackground`) with `gsap.context` + revert cleanup, gated by `prefers-reduced-motion`. No `window` scroll listeners anywhere.
 - Every motion needs a `prefers-reduced-motion` fallback and a mobile path where content + Contact/Resume/GitHub CTAs still work.
 - Palette: lime `#CDF22B` dominant (~60% viewport), black `#000000` canvas, white text, blue `#1E47FB` as rare surprise accent. Bold experimental, never at the cost of readability or LCP.
 - Differentiation from landonorris.com (see `docs/design.md`): character-scatter is a fundamentally different mechanic (radial dispersion) vs their scribble-line hover, not just a styling variation; directional scroll reveal varies entry axis per section type vs their uniform entry; background color scrub scoped to locked lime/black tokens without introducing new hues; scale+brightness hover not lime tint overlay; single sans family not serif mixing; pure kinetic type hero not portrait motif; skills not partner logos.

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import TopoBackground from "./TopoBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,6 +88,9 @@ export default function Hero() {
       ref={root}
       className="relative -mt-16 overflow-hidden bg-[#CDF22B] text-black"
     >
+      {/* Topographic contour background ported from terrain-erosion-carve */}
+      <TopoBackground />
+
       <div className="hero-stack relative z-10 mx-auto flex min-h-[100dvh] max-w-6xl flex-col items-center justify-center px-4 pt-20 pb-12 text-center md:px-8">
         <h1 className="hero-name text-[18vw] font-bold leading-[0.82] tracking-tighter md:text-[14vw] lg:text-[11.5rem] cursor-pointer">
           <Word text="MANHILL" />

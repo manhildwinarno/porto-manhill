@@ -243,8 +243,6 @@ export function TextMorph({
     [],
   );
 
-  // Word index wraps via modulo — no reset effect needed
-
   return (
     <span
       className={cn(
