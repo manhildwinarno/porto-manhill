@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import OrganicShapeBackground from "./OrganicShapeBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,10 +29,7 @@ const words: WordItem[] = [
   { text: "hold.", lime: true },
 ];
 
-// Manifesto strip: massive centered statement filling viewport width.
-// Reference shows full-width centered text (~140px), tight leading (~1.0),
-// lime keywords scattered sparingly through white-dominant text
-// (REDEFINING LIMITS, WINS, LEGACY pattern = ~15% lime).
+// Manifesto strip: shares the Hero lime canvas + organic outline motif.
 // Motion: word-by-word stagger reveal from yPercent 30 -> 0, 0.08s stagger.
 // Degrades to static typography under prefers-reduced-motion.
 export default function ManifestoStrip() {
@@ -90,26 +88,19 @@ export default function ManifestoStrip() {
     <section
       ref={root}
       aria-label="Manifesto statement"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-12 text-white md:px-8 md:py-16"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#CDF22B] px-4 py-12 text-black md:px-8 md:py-16"
     >
-      {/* Geometric background pattern - increased opacity to 15% */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-15"
-        style={{
-          backgroundImage: `radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15) 0%, transparent 60%),
-                           radial-gradient(circle at 80% 70%, rgba(255,255,255,0.12) 0%, transparent 60%)`,
-        }}
-      />
+      {/* Shared organic outline motif (static) */}
+      <OrganicShapeBackground />
 
-      <div className="relative mx-auto w-full max-w-[1500px]">
+      <div className="relative z-10 mx-auto w-full max-w-[1500px]">
         <h2 className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-center text-5xl font-bold leading-[1.0] tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
           {words.map((w, i) => (
             <span key={i} className="inline-block overflow-hidden align-top">
               <span
                 className={
                   w.lime
-                    ? "manifesto-word manifesto-word-lime inline-block text-[#CDF22B]"
+                    ? "manifesto-word manifesto-word-lime inline-block text-black/80"
                     : "manifesto-word inline-block"
                 }
               >

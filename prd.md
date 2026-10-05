@@ -10,6 +10,59 @@ As a student and aspiring software engineer with strong visual-design skills, I 
 
 A bold, experimental, lime-dominant portfolio with lime-green primary identity and selective blue surprise accents. The hero is a full-viewport lime canvas carrying the name MANHILL DWINARNO in massive kinetic type. V1 is a **read-only showcase** (no visitor accounts or comments) optimized for a **recruiter in 30 seconds** with a **single long home ordered hero-first**, a **skills marquee** (Motion Graphics, Video Editing, Frontend Developer, etc.) plus featured proof row, plus **per-project shareable URLs**. Content is managed in a minimal solo-admin console backed by Neon + Drizzle, with media on Cloudinary by URL reference. Motion is GSAP ScrollTrigger-led (hero char stagger, scroll scrubs, drifting section words) with reduced-motion and mobile fallbacks.
 
+## Redesign v2 (Oct 2026) — current direction
+
+Supersedes the v1 home order and the per-discipline section layout below wherever they conflict. Stack, seams, content model, admin/security, and controlled vocab are unchanged.
+
+### Page order (locked)
+
+1. Navbar
+2. Hero
+3. Manifesto
+4. About — Experience
+5. About — Education
+6. WowStrip (skills marquee)
+7. Work (single filtered grid)
+8. Certification & Achievements
+9. Footer (contact + socials merged)
+
+### Section specs
+
+- **Hero** — content reduced to the name only (MANHILL DWINARNO), clean and immediately interactive. Background: organic outline shape(s) looping continuously (SVG stroke paths, GSAP/CSS loop); the shapes react on hover and the background shifts on hover. Exit: GSAP ScrollTrigger pin + scrub — hero shrinks toward center and fades, handing off to Manifesto.
+- **Manifesto** — background matches Hero (lime + the same organic outline motif). Retain the word-stagger reveal on scroll trigger.
+- **About — Experience** — horizontal scroll scrub, right → left, along a horizontal year line.
+- **About — Education** — vertical scroll scrub, top → down, along a vertical year line.
+- **WowStrip** — marquee with per-item hover: backlight (glow) + z-scale lift. Replaces the flat alternating white/outline type.
+- **Work** — one grid with a filter: All / Engineer / Visual / Physical. No per-discipline sections. Entrance uses the existing DirectionalReveal bottom-up pattern; light 1.08x parallax on the featured cover image only.
+- **Certification & Achievements** — reuse FanStack as-is (-2° to 2°, scrub-straighten). Do not rebuild.
+- **Footer (contact merged)** — headline char reveal (reuse Hero, 0.03s stagger); abstract lime shape centerpiece with scale + opacity reveal → pulse loop (reuse gallery highlight pulse, no SVG path-draw); social icon row (LinkedIn, GitHub, Instagram, email) with DirectionalReveal stagger + magnetic hover (reuse MagneticButton). Fix the clipped/plain shape framing.
+
+### Motion reuse map
+
+| Section | Motion | Reuse / new |
+|---|---|---|
+| Hero | Shrink-to-center scroll-scrub exit | New (GSAP pin + scrub) |
+| Hero | Organic outline loop + hover | New |
+| Manifesto | Word-stagger reveal | Reuse existing |
+| About — Experience | Horizontal scrub + year line | New |
+| About — Education | Vertical scrub + year line | New |
+| WowStrip | Hover backlight + z-scale | New |
+| Work | DirectionalReveal bottom-up + 1.08x cover parallax | Reuse locked patterns |
+| Certification & Achievements | FanStack -2°…2° scrub-straighten | Reuse as-is |
+| Footer | Char reveal + shape pulse + magnetic socials | Reuse existing patterns |
+
+### Navbar fixes
+
+- Character-scatter hover clips letters against a line/shape — fix the split-char container clipping (overflow / line-height).
+- HIRE ME button clashes with the lime hero — recolor (blue accent `#1E47FB` or black).
+
+### Open questions (confirm before build)
+
+- Hero hover detail: cursor-parallax drift of the shapes + hovered-shape scale/brighten (proposed).
+- HIRE ME colour: blue accent vs black (proposed blue accent).
+- Whether the 3-card featured row survives above the Work filter, or the filter grid fully replaces it.
+- Real content for Experience, Education, and Certification is pending (placeholder until provided).
+
 ## User Stories
 
 ### Visitors (read-only)
@@ -59,7 +112,7 @@ A bold, experimental, lime-dominant portfolio with lime-green primary identity a
 
 - Top-level disciplines: Engineering / Visual / Physical. Academic and Competition are context tags, not sections.
 - Tag vocab v1 (controlled): Engineering craft — Software, Web, AI, Systems; Visual craft — Graphic (includes Poster), Motion, Video; Physical craft — IoT, Electronics, Product (includes Prototype); Context — Academic, Competition, Personal, Team. Stack/tools is a separate free-form field, not tags.
-- Home v1: single long home, no separate work index. Order: lime hero with name → manifesto strip → skills marquee + featured row → full discipline sections → About/Education/Skills → Achievements → lime Contact closer. Lime owns hero, manifesto strip, work filter band, Visual and About sections, and contact (roughly half the page); black stays the depth canvas for grids and reading. Per-project detail pages exist alongside home.
+- Home: single long home, no separate work index. **The Redesign v2 page order above is the active order** (Navbar → Hero → Manifesto → About Experience → About Education → WowStrip → Work → Certification & Achievements → Footer). The v1 order (hero → manifesto → marquee + featured row → full discipline sections → About → Achievements → Contact) is superseded. Lime owns hero, manifesto, work band, About, and footer (roughly half the page); black stays the depth canvas for grids and reading. Per-project detail pages exist alongside home.
 
 ### Content and case model
 

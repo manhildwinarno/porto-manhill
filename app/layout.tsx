@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Manhill. Engineer x Designer",
+  title: "Manhilldwinarno",
   description:
     "Personal portfolio of a student software engineer and designer. Engineering, visual, and physical builds.",
 };

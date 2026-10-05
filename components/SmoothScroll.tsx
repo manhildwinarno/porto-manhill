@@ -11,8 +11,9 @@ export default function SmoothScroll() {
     (async () => {
       const mod = await import("lenis");
       const Lenis = mod.default;
-      lenis = new Lenis({ lerp: 0.1, smoothWheel: true }) as any;
-      (lenis as any).on('scroll', ScrollTrigger.update);
+      const instance = new Lenis({ lerp: 0.1, smoothWheel: true });
+      lenis = instance as typeof lenis;
+      instance.on('scroll', ScrollTrigger.update);
       const loop = (time: number) => {
         lenis?.raf(time);
         raf = requestAnimationFrame(loop);

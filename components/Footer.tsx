@@ -4,30 +4,33 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import { skills } from "@/lib/projects";
+import MagneticButton from "./MagneticButton";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const mainLinks = [
-  { href: "#work", label: "Work" },
-  { href: "#about", label: "About" },
-  { href: "#achievements", label: "Achievements" },
-  { href: "#contact", label: "Contact" },
-];
-
 const socials = [
-  { href: "https://github.com", label: "GitHub" },
   { href: "https://linkedin.com", label: "LinkedIn" },
+  { href: "https://github.com", label: "GitHub" },
+  { href: "https://instagram.com", label: "Instagram" },
   { href: "mailto:hello@example.com", label: "Email" },
 ];
 
-// Footer per design.md: massive centered headline with char stagger reveal,
-// large abstract lime graphic centerpiece (~400px outlined monogram or layered shapes),
-// 2-column nav grid below, scrolling skills marquee at bottom, lime frame 3 sides.
+const navLinks = [
+  { href: "#top", label: "Top" },
+  { href: "#work", label: "Work" },
+  { href: "#about-experience", label: "Experience" },
+  { href: "#about-education", label: "Education" },
+  { href: "#achievements", label: "Achievements" },
+];
+
+// Footer (Contact merged) per Redesign v2 spec:
+// - Headline char reveal (0.03s stagger)
+// - Abstract geometric lime shape centerpiece with scale+opacity reveal + subtle pulse loop
+// - Social action buttons using MagneticButton
+// - Clean nav and copyright, no clipped framing or SVG scribbles
 export default function Footer() {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const centerpieceRef = useRef<HTMLDivElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = headlineRef.current;
@@ -37,6 +40,8 @@ export default function Footer() {
 
     const ctx = gsap.context(() => {
       const chars = gsap.utils.toArray<HTMLElement>(".footer-char");
+
+      // Char stagger reveal
       gsap.fromTo(
         chars,
         { yPercent: 110, opacity: 0 },
@@ -54,48 +59,37 @@ export default function Footer() {
         },
       );
 
-      // Centerpiece fade+scale after headline
+      // Centerpiece reveal + continuous subtle pulse
       if (centerpiece) {
-        gsap.fromTo(
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: el,
+            start: "top 90%",
+            once: true,
+          },
+        });
+
+        tl.fromTo(
           centerpiece,
-          { scale: 0.95, opacity: 0 },
+          { scale: 0.85, opacity: 0 },
           {
             scale: 1,
             opacity: 1,
             duration: 1,
             ease: "expo.out",
-            delay: 0.4,
-            scrollTrigger: {
-              trigger: el,
-              start: "top 90%",
-              once: true,
-            },
+            delay: 0.3,
           },
-        );
+        ).to(centerpiece, {
+          scale: 1.05,
+          duration: 2.4,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
       }
     }, el);
 
     return () => ctx.revert();
-  }, []);
-
-  // Marquee loop
-  useEffect(() => {
-    const marquee = marqueeRef.current;
-    if (!marquee) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const content = marquee.querySelector(".marquee-content");
-    if (!content) return;
-
-    const clone = content.cloneNode(true) as HTMLElement;
-    marquee.appendChild(clone);
-
-    gsap.to([content, clone], {
-      x: "-100%",
-      duration: 60,
-      ease: "none",
-      repeat: -1,
-    });
   }, []);
 
   const splitText = (text: string) =>
@@ -106,26 +100,12 @@ export default function Footer() {
     ));
 
   return (
-    <footer className="relative bg-black">
-      {/* Lime accent frame on three sides */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-full w-[2px] bg-[#CDF22B]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-0 h-full w-[2px] bg-[#CDF22B]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full bg-[#CDF22B]"
-      />
-
-      <div className="mx-auto max-w-[1600px] px-4 py-16 md:px-8 md:py-24">
-        {/* Massive centered headline */}
+    <footer id="contact" className="relative overflow-hidden bg-black text-white">
+      <div className="mx-auto max-w-[1600px] px-4 py-20 md:px-8 md:py-32">
+        {/* Massive headline */}
         <h2
           ref={headlineRef}
-          className="mx-auto mb-12 max-w-5xl text-center text-6xl font-bold leading-[1.1] tracking-tighter text-white md:mb-16 md:text-8xl lg:text-9xl"
+          className="mx-auto mb-12 max-w-5xl text-center text-6xl font-bold leading-[1.05] tracking-tighter sm:text-7xl md:mb-16 md:text-8xl lg:text-9xl"
         >
           {splitText("BUILD.")}
           <br />
@@ -134,87 +114,42 @@ export default function Footer() {
           <span className="text-[#CDF22B]">{splitText("DELIVER.")}</span>
         </h2>
 
-        {/* Large abstract lime graphic centerpiece: outlined "M" monogram */}
+        {/* Abstract lime centerpiece: concentric geometric circles */}
         <div
           ref={centerpieceRef}
           aria-hidden="true"
-          className="mx-auto mb-16 flex h-[300px] w-[300px] items-center justify-center md:mb-24 md:h-[400px] md:w-[400px]"
+          className="mx-auto mb-16 flex h-48 w-48 items-center justify-center rounded-full border-2 border-[#CDF22B]/30 md:mb-20 md:h-64 md:w-64"
         >
-          <svg
-            viewBox="0 0 200 200"
-            className="h-full w-full"
-            fill="none"
-            stroke="#CDF22B"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {/* Abstract layered rectangles with outlined "M" negative space */}
-            <rect x="20" y="40" width="160" height="120" rx="8" opacity="0.3" />
-            <rect x="30" y="50" width="140" height="100" rx="6" opacity="0.5" />
-            {/* "M" shape with geometric construction */}
-            <path d="M 60 140 L 60 80 L 100 120 L 140 80 L 140 140" strokeWidth="6" />
-          </svg>
-        </div>
-
-        {/* 2-column nav grid */}
-        <div className="mx-auto mb-16 grid max-w-4xl gap-12 md:mb-24 md:grid-cols-2">
-          <div>
-            <p className="mb-6 text-xs font-semibold uppercase tracking-widest text-zinc-500">
-              Pages
-            </p>
-            <ul className="space-y-3">
-              {mainLinks.map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    className="text-4xl font-bold text-white transition-colors hover:text-[#CDF22B] md:text-6xl"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="text-right">
-            <p className="mb-6 text-xs font-semibold uppercase tracking-widest text-zinc-500">
-              Follow on
-            </p>
-            <ul className="space-y-3">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    className="text-2xl font-semibold text-white transition-colors hover:text-[#CDF22B] md:text-3xl"
-                  >
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div className="flex h-32 w-32 items-center justify-center rounded-full border border-[#CDF22B]/50 md:h-44 md:w-44">
+            <div className="h-12 w-12 rounded-full bg-[#CDF22B]" />
           </div>
         </div>
 
-        {/* Scrolling skills marquee */}
-        <div className="relative overflow-hidden border-t border-[#CDF22B] py-8">
-          <div ref={marqueeRef} className="flex whitespace-nowrap">
-            <div className="marquee-content flex items-center gap-12">
-              {skills.map((s, i) => (
-                <span
-                  key={i}
-                  className="text-4xl font-bold uppercase tracking-wider text-[#CDF22B] md:text-6xl"
+        {/* Magnetic social actions */}
+        <div className="mb-16 flex flex-wrap items-center justify-center gap-4 md:mb-24">
+          {socials.map((s) => (
+            <MagneticButton key={s.label} href={s.href} variant="black">
+              {s.label}
+            </MagneticButton>
+          ))}
+        </div>
+
+        {/* Bottom bar: nav links + copyright */}
+        <div className="flex flex-col items-center justify-between gap-6 border-t border-zinc-900 pt-8 sm:flex-row">
+          <ul className="flex flex-wrap items-center gap-6">
+            {navLinks.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="font-mono text-xs uppercase tracking-widest text-zinc-500 transition-colors hover:text-[#CDF22B]"
                 >
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Micro legal */}
-        <div className="mt-8 text-center">
-          <p className="text-[11px] text-zinc-600">
-            © {new Date().getFullYear()} Manhill Dwinarno. Engineer × Designer.
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="font-mono text-xs text-zinc-600">
+            © {new Date().getFullYear()} Manhill Dwinarno. All rights reserved.
           </p>
         </div>
       </div>

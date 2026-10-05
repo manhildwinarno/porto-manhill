@@ -132,7 +132,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         <div className="flex items-center gap-3">
           <Link
             href="#contact"
-            className="hidden rounded-xl bg-[#CDF22B] px-5 py-3 text-sm font-bold text-black transition-transform hover:-translate-y-0.5 md:inline-block"
+            className="hidden rounded-xl border border-white/20 bg-black px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-black md:inline-block"
           >
             HIRE ME
           </Link>
@@ -195,7 +195,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                   <Link
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="group block overflow-hidden py-1"
+                    className="group block overflow-visible py-3"
                   >
                     <span
                       className="nav-link-text block text-5xl font-bold tracking-tighter text-white md:text-7xl"

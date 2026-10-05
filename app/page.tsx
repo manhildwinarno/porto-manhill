@@ -1,197 +1,90 @@
-import { getByDiscipline, getFeatured, getPublished, skills } from "@/lib/projects";
+import { getPublished, skills } from "@/lib/projects";
 import SectionHeading from "@/components/SectionHeading";
-import ProjectGrid from "@/components/ProjectGrid";
-import ProjectCard from "@/components/ProjectCard";
 import WorkFilter from "@/components/WorkFilter";
 import WowStrip from "@/components/WowStrip";
 import Reveal from "@/components/Reveal";
-import DirectionalReveal from "@/components/DirectionalReveal";
 import Hero from "@/components/Hero";
 import ManifestoStrip from "@/components/ManifestoStrip";
-import About from "@/components/About";
+import AboutExperience from "@/components/AboutExperience";
+import AboutEducation from "@/components/AboutEducation";
 import DriftWord from "@/components/DriftWord";
-// import MagneticButton from "@/components/MagneticButton";
 import FanStack from "@/components/FanStack";
-import SectionBackgroundScrub from "@/components/SectionBackgroundScrub";
 
 export default function Home() {
   const published = getPublished();
-  const featured = getFeatured(3);
-  const engineering = getByDiscipline("Engineering");
-  const visual = getByDiscipline("Visual");
-  const physical = getByDiscipline("Physical");
 
   return (
     <div id="top">
+      {/* 1. Hero: Name only, organic outline loop + hover, shrink-to-center exit */}
       <Hero />
 
-      {/* Manifesto strip: flows directly into WowStrip with no gap */}
+      {/* 2. Manifesto: Shared lime canvas + organic outline motif */}
       <ManifestoStrip />
 
-      {/* Wow: skills marquee plus featured proof row */}
-      <section id="wow" aria-label="Skills and featured work" className="bg-black">
+      {/* 3. About — Experience: Horizontal scrub right → left along year line */}
+      <AboutExperience />
+
+      {/* 4. About — Education: Vertical scrub top → down along year line */}
+      <AboutEducation />
+
+      {/* 5. WowStrip: Skills marquee with per-item backlight + z-scale on hover */}
+      <section id="skills" aria-label="Skills marquee" className="bg-black">
         <WowStrip skills={skills} />
-        <div className="mx-auto max-w-[1600px] px-4 py-16 md:px-8 md:py-20">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Selected"
-              title="Featured work"
-              body="Three cases picked across disciplines. Each opens a case study with process and outcome."
-            />
-          </Reveal>
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {featured.map((p, i) => (
-              <DirectionalReveal key={p.slug} direction="up" delay={i * 100}>
-                <ProjectCard project={p} />
-              </DirectionalReveal>
-            ))}
-          </div>
-        </div>
       </section>
 
-      {/* Work index with in-place filter on lime */}
-      <section id="work" className="scroll-mt-20 bg-[#CDF22B] text-black">
-        <div className="mx-auto max-w-[1600px] px-4 py-16 md:px-8 md:py-24">
+      {/* 6. Work: Single filtered grid (All / Engineering / Visual / Physical) */}
+      <section id="work" className="scroll-mt-20 bg-black text-white">
+        <DriftWord word="WORK" />
+        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
           <Reveal>
             <SectionHeading
-              tone="lime"
-              eyebrow="All work"
-              title="Work by discipline"
-              body="Filter by Engineering, Visual, or Physical. Each card opens a case page with process and outcome."
+              eyebrow="Portfolio"
+              title="Selected Work"
+              body="Filter by Engineering, Visual, or Physical. Each card opens a case study with details."
             />
           </Reveal>
           <div className="mt-8">
-            <WorkFilter projects={published} tone="lime" />
+            <WorkFilter projects={published} tone="dark" />
           </div>
         </div>
       </section>
 
-      {/* Engineering on black */}
-      <section id="engineering" className="bg-black">
-        <DriftWord word="ENGINEERING" />
-        <SectionBackgroundScrub from="#000000" to="color-mix(in srgb, #CDF22B 8%, #000000)">
-          <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-            <Reveal>
-              <SectionHeading
-                eyebrow="Software and systems"
-                title="Engineering"
-                body="Software and systems work where function leads and clarity wins."
-              />
-            </Reveal>
-            <div className="mt-8">
-              <ProjectGrid projects={engineering} layout="feature" stagger />
-            </div>
-          </div>
-        </SectionBackgroundScrub>
-      </section>
-
-      {/* Visual on lime */}
-      <SectionBackgroundScrub from="color-mix(in srgb, #CDF22B 8%, #000000)" to="#CDF22B">
-        <section id="visual" className="bg-[#CDF22B] text-black">
-          <DriftWord word="VISUAL" tone="lime" />
-          <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-            <Reveal>
-              <SectionHeading
-                tone="lime"
-                eyebrow="Graphic, motion, video"
-                title="Visual"
-                body="Graphic, motion, and video work built on type scale and contrast."
-              />
-            </Reveal>
-            <div className="mt-8">
-              <ProjectGrid projects={visual} layout="bento" stagger tone="lime" />
-            </div>
-          </div>
-        </section>
-      </SectionBackgroundScrub>
-
-      {/* Physical on black */}
-      <section id="physical" className="bg-black">
-        <DriftWord word="PHYSICAL" />
-        <SectionBackgroundScrub from="#CDF22B" to="#000000">
-          <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-            <Reveal>
-              <SectionHeading
-                eyebrow="IoT, electronics, product"
-                title="Physical"
-                body="IoT, electronics, and product prototypes tested by hand."
-              />
-            </Reveal>
-            <div className="mt-8">
-              <ProjectGrid projects={physical} stagger />
-            </div>
-          </div>
-        </SectionBackgroundScrub>
-      </section>
-
-      {/* About on lime — scattered card layout per design.md brief */}
-      <About />
-
-      {/* Achievements on black */}
-      <section id="achievements" className="bg-black">
+      {/* 7. Certification & Achievements: Reused FanStack scrub-straighten */}
+      <section id="achievements" className="bg-black text-white">
         <DriftWord word="PROOF" />
         <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
           <Reveal>
             <SectionHeading
               eyebrow="Competitions and hackathons"
-              title="Achievements"
-              body="Competitions and hackathons that shaped how I ship under time pressure."
+              title="Certification & Achievements"
+              body="Recognitions, hackathons, and certifications that shaped my engineering and design craft."
             />
           </Reveal>
           <div className="mt-10">
             <FanStack
               items={[
-                { title: "Hackathon finalist", body: "Built and demoed a working prototype in 48 hours.", meta: "2025" },
-                { title: "Design award", body: "Poster series selected in a campus showcase.", meta: "2024" },
-                { title: "IoT demo day", body: "Sensor node demo with live readings on stage.", meta: "2024" },
+                {
+                  title: "Hackathon Finalist",
+                  body: "Built and demoed a working full-stack IoT prototype under 48 hours.",
+                  meta: "2025",
+                },
+                {
+                  title: "Design Award",
+                  body: "Poster and kinetic identity series selected in a national creative showcase.",
+                  meta: "2024",
+                },
+                {
+                  title: "IoT Demo Day",
+                  body: "Sensor node telemetry and live dashboard presented on stage.",
+                  meta: "2024",
+                },
               ]}
             />
           </div>
         </div>
       </section>
 
-      {/* Contact closer on lime */}
-      <section id="contact" className="bg-[#CDF22B] text-black">
-        <DriftWord word="CONTACT" tone="lime" />
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <Reveal>
-            <SectionHeading
-              tone="lime"
-              eyebrow="Contact"
-              title="Start with a hello"
-              body="For internships, freelance visual work, or build collabs. Replies within a few days."
-            />
-          </Reveal>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <DirectionalReveal direction="up" delay={0}>
-              <a
-                href="mailto:hello@example.com"
-                className="group flex items-center justify-between rounded-3xl border-2 border-black/15 bg-white p-6 transition-all hover:border-[#CDF22B] hover:bg-[#CDF22B] hover:text-black"
-              >
-                <div className="flex flex-col items-start">
-                  <span className="text-lg font-bold text-black group-hover:text-black">Email</span>
-                  <span className="text-sm text-zinc-500 group-hover:text-black/70">hello@example.com</span>
-                </div>
-                <span className="text-2xl group-hover:translate-x-1 transition-transform">→</span>
-              </a>
-            </DirectionalReveal>
-            <DirectionalReveal direction="up" delay={100}>
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between rounded-3xl border-2 border-black/15 bg-white p-6 transition-all hover:border-[#CDF22B] hover:bg-[#CDF22B] hover:text-black"
-              >
-                <div className="flex flex-col items-start">
-                  <span className="text-lg font-bold text-black group-hover:text-black">GitHub</span>
-                  <span className="text-sm text-zinc-500 group-hover:text-black/70">@github.com</span>
-                </div>
-                <span className="text-2xl group-hover:translate-x-1 transition-transform">→</span>
-              </a>
-            </DirectionalReveal>
-          </div>
-        </div>
-      </section>
+      {/* 8. Footer: Merged contact + socials, headline char reveal, pulse centerpiece */}
     </div>
   );
 }

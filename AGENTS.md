@@ -17,7 +17,22 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 - `npm run dev` / `npm run build` / `npm run start` / `npm run lint` (eslint: `next/core-web-vitals` + `next/typescript`).
 - No tests, no CI, no remote configured. Path alias `@/*` maps to repo root (`./ *`), not `./src/*`.
 - `.env*` is gitignored — never commit secrets; verify with `git status` before finishing.
-- `git commit` for every magor changes
+- `git commit` for every major change.
+
+## Current redesign target (v2, Oct 2026)
+
+Spec source of truth: `prd.md` section "Redesign v2 (Oct 2026)" overrides earlier v1 layout details. Visual styling source of truth: `docs/design.md`.
+
+Page order on home:
+1. `Navbar` (character-scatter hover fix clipping; HIRE ME recolored off lime)
+2. `Hero` (name only, organic outline loop + hover, shrink-to-center pin+scrub exit)
+3. `Manifesto` (shares Hero background treatment, retains word-stagger reveal)
+4. `About` — Experience (horizontal scrub, right → left, along a year line)
+5. `About` — Education (vertical scrub, top → down, along a year line)
+6. `WowStrip` (skills marquee, hover backlight + z-scale)
+7. `Work` (single filtered grid: All / Engineer / Visual / Physical; DirectionalReveal bottom-up; 1.08x cover parallax)
+8. `Certification & Achievements` (reuse `FanStack` -2°…2° scrub-straighten as-is, do not rebuild)
+9. `Footer` (contact merged; char reveal + shape pulse + magnetic socials; no SVG path-draw)
 
 ## Stack reality (check before importing)
 
@@ -39,9 +54,9 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 ## V1 scope locks (from PRD — do not expand)
 
 - Read-only showcase: no visitor accounts, stars, reactions, comments, or moderation UI.
-- Single long home, no `/work` index. Order: lime hero with MANHILL DWINARNO → manifesto strip → skills marquee + featured row → discipline sections → About/Education/Skills → Achievements (fanned cards) → lime Contact closer → footer with skills strip.
-- Hero is full-viewport lime with kinetic name type (char stagger + scroll-scrub exit). Lime owns ~60% of viewport (hero, work band, Visual, About, contact, footer).
-- The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Featured covers sit in a static row below it.
+- Home follows **Redesign v2 page order** defined above: Navbar → Hero → Manifesto → About Experience → About Education → WowStrip → Work (single filtered grid) → Certification & Achievements → Footer (merged Contact). Per-discipline dedicated sections removed in favor of the single filter grid.
+- Hero is full-viewport lime with kinetic name type (MANHILL DWINARNO only). Organic outline shape loop + hover. Shrink-to-center pin+scrub exit into Manifesto.
+- The single marquee carries skill labels (Motion Graphics, Video Editing, Frontend Developer, Graphic Design, Interface Design, IoT Builds from `lib/projects.ts` `skills`), never project headers. Adds hover backlight + z-scale.
 - Visual system source of truth: `docs/design.md` (color, typography, layout patterns from landonorris.com screenshots, differentiation log). Active frontend skill: `design-taste-frontend` only.
 - Every published project gets a slug URL + Cloudinary OG cover. Drafts are never public.
 - Analytics = external Vercel Analytics only; no in-dashboard analytics view.
