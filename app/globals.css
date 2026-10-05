@@ -147,6 +147,19 @@ body {
   color: transparent;
 }
 
+/* About Experience: reduced-motion (any viewport) falls back to a static
+   stacked list — the desktop horizontal pin never runs, so force the
+   track vertical and hide the scrub rail. */
+@media (prefers-reduced-motion: reduce) {
+  #about-experience .exp-track {
+    flex-direction: column;
+    width: 100%;
+  }
+  #about-experience .exp-year-line {
+    display: none;
+  }
+}
+
 /* Hero: masked line reveal. The inner line is pre-offset below the
    clip so the name never flashes before GSAP takes over. Reduced
    motion skips the offset entirely and shows the name at rest. */
