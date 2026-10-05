@@ -34,8 +34,6 @@ const experiences: ExpItem[] = [
   },
 ];
 
-// About — Experience: horizontal scroll scrub from right to left,
-// along a horizontal year line at the top of the track.
 export default function AboutExperience() {
   const root = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -47,38 +45,59 @@ export default function AboutExperience() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>(".exp-card");
+      const cards = gsap.utils.toArray<HTMLElement>(".exp-card");
+      const line = el.querySelector<HTMLElement>(".year-line-track");
+      const maxScroll = track.scrollWidth - window.innerWidth;
 
-      // Horizontal scrub: right-to-left as user scrolls through the section
+      // 1) Horizontal scrub: track slides right-to-left
       gsap.to(track, {
-        x: () => -(track.scrollWidth - window.innerWidth),
+        x: () => -maxScroll,
         ease: "none",
         scrollTrigger: {
           trigger: el,
           start: "top top",
-          end: () => "+=" + (track.scrollWidth - window.innerWidth),
+          end: () => "+=" + maxScroll,
           pin: true,
           scrub: 1,
         },
       });
 
-      // Stagger fade-in for cards as they enter viewport
-      items.forEach((card, i) => {
+      // 2) Year line fills as scroll progresses
+      if (line) {
+        gsap.fromTo(
+          line,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            transformOrigin: "left center",
+            scrollTrigger: {
+              trigger: el,
+              start: "top top",
+              end: () => "+=" + maxScroll,
+              scrub: 1,
+            },
+          }
+        );
+      }
+
+      // 3) Cards: start off-screen to the right, stagger in
+      cards.forEach((card, i) => {
         gsap.fromTo(
           card,
-          { opacity: 0, y: 30 },
+          { x: 120, opacity: 0 },
           {
+            x: 0,
             opacity: 1,
-            y: 0,
-            duration: 0.6,
-            delay: i * 0.15,
+            duration: 0.8,
+            delay: i * 0.12,
             ease: "power3.out",
             scrollTrigger: {
               trigger: card,
-              start: "left 85%",
+              start: "left 90%",
               toggleActions: "play none none reverse",
             },
-          },
+          }
         );
       });
     }, el);
@@ -90,32 +109,38 @@ export default function AboutExperience() {
     <section
       ref={root}
       id="about-experience"
-      className="relative overflow-hidden bg-black text-white"
+      className="relative h-screen overflow-hidden bg-black text-white"
     >
-      {/* Year line */}
-      <div className="sticky top-0 z-20 border-b border-zinc-800 bg-black px-4 py-4 md:px-8">
-        <div className="mx-auto flex max-w-[1600px] items-center gap-8">
+      {/* Sticky header: eyebrow + year line */}
+      <div className="absolute inset-x-0 top-0 z-20 border-b border-zinc-800 bg-black/90 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1600px] items-center gap-6 px-4 py-4 md:px-8">
           <span className="text-xs font-semibold uppercase tracking-widest text-[#CDF22B]">
             Experience
           </span>
-          <div className="h-px flex-1 bg-zinc-800" />
-          {experiences.map((e) => (
-            <span key={e.year} className="text-sm font-mono text-zinc-500">
-              {e.year}
-            </span>
-          ))}
+          <div className="relative h-px flex-1 bg-zinc-800">
+            <div className="year-line-track absolute inset-y-0 left-0 w-full bg-[#CDF22B]" />
+          </div>
+          <div className="flex items-center gap-4">
+            {experiences.map((e) => (
+              <span key={e.year} className="text-sm font-mono text-zinc-500">
+                {e.year}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Horizontal scroll track */}
       <div
         ref={trackRef}
-        className="flex w-max gap-6 px-4 py-16 md:gap-10 md:px-8 md:py-24"
+        className="flex h-full w-max items-center gap-6 px-4 pt-20 md:gap-10 md:px-8"
       >
         {experiences.map((item, i) => (
           <article
             key={i}
-            className="exp-card group relative flex w-[420px] shrink-0 flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 transition-colors hover:border-[#CDF22B]/40 md:w-[520px]"
+            className={`exp-card group relative flex w-[85vw] shrink-0 flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 transition-colors hover:border-[#CDF22B]/40 md:w-[520px] ${
+              i % 2 === 0 ? "self-start mt-24" : "self-end mb-24"
+            }`}
           >
             {/* Abstract geometric anchor */}
             <div
