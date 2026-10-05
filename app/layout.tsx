@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
+import TopoBackground from "@/components/TopoBackground";
 import { getPublished } from "@/lib/projects";
 
 const geistSans = Geist({
@@ -32,6 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-black text-white">
         <SmoothScroll />
+        {/* Single global contour backdrop: fixed behind all content. */}
+        <TopoBackground />
         <Navbar previews={previews} />
         <main className="flex-1">{children}</main>
         <Footer />

@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import TopoBackground from "./TopoBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,7 +28,7 @@ const words: WordItem[] = [
   { text: "hold.", lime: true },
 ];
 
-// Manifesto strip: shares the Hero lime canvas + organic outline motif.
+// Manifesto strip: lime canvas under the global fixed TopoBackground overlay.
 // Motion: word-by-word stagger reveal from yPercent 30 -> 0, 0.08s stagger.
 // Degrades to static typography under prefers-reduced-motion.
 export default function ManifestoStrip() {
@@ -88,11 +87,8 @@ export default function ManifestoStrip() {
     <section
       ref={root}
       aria-label="Manifesto statement"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#CDF22B] px-4 py-12 text-black md:px-8 md:py-16"
+      className="relative z-10 flex min-h-screen items-center justify-center overflow-hidden bg-[#CDF22B] px-4 py-12 text-black md:px-8 md:py-16"
     >
-      {/* Shared topographic contour background */}
-      <TopoBackground />
-
       <div className="relative z-10 mx-auto w-full max-w-[1500px]">
         <h2 className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-center text-5xl font-bold leading-[1.0] tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
           {words.map((w, i) => (

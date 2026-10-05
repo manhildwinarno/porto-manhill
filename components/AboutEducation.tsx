@@ -88,7 +88,7 @@ export default function AboutEducation() {
     <section
       ref={root}
       id="about-education"
-      className="relative overflow-hidden bg-[#CDF22B] text-black"
+      className="relative z-10 overflow-hidden bg-[#CDF22B] text-black"
     >
       <div className="mx-auto flex max-w-[1600px] gap-8 px-4 py-16 md:gap-16 md:px-8 md:py-24">
         {/* Vertical year line */}

@@ -26,9 +26,9 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - Giant name split across 2 lines, slight offset between words
 - Minimal lower-third with role + scroll prompt
 
-**Our adaptation**: pure typographic hero, MANHILL / DWINARNO split, name only (no badge, tagline, or CTAs). Background is `TopoBackground` — a port of `components/ui/terrain-erosion-carve.tsx` reduced to its ambient layer: marching-squares topographic contours over 2-octave value noise, slow traveling drift (~10s cycle) plus sediment specks, no carve interaction, no readout. Scope locked Hero → Manifesto (one canvas per section); extension toward Footer only after LCP/frame-cost measurement. No portrait image.
+**Our adaptation**: pure typographic hero, MANHILL / DWINARNO split, name only (no badge, tagline, or CTAs). Background is a single global `TopoBackground` — fixed full-viewport canvas with `mix-blend-multiply` (z-40, below navbar, mounted once in root layout), ported from `components/ui/terrain-erosion-carve.tsx`: marching-squares topographic contours with slow ambient drift plus a cursor-proximity ripple (one window `pointermove` listener, fine pointers only). Black strokes darken only light surfaces — faint "samar" lines on lime, inert on black. No per-section instances; no portrait image.
 
-**Perf gates**: decorative only (`aria-hidden`, `pointer-events: none`, `absolute inset-0`, never blocks LCP text paint); `devicePixelRatio` capped at 2; 96×96 heightfield; `IntersectionObserver` sleeps the rAF loop off-screen; `prefers-reduced-motion` renders one static frame.
+**Perf gates**: decorative only (`aria-hidden`, `pointer-events: none`, never blocks LCP text paint); 0.7x backing store (CSS-upscaled); rAF loop throttled to ~30fps; `prefers-reduced-motion` and coarse pointers render one static frame; no `IntersectionObserver` needed (fixed element is always in viewport; rAF auto-pauses in background tabs).
 
 **Exit**: GSAP ScrollTrigger `pin: true` + `pinSpacing: true`, `start: "top top"`, `end: "+=120%"`, `scrub: 1` tied to a shrink-to-center timeline (`.hero-stack` → `scale: 0.2`, `opacity: 0`, `power2.inOut`). Screen locks on the Hero while the title compresses to center; scroll releases to Manifesto only after the exit completes.
 
@@ -38,7 +38,7 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - **Motion**: Word-by-word stagger reveal from `yPercent: 30, opacity: 0` → visible (0.08s stagger, 0.6s expo.out per word, trigger: section enters 80vh); italic keywords have slight scale pulse on reveal (1→1.05→1, 0.4s elastic.out, one-shot); body copy delayed fade (+0.4s delay, 0.8s opacity 0→1)
 - **Parallax opportunity**: Statement words at 0.92x scroll speed inside container (subtle layered depth), body copy at 1x
 
-**Our adaptation**: Single-line statement "I build software systems that *land*. Visual systems that *pop*. Hardware you can *hold*." — italic keywords in lime, rest white. Word-stagger choreography with italic highlighting. **No hand-drawn signature flourish** (banned). Background shares the Hero treatment (lime + `TopoBackground` contour field, static-feel instance — same component, ambient drift continues).
+**Our adaptation**: Single-line statement "I build software systems that *land*. Visual systems that *pop*. Hardware you can *hold*." — italic keywords in lime, rest white. Word-stagger choreography with italic highlighting. **No hand-drawn signature flourish** (banned). Solid lime section; contours come from the same global overlay, so Hero → Manifesto reads as one continuous field.
 
 **Differentiation**: Word-stagger choreography with italic lime highlighting (they use static italic in same family); we add kinetic rhythm. Avoids signature flourish approach entirely.
 

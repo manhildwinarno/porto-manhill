@@ -28,12 +28,15 @@ function noise2(x: number, y: number) {
   return 0.65 * vnoise(x, y) + 0.35 * vnoise(x * 2.1 + 19.7, y * 2.1 + 7.3);
 }
 
-// Ambient topographic contour background. A single canvas absolutely positioned
-// behind the page content (hero → footer), rendering marching-squares isolines
-// over a 2-octave noise field with slow traveling drift + a few sediment
-// specks. Purely decorative: pointer-events none, aria-hidden, and it sleeps
-// via IntersectionObserver when off-screen. Black contours read on the lime
-// hero/manifesto/education bands and stay faint on the black sections.
+// Single-instance global topographic contour background. Mounted ONCE in the
+// root layout as a fixed full-viewport canvas with multiply blending (z-40,
+// below the navbar) — it never scrolls. Black strokes darken only light
+// surfaces, so lime sections gain faint "samar" contours while black
+// sections, black text, and dark imagery are visually untouched.
+//
+// Interaction: contour lines shift with an ambient ripple near the cursor
+// (single window pointermove listener, fine pointers only). Mobile
+// (coarse pointers) and prefers-reduced-motion get one static frame.
 export default function TopoBackground({
   gridSize = 96,
   contourStep = 0.08,
@@ -45,19 +48,20 @@ export default function TopoBackground({
   contourStep?: number;
   className?: string;
 }) {
-  const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const root = rootRef.current;
     const canvas = canvasRef.current;
-    if (!root || !canvas) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    // Static single frame for reduced-motion and touch-first devices.
+    const staticMode = reduced || !finePointer;
 
     const N = Math.max(8, Math.floor(gridSize));
     const NN = N * N;
@@ -81,16 +85,35 @@ export default function TopoBackground({
     const ambientAmp = contourStep * 0.42;
     const driftSpeed = (Math.PI * 2) / 10; // one full drift cycle ≈ 10s
 
+    // Cursor ripple: radial traveling wave around the pointer that displaces
+    // isolines (line-shift near cursor). Tracked once on window; the canvas
+    // is fixed full-viewport so client coords map 1:1 to canvas coords.
+    const RIPPLE_RADIUS = 220;
+    const RIPPLE_SIGMA = 95;
+    const rippleAmp = contourStep * 0.55;
+    let mx = -9999;
+    let my = -9999;
+    let lastMove = -Infinity;
+    const onPointerMove = (e: PointerEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      lastMove = performance.now() / 1000;
+    };
+
     let w = 0;
     let h = 0;
     let dpr = 1;
     let cellW = 1;
     let cellH = 1;
+    // Perf: backing store renders at 0.7x (upscaled by CSS) and the loop is
+    // throttled to ~30fps — ample for slow ambient drift, halves raster +
+    // composite cost so the Hero ScrollTrigger pin never janks on weak GPUs.
+    const RENDER_SCALE = 0.7;
+    const FRAME_BUDGET = 1000 / 30;
     const resize = () => {
-      const rect = root.getBoundingClientRect();
-      w = rect.width;
-      h = rect.height;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(2, window.devicePixelRatio || 1) * RENDER_SCALE;
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
       cellW = w / (N - 1);
@@ -100,11 +123,12 @@ export default function TopoBackground({
 
     let raf = 0;
     let last = 0;
+    let lastFrame = 0;
     let elapsed = 0;
-    let visible = true;
 
     // ambient sediment specks trickling downhill — the idle "alive" layer
-    const P = reduced ? 0 : 42;
+    // (desktop only; static modes skip particles entirely)
+    const P = staticMode ? 0 : 42;
     const partX = new Float32Array(P);
     const partY = new Float32Array(P);
     const partAge = new Float32Array(P);
@@ -153,18 +177,46 @@ export default function TopoBackground({
       }
     };
 
-    const draw = () => {
+    const draw = (nowSeconds: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
+      // ripple strength fades out ~1.2s after the cursor stops moving
+      const idleFor = nowSeconds - lastMove;
+      const rippleStrength =
+        staticMode || idleFor > 1.2 ? 0 : Math.max(0, 1 - idleFor / 1.2);
+
       let minH = Infinity;
       let maxH = -Infinity;
-      for (let i = 0; i < NN; i++) {
-        const v =
-          base[i]! + ambientAmp * Math.sin(driftPhase[i]! - elapsed * driftSpeed);
-        field[i] = v;
-        if (v < minH) minH = v;
-        if (v > maxH) maxH = v;
+      for (let gy = 0; gy < N; gy++) {
+        const py = gy * cellH;
+        for (let gx = 0; gx < N; gx++) {
+          const i = gy * N + gx;
+          let v =
+            base[i]! + ambientAmp * Math.sin(driftPhase[i]! - elapsed * driftSpeed);
+          if (rippleStrength > 0) {
+            const dx = gx * cellW - mx;
+            // cheap vertical reject before the sqrt
+            if (dx < RIPPLE_RADIUS && dx > -RIPPLE_RADIUS) {
+              const dy = py - my;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < RIPPLE_RADIUS * RIPPLE_RADIUS) {
+                const d = Math.sqrt(d2);
+                const falloff = Math.exp(
+                  -d2 / (2 * RIPPLE_SIGMA * RIPPLE_SIGMA),
+                );
+                v +=
+                  rippleStrength *
+                  rippleAmp *
+                  falloff *
+                  Math.sin(elapsed * 5 - d * 0.05);
+              }
+            }
+          }
+          field[i] = v;
+          if (v < minH) minH = v;
+          if (v > maxH) maxH = v;
+        }
       }
 
       // marching squares, batched into two paths — hairline minors,
@@ -246,7 +298,10 @@ export default function TopoBackground({
         }
       }
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(0,0,0,0.10)";
+      // Multiply-blend overlay: strokes darken everything beneath in
+      // proportion to their alpha (0.12 → ≈12% minor, 0.22 → ≈22% major).
+      // Invisible over black sections/cards; faint "samar" lines on lime.
+      ctx.strokeStyle = "rgba(0,0,0,0.12)";
       ctx.lineWidth = 0.75;
       ctx.stroke(minor);
       ctx.strokeStyle = "rgba(0,0,0,0.22)";
@@ -260,7 +315,7 @@ export default function TopoBackground({
           const age = partAge[i]!;
           const fadeIn = Math.min(1, age / 0.6);
           const fadeOut = Math.min(1, (life - age) / 0.6);
-          const alpha = Math.max(0, Math.min(fadeIn, fadeOut)) * 0.35;
+          const alpha = Math.max(0, Math.min(fadeIn, fadeOut)) * 0.2;
           if (alpha <= 0.01) continue;
           ctx.globalAlpha = alpha;
           ctx.beginPath();
@@ -271,80 +326,49 @@ export default function TopoBackground({
       }
     };
 
+    const onResize = () => {
+      resize();
+      draw(staticMode ? 0 : elapsed);
+    };
+
+    if (staticMode) {
+      draw(0);
+      window.addEventListener("resize", onResize);
+      return () => {
+        window.removeEventListener("resize", onResize);
+      };
+    }
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("resize", onResize);
+
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
       const dt = last === 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
       last = now;
       elapsed += dt;
+      if (now - lastFrame < FRAME_BUDGET) return;
+      lastFrame = now;
 
       updateParticles(dt);
-      draw();
-
-      if (visible) {
-        raf = requestAnimationFrame(loop);
-      } else {
-        raf = 0;
-        last = 0;
-      }
+      draw(now / 1000);
     };
-
-    const wake = () => {
-      if (reduced) return;
-      if (!raf) {
-        last = 0;
-        raf = requestAnimationFrame(loop);
-      }
-    };
-
-    const ro = new ResizeObserver(() => {
-      resize();
-      draw();
-    });
-    ro.observe(root);
-
-    const io = reduced
-      ? null
-      : new IntersectionObserver(
-          (entries) => {
-            const entry = entries[0];
-            if (!entry) return;
-            visible = entry.isIntersecting;
-            if (visible) {
-              wake();
-            } else if (raf) {
-              cancelAnimationFrame(raf);
-              raf = 0;
-              last = 0;
-            }
-          },
-          { threshold: 0 },
-        );
-    if (io) io.observe(root);
-
-    if (reduced) {
-      draw();
-    } else {
-      wake();
-    }
+    raf = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(raf);
       raf = 0;
-      ro.disconnect();
-      if (io) io.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("resize", onResize);
     };
   }, [gridSize, contourStep]);
 
   return (
     <div
-      ref={rootRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 ${className}`}
+      className={`pointer-events-none fixed inset-0 z-40 mix-blend-multiply ${className}`}
     >
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className="absolute inset-0 h-full w-full"
-      />
+      <canvas ref={canvasRef} aria-hidden className="h-full w-full" />
     </div>
   );
 }

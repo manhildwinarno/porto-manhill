@@ -9,22 +9,12 @@ import AboutExperience from "@/components/AboutExperience";
 import AboutEducation from "@/components/AboutEducation";
 import DriftWord from "@/components/DriftWord";
 import FanStack from "@/components/FanStack";
-import TerrainErosionCarve from "@/components/ui/terrain-erosion-carve";
 
 export default function Home() {
   const published = getPublished();
 
   return (
-    <div id="top" className="relative">
-      {/* Fixed topographic background — visible through lime sections, hidden by black */}
-      <div className="pointer-events-none fixed inset-0 -z-10">
-        <TerrainErosionCarve
-          className="h-full w-full"
-          showReadout={false}
-          aria-label="Topographic contour background"
-        />
-      </div>
-
+    <div id="top">
       {/* 1. Hero: Name only, organic outline loop + hover, shrink-to-center exit */}
       <Hero />
 
@@ -38,12 +28,12 @@ export default function Home() {
       <AboutEducation />
 
       {/* 5. WowStrip: Skills marquee with per-item backlight + z-scale on hover */}
-      <section id="skills" aria-label="Skills marquee" className="bg-black">
+      <section id="skills" aria-label="Skills marquee" className="relative z-10 bg-black">
         <WowStrip skills={skills} />
       </section>
 
       {/* 6. Work: Single filtered grid (All / Engineering / Visual / Physical) */}
-      <section id="work" className="scroll-mt-20 bg-black text-white">
+      <section id="work" className="relative z-10 scroll-mt-20 bg-black text-white">
         <DriftWord word="WORK" />
         <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
           <Reveal>
@@ -60,7 +50,7 @@ export default function Home() {
       </section>
 
       {/* 7. Certification & Achievements: Reused FanStack scrub-straighten */}
-      <section id="achievements" className="bg-black text-white">
+      <section id="achievements" className="relative z-10 bg-black text-white">
         <DriftWord word="PROOF" />
         <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
           <Reveal>

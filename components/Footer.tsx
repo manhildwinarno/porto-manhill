@@ -100,7 +100,7 @@ export default function Footer() {
     ));
 
   return (
-    <footer id="contact" className="relative overflow-hidden bg-black text-white">
+    <footer id="contact" className="relative z-10 overflow-hidden bg-black text-white">
       <div className="mx-auto max-w-[1600px] px-4 py-20 md:px-8 md:py-32">
         {/* Massive headline */}
         <h2

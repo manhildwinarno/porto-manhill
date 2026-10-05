@@ -28,9 +28,8 @@ Supersedes the v1 home order and the per-discipline section layout below whereve
 
 ### Section specs
 
-- **Hero** — content reduced to the name only (MANHILL DWINARNO), clean and immediately interactive. Background: `TopoBackground` (ported from `components/ui/terrain-erosion-carve.tsx`) — a marching-squares topographic contour field over 2-octave value noise with slow ambient drift (~10s cycle) and sediment specks; interaction layers stripped (no carve drag, no readout). Scope locked to Hero → Manifesto; extension to Footer is optional pending an LCP/perf check (see perf gates below). Exit: GSAP ScrollTrigger `pin: true` + `pinSpacing: true`, `start: "top top"`, `end: "+=120%"`, `scrub: 1` tied to a shrink-to-center timeline (`.hero-stack` → `scale: 0.2`, `opacity: 0`, `power2.inOut`). The screen locks on the Hero while the title shrinks to center; scroll releases to Manifesto only after the exit completes.
-- **Manifesto** — background matches Hero (lime + the same `TopoBackground` instance pattern, one canvas per section). Retain the word-stagger reveal on scroll trigger.
-- **Background perf gates (TopoBackground)** — canvas is decorative only (`aria-hidden`, `pointer-events: none`, `absolute inset-0`, never blocks LCP text paint); `devicePixelRatio` capped at 2; heightfield grid 96×96; `IntersectionObserver` pauses the rAF loop off-screen; `prefers-reduced-motion` renders a single static frame. Measure LCP + frame cost before extending past Manifesto.
+- **Hero** — content reduced to the name only (MANHILL DWINARNO), clean and immediately interactive. Background: single global `TopoBackground` (ported from `components/ui/terrain-erosion-carve.tsx`, mounted once in the root layout) — a fixed full-viewport canvas with `mix-blend-multiply` (z-40, below navbar) rendering a marching-squares topographic contour field with ambient drift + cursor-proximity ripple (one window `pointermove` listener, fine pointers only). Black strokes darken only light surfaces: faint "samar" lines on lime, inert on black sections/text/imagery. Perf: 0.7x backing store, ~30fps throttle, static single frame on `prefers-reduced-motion` and coarse pointers. Exit: GSAP ScrollTrigger `pin: true` + `pinSpacing: true`, `start: "top top"`, `end: "+=120%"`, `scrub: 1` tied to a shrink-to-center timeline (`.hero-stack` → `scale: 0.2`, `opacity: 0`, `power2.inOut`). The screen locks on the Hero while the title shrinks to center; scroll releases to Manifesto only after the exit completes.
+- **Manifesto** — solid lime section under the same global overlay (no per-section instance). Retain the word-stagger reveal on scroll trigger.
 - **About — Experience** — GSAP ScrollTrigger `pin: true` horizontal scrub, right → left, along a horizontal year line. Cards and line start invisible (`opacity: 0`) and reveal on scrub; cards use an alternating top/bottom (staggered) layout per reference `docs/references/landonorris-gallery-section-2 (scrolled).webp` (verify asset path at build time). The section locks until the last experience card, then releases to the next section.
 - **About — Education** — vertical scroll scrub, top → down, along a vertical year line. (Unchanged.)
 - **WowStrip** — marquee with per-item hover: backlight (glow) + z-scale lift. Replaces the flat alternating white/outline type. (Unchanged.)
@@ -48,7 +47,7 @@ Supersedes the v1 home order and the per-discipline section layout below whereve
 | Section | Motion | Reuse / new |
 |---|---|---|
 | Hero | Pinned shrink-to-center scroll-scrub exit (`pin` + `pinSpacing`, `end: "+=120%"`, scale 0.2 + fade) | New (GSAP pin + scrub) |
-| Hero + Manifesto | `TopoBackground` contour field (from terrain-erosion-carve, ambient only) | New (perf-gated, Hero → Manifesto locked) |
+| Hero + all lime sections | `TopoBackground` global multiply overlay (fixed, z-40) | New (0.7x backing, 30fps, static on reduced/coarse) |
 | Manifesto | Word-stagger reveal | Reuse existing |
 | About — Experience | Pinned horizontal scrub + year line, staggered top/bottom cards | New |
 | About — Education | Vertical scrub + year line | New |
@@ -64,7 +63,7 @@ Supersedes the v1 home order and the per-discipline section layout below whereve
 
 ### Open questions (confirm before build)
 
-- `TopoBackground` extension past Manifesto (toward Footer): pending LCP/frame-cost measurement.
+- `TopoBackground` scope: resolved — single global multiply overlay (no per-section extension question).
 - HIRE ME colour: resolved — black `#000000`.
 - Whether the 3-card featured row survives above the Work filter, or the filter grid fully replaces it.
 - FlippingWordSwap word1/word2 pairs for the Work and Achievements headlines (locked at build time).
