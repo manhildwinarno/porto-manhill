@@ -9,7 +9,7 @@ import AboutExperience from "@/components/AboutExperience";
 import AboutEducation from "@/components/AboutEducation";
 import DriftWord from "@/components/DriftWord";
 import FanStack from "@/components/FanStack";
-import TopoBackground from "@/components/TopoBackground";
+import TerrainErosionCarve from "@/components/ui/terrain-erosion-carve";
 
 export default function Home() {
   const published = getPublished();
@@ -17,7 +17,13 @@ export default function Home() {
   return (
     <div id="top" className="relative">
       {/* Fixed topographic background — visible through lime sections, hidden by black */}
-      <TopoBackground className="fixed inset-0 -z-10" />
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <TerrainErosionCarve
+          className="h-full w-full"
+          showReadout={false}
+          aria-label="Topographic contour background"
+        />
+      </div>
 
       {/* 1. Hero: Name only, organic outline loop + hover, shrink-to-center exit */}
       <Hero />
