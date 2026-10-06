@@ -20,6 +20,9 @@ export interface TextMorphProps {
   morphDuration?: number;
   /** Additional classes applied to the component. */
   className?: string;
+  /** Controlled active word index. When set, auto-cycling stops and the
+      morph follows this index instead (driven externally, e.g. by scroll). */
+  index?: number;
 }
 
 const DEFAULT_WORDS = ["IMAGINE", "REFINE", "RELEASE"];
@@ -65,6 +68,7 @@ export function TextMorph({
   interval = 2600,
   morphDuration = 680,
   className,
+  index,
 }: TextMorphProps) {
   const values = useMemo(() => {
     const filtered = words.filter((word) => word.trim().length > 0);
@@ -84,7 +88,13 @@ export function TextMorph({
   const safeIndex = currentIndex % values.length;
   const nextIndex = (safeIndex + 1) % values.length;
   const currentWord = values[safeIndex]!;
-  const nextWord = values[nextIndex]!;
+  // Controlled mode targets the driven index; auto mode targets the next word.
+  const controlledIndex =
+    index === undefined
+      ? undefined
+      : ((index % values.length) + values.length) % values.length;
+  const targetIndex = controlledIndex ?? nextIndex;
+  const nextWord = values[targetIndex]!;
   const thresholdOffset = -MORPH_THRESHOLD * 0.46;
 
   const measureStage = useCallback(
@@ -144,21 +154,25 @@ export function TextMorph({
     return () => observer.disconnect();
   }, [measureStage]);
 
-  const beginMorph = useCallback(() => {
-    const currentLayer = currentLayerRef.current;
-    const nextLayer = nextLayerRef.current;
-    const stage = stageRef.current;
-    if (
-      !currentLayer ||
-      !nextLayer ||
-      !stage ||
-      morphingRef.current ||
-      values.length < 2
-    ) {
-      return;
-    }
+  const beginMorph = useCallback(
+    (explicitTarget?: number) => {
+      const currentLayer = currentLayerRef.current;
+      const nextLayer = nextLayerRef.current;
+      const stage = stageRef.current;
+      if (
+        !currentLayer ||
+        !nextLayer ||
+        !stage ||
+        morphingRef.current ||
+        values.length < 2
+      ) {
+        return;
+      }
 
-    morphingRef.current = true;
+      // In controlled mode the next layer may already show the driven word
+      // (set imperatively by the driver effect); otherwise it shows nextIndex.
+      const dest = explicitTarget ?? nextIndex;
+      morphingRef.current = true;
     currentLayer.style.willChange = "opacity, filter, transform";
     nextLayer.style.willChange = "opacity, filter, transform";
     stage.style.filter = reducedMotion ? "none" : `url(#${filterId})`;
@@ -203,7 +217,7 @@ export function TextMorph({
       currentLayer.style.willChange = "auto";
       nextLayer.style.willChange = "auto";
       morphingRef.current = false;
-      setCurrentIndex(nextIndex);
+      setCurrentIndex(dest);
     };
 
     frameRef.current = window.requestAnimationFrame(renderFrame);
@@ -217,7 +231,7 @@ export function TextMorph({
   ]);
 
   useEffect(() => {
-    if (values.length < 2) return;
+    if (values.length < 2 || controlledIndex !== undefined) return;
 
     holdTimerRef.current = window.setTimeout(
       beginMorph,
@@ -229,7 +243,20 @@ export function TextMorph({
         window.clearTimeout(holdTimerRef.current);
       }
     };
-  }, [beginMorph, currentIndex, interval, values.length]);
+  }, [beginMorph, controlledIndex, currentIndex, interval, values.length]);
+
+  // Controlled mode: morph toward the externally driven index (e.g. scroll
+  // progress). The next layer text is set imperatively so arbitrary jumps
+  // (0 → 2) land correctly; completion reconciles with React state, and a
+  // newer target arriving mid-morph is picked up when the effect re-runs
+  // after setCurrentIndex. No setState here — hence no cascade.
+  useEffect(() => {
+    if (controlledIndex === undefined) return;
+    if (controlledIndex === currentIndex) return;
+    const nextLayer = nextLayerRef.current;
+    if (nextLayer) nextLayer.textContent = values[controlledIndex] ?? "";
+    beginMorph(controlledIndex);
+  }, [beginMorph, controlledIndex, currentIndex, values]);
 
   useEffect(
     () => () => {

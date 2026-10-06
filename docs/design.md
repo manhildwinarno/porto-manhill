@@ -69,9 +69,12 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 **Differentiation**: Scattered layout with abstract icons vs photo-heavy fanned clusters. Maintains bold visual rhythm but avoids portrait-showcase aesthetic.
 
 ### About — Experience (Redesign v2, pinned horizontal scrub)
-- **Reference**: `docs/references/landonorris-gallery-section-2 (scrolled).webp` — horizontal gallery band with staggered cards along a line (verify asset path at build time).
-- **Layout**: horizontal track, cards in alternating top/bottom (staggered) positions along a horizontal year line at the top of the track.
-- **Motion**: GSAP ScrollTrigger `pin: true`, scrub right → left (`x: -(track.scrollWidth - window.innerWidth)`, `scrub: 1`). Cards and year line start invisible (`opacity: 0`) and reveal on scrub. Section locks until the last experience card, then releases to the next section. Reduced-motion: static stacked cards, no pin.
+- **Reference**: `docs/references/landonorris-gallery-section-2 (scrolled).webp` — horizontal gallery band with staggered cards along a line (asset missing from repo; built from the spec description).
+- **Layout**: horizontal track, cards in alternating top/bottom positions around a horizontal year line. Uniform 440px columns + uniform gaps (even spacing by construction); card bodies carry a deterministic vertical offset cycle (−28/0/+28px, desktop only) so the row feels organic while rail, ring nodes, and labels stay on-grid.
+- **Rail**: 2px rounded base (zinc) + lime progress fill (`scaleX` scrub, rounded caps). Year nodes are hollow rings centered exactly on the rail; year labels sit below the line at a fixed offset — never on the stroke.
+- **Motion**: GSAP ScrollTrigger `pin: true`, single scrubbed x transform (`+viewportWidth` → `−travel`, `scrub: 1`) carrying cards, rail, and nodes in from fully off-screen right — no opacity fades. Pin distance = entry + travel; locks until the last card, then releases. Reduced-motion/mobile: static stacked list, no pin.
+- **Header**: `TextMorph` in controlled `index` mode cycling job titles in card order, driven by the active card (nearest to viewport center via `onUpdate`) — never a wall-clock interval.
+- **Entry backdrop**: `SectionBackgroundScrub` (`rgba(205,242,43,0.93)` → `rgba(0,0,0,1)`, `top bottom` → `top top`) so color + alpha land opaque black exactly at pin start; TopoBackground multiply overlay is inert on black.
 - Mock data until real content is provided.
 
 ### About — Education (Redesign v2, vertical scrub)

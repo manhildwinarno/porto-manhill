@@ -14,11 +14,17 @@ export default function SectionBackgroundScrub({
   to,
   children,
   className = "",
+  start = "top 85%",
+  end = "bottom 15%",
 }: {
   from: string;
   to: string;
   children: React.ReactNode;
   className?: string;
+  /** ScrollTrigger window — defaults suit mid-page section transitions. */
+  start?: string;
+  /** ScrollTrigger window end. Alpha-carrying rgba() strings tween opacity too. */
+  end?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -36,8 +42,8 @@ export default function SectionBackgroundScrub({
           ease: "none",
           scrollTrigger: {
             trigger: el,
-            start: "top 85%",
-            end: "bottom 15%",
+            start,
+            end,
             scrub: 1,
           },
         },
@@ -45,7 +51,7 @@ export default function SectionBackgroundScrub({
     }, el);
 
     return () => ctx.revert();
-  }, [from, to]);
+  }, [from, to, start, end]);
 
   return (
     <div ref={root} className={className}>
