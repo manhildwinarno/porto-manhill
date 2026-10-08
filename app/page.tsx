@@ -1,5 +1,6 @@
 import { getPublished, skills } from "@/lib/projects";
 import SectionHeading from "@/components/SectionHeading";
+import WorkHeading from "@/components/WorkHeading";
 import WorkFilter from "@/components/WorkFilter";
 import WowStrip from "@/components/WowStrip";
 import Reveal from "@/components/Reveal";
@@ -32,17 +33,11 @@ export default function Home() {
         <WowStrip skills={skills} />
       </section>
 
-      {/* 6. Work: Single filtered grid (All / Engineering / Visual / Physical) */}
+      {/* 6. Work: Single filtered grid (All / Engineer / Visual / Physical) */}
       <section id="work" className="relative z-10 scroll-mt-20 bg-black text-white">
         <DriftWord word="WORK" />
         <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Portfolio"
-              title="Selected Work"
-              body="Filter by Engineering, Visual, or Physical. Each card opens a case study with details."
-            />
-          </Reveal>
+          <WorkHeading total={published.length} />
           <div className="mt-8">
             <WorkFilter projects={published} tone="dark" />
           </div>

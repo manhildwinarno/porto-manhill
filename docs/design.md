@@ -52,8 +52,8 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 
 ### Work title + filter (Redesign v2)
 - **Problem**: the `SectionHeading` title reads too plain; the stock shadcn `Tabs` bar reads plain/AI-generated.
-- **Title**: redesigned font + structure around `components/ui/flipping-word-swap.tsx` — per-character `rotationX` flip (rest `0°` ↔ revealed `-82°`→`0°`, `duration` 400ms, `stagger` 44ms, `power2.in/out`, perspective 800px), hover/focus trigger, `aria-pressed` + `aria-label` swap, reduced-motion = instant swap. Exact word1/word2 pair locked at build time.
-- **Tabs**: custom restyle in lime/black tokens (segmented pill or underline-index treatment — proposal presented at build time); no new hues, no stock shadcn chrome.
+- **Title**: `WorkHeading` — mono lime eyebrow with live count, oversized tight headline `SELECTED` + `FlippingWordSwap` **WORK ↔ CRAFT** (lime reveal, 400ms/44ms, hover/focus, instant under reduced-motion). Exact pair locked.
+- **Tabs**: underline-index treatment on the shadcn `line` variant (mono uppercase short labels All/Engineer/Visual/Physical + live counts, zinc rule, 2px lime active rule). No pill chrome. Note: the base `::after` underline positioning never matches this DOM, so the active rule is an explicit `group-[[data-active]]` span — same visual spec, no stock look.
 
 **Layered parallax (Featured row + Gallery only)**: Cover image at 1.08-1.1x scroll speed inside card `overflow-hidden` frame. Image positioned absolutely with `height: 112%`, GSAP ScrollTrigger scrubs `yPercent: 0 → -12` as card moves through viewport. Trigger: `start: "top bottom", end: "bottom top", scrub: 1`. Scoped explicitly to Featured row large cards and Gallery process images only (v1).
 
