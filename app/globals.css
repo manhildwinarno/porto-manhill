@@ -239,31 +239,61 @@ body {
   transform: translateY(0);
 }
 
-/* Notched label tab on project cards: sits on the border, background
-   matches the section so it reads as a cut in the frame. */
-.notch-tab {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-left: 1px solid var(--notch-line, #27272a);
-  border-top: 1px solid var(--notch-line, #27272a);
-  border-top-left-radius: 0.75rem;
-  background: var(--notch-bg, #000000);
-  transform: scale(0.9);
-  animation: notch-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Work: orbital project index. Positions are driven by inline left/top
+   and a rotate transform, so only the transition lives here. */
+.work-orbit-item {
+  transition:
+    left 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    top 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    font-size 0.35s ease,
+    color 0.35s ease;
 }
 
-@keyframes notch-pop {
-  from { transform: scale(0.9); }
-  to { transform: scale(1); }
+@keyframes work-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.work-photo {
+  animation: work-photo-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes work-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.work-detail {
+  animation: work-detail-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .notch-tab { animation: none; transform: scale(1); }
+  .work-orbit-item {
+    transition: none;
+  }
+  .work-photo,
+  .work-detail {
+    animation: none;
+  }
+}
+
+/* Work: visible focus ring on the dark canvas. */
+#work :is(button, a):focus-visible {
+  outline: 2px solid #cdf22b;
+  outline-offset: 4px;
 }
 
 /* Menu link strike: straight lime bar, drawn on hover */

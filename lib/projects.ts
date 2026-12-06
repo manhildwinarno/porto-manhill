@@ -22,6 +22,8 @@ export type Project = {
   role: string;
   tldr: string;
   cover: string;
+  /** Documentation images, in display order. Falls back to the cover. */
+  media?: string[];
   craft: CraftTag[];
   context: ContextTag[];
   stack: string[];
@@ -35,6 +37,16 @@ export type Project = {
 const cover = (seed: string, w = 1200, h = 800) =>
   `https://picsum.photos/seed/${seed}/${w}/${h}`;
 
+// Placeholder documentation sets until real shoot files are supplied.
+// Admin will eventually store the same list with an explicit order. The
+// count varies here so the showcase's 1-photo and 4+-photo paths are real.
+const shots = (seed: string, count = 3) => [
+  cover(seed, 1600, 1000),
+  ...Array.from({ length: Math.max(0, count - 1) }, (_, i) =>
+    cover(`${seed}-detail-${i + 1}`, 1600, 1000),
+  ),
+];
+
 export const projects: Project[] = [
   {
     slug: "signal-board",
@@ -44,6 +56,7 @@ export const projects: Project[] = [
     role: "Design and build",
     tldr: "Realtime sensor dashboard with a plain readable UI.",
     cover: cover("manhill-signal-board"),
+    media: shots("manhill-signal-board"),
     craft: ["Software", "Web"],
     context: ["Personal"],
     stack: ["Next.js", "TypeScript", "Tailwind"],
@@ -59,6 +72,7 @@ export const projects: Project[] = [
     role: "Frontend and API",
     tldr: "Campus map and schedule helper built for speed.",
     cover: cover("manhill-campus-nav"),
+    media: shots("manhill-campus-nav", 1),
     craft: ["Web", "Systems"],
     context: ["Academic", "Team"],
     stack: ["React", "Node"],
@@ -74,6 +88,7 @@ export const projects: Project[] = [
     role: "Graphic design",
     tldr: "Bold poster set built on type scale and lime on black.",
     cover: cover("manhill-poster-01"),
+    media: shots("manhill-poster-01", 5),
     craft: ["Graphic"],
     context: ["Personal"],
     stack: ["Figma"],
@@ -89,6 +104,7 @@ export const projects: Project[] = [
     role: "Motion graphics",
     tldr: "Short ident loops with kinetic type and hard cuts.",
     cover: cover("manhill-motion-idents"),
+    media: shots("manhill-motion-idents", 2),
     craft: ["Motion", "Video"],
     context: ["Personal"],
     stack: ["After Effects"],
@@ -104,6 +120,7 @@ export const projects: Project[] = [
     role: "Hardware and firmware",
     tldr: "ESP based room sensor node with a small display.",
     cover: cover("manhill-room-node"),
+    media: shots("manhill-room-node", 4),
     craft: ["IoT", "Electronics"],
     context: ["Academic"],
     stack: ["ESP32", "C++"],
@@ -119,6 +136,7 @@ export const projects: Project[] = [
     role: "Product and prototype",
     tldr: "Sheet metal lamp prototype with a simple hinge.",
     cover: cover("manhill-desk-lamp"),
+    media: shots("manhill-desk-lamp"),
     craft: ["Product"],
     context: ["Personal"],
     stack: ["CAD", "Prototype"],

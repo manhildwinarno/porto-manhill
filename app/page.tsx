@@ -1,7 +1,6 @@
 import { getPublished, skills } from "@/lib/projects";
 import SectionHeading from "@/components/SectionHeading";
-import WorkHeading from "@/components/WorkHeading";
-import WorkFilter from "@/components/WorkFilter";
+import WorkShowcase from "@/components/WorkShowcase";
 import WowStrip from "@/components/WowStrip";
 import Reveal from "@/components/Reveal";
 import Hero from "@/components/Hero";
@@ -33,16 +32,8 @@ export default function Home() {
         <WowStrip skills={skills} />
       </section>
 
-      {/* 6. Work: Single filtered grid (All / Engineer / Visual / Physical) */}
-      <section id="work" className="relative z-10 scroll-mt-20 bg-black text-white">
-        <DriftWord word="WORK" />
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <WorkHeading total={published.length} />
-          <div className="mt-8">
-            <WorkFilter projects={published} tone="dark" />
-          </div>
-        </div>
-      </section>
+      {/* 6. Work: orbital project index + active project documentation */}
+      <WorkShowcase projects={published} />
 
       {/* 7. Certification & Achievements: Reused FanStack scrub-straighten */}
       <section id="achievements" className="relative z-10 bg-black text-white">

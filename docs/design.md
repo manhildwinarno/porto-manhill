@@ -42,20 +42,14 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 
 **Differentiation**: Word-stagger choreography with italic lime highlighting (they use static italic in same family); we add kinetic rhythm. Avoids signature flourish approach entirely.
 
-### Work Grid (showoff, experience-section + hover variants)
-- **Notched cards**: top-left notch with title + lime year tab
-- Hover: lime 2px border frames the whole card + tab expands slightly
-- Images fill card, no internal padding
-- 3-column on desktop, stacks on mobile
-
-**Our adaptation**: same notch + tab structure, lime border on hover, discipline badge inside tab instead of generic year.
-
-### Work title + filter (Redesign v2)
-- **Problem**: the `SectionHeading` title reads too plain; the stock shadcn `Tabs` bar reads plain/AI-generated.
-- **Title**: `WorkHeading` — mono lime eyebrow with live count, oversized tight headline `SELECTED` + `FlippingWordSwap` **WORK ↔ CRAFT** (lime reveal, 400ms/44ms, hover/focus, instant under reduced-motion). Exact pair locked.
-- **Tabs**: underline-index treatment on the shadcn `line` variant (mono uppercase short labels All/Engineer/Visual/Physical + live counts, zinc rule, 2px lime active rule). No pill chrome. Note: the base `::after` underline positioning never matches this DOM, so the active rule is an explicit `group-[[data-active]]` span — same visual spec, no stock look.
-
-**Layered parallax (Featured row + Gallery only)**: Cover image at 1.08-1.1x scroll speed inside card `overflow-hidden` frame. Image positioned absolutely with `height: 112%`, GSAP ScrollTrigger scrubs `yPercent: 0 → -12` as card moves through viewport. Trigger: `start: "top bottom", end: "bottom top", scrub: 1`. Scoped explicitly to Featured row large cards and Gallery process images only (v1).
+### Work — orbital showcase (Redesign v2.1)
+- **Source**: 21st.dev "Agency Interactive Awards Feature" by Cathedral. Only two parts are reused: the lime prism light layer and the orbital title selector. The awards data, year filter, accordions, and embedded Mona Sans font are not shipped.
+- **Structure**: one active project at a time. Discipline filter (All / Engineer / Visual / Physical) on a top rule; circular previous/next buttons at the left; project names arranged on an ellipse in the left column; active project copy and documentation in the right column.
+- **Orbital index**: the active name always sits at the ellipse's rightmost point (x 92%, y 50%), 24–30px lime and medium weight; neighbours are 13px white/35, rotated up to ±16°; slots derive from `(index - activeIndex + count) % count`. Positions transition 700ms `cubic-bezier(.16,1,.3,1)`; the active font-size transitions 350ms. ←/→ keys cycle. Mobile replaces the ellipse with a snap-scrolling title rail that auto-centres the active label.
+- **Active project**: `year · discipline` line, title `clamp(2.4rem,4.8vw,4.8rem)` at -0.045em tracking, one-sentence TL;DR, then a 16:9 documentation frame (`object-cover`) with a 1.015 hover scale. A thumbnail strip (48×64, lime active border, horizontal scroll when needed) appears only with 2+ photos; one photo hides the strip. Clicking the frame opens a Dialog lightbox using `object-contain` so the full photo is never cropped.
+- **Light**: `AgencyPrismLight` — procedural WebGL field with 16 lime shafts, intensity .55, opacity .32, 30fps cap, DPR/pixel cap, static frame for reduced motion and mobile, paused offscreen and in background tabs, CSS radial fallback when WebGL is unavailable.
+- **No mono**: filter labels, year line, and all metadata use the single sans family. No WORK drift word, no eyebrow, no counts.
+- **Retired here**: WorkHeading, shadcn tab bar, notched project cards, DirectionalReveal grid, per-card cover parallax.
 
 ### About Section (WHAT'S UP ON SOCIALS analog)
 - **Reference pattern**: Off-white section, serif headline, fanned photo cards with rotation + scattered layout (~3-5 cards), each card rotated -8° to +8°, organic placement with overlaps
