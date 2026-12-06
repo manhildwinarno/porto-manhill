@@ -127,6 +127,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
       if (!delta) return;
 
       event.preventDefault();
+      event.stopPropagation();
       const now = performance.now();
       if (now - last < 220) return;
       if (now - lastEvent > 200) accumulated = 0;
@@ -166,6 +167,34 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
   const step = fullWheel ? 360 / count : 22;
   const wheelTurn = fullWheel ? -turn * step : 0;
 
+  const dialControls = (label: string, className = "") => (
+    <div
+      className={`flex items-center justify-between gap-4 border-t border-white/10 pt-4 ${className}`}
+    >
+      <span className="text-xs text-white/45">{label}</span>
+      <div className="flex flex-none gap-2.5">
+        <button
+          type="button"
+          onClick={() => move(-1)}
+          disabled={count < 2}
+          aria-label="Previous project"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B] disabled:pointer-events-none disabled:opacity-30"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => move(1)}
+          disabled={count < 2}
+          aria-label="Next project"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B] disabled:pointer-events-none disabled:opacity-30"
+        >
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <section
       id="work"
@@ -187,30 +216,9 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
       <div className="relative z-10 py-14 md:py-20">
         <h2 className="sr-only">Selected work</h2>
 
-        {/* Navigation + discipline filter. No eyebrow, no counts. */}
+        {/* Discipline filter. No eyebrow, no counts. */}
         <div className="mx-auto max-w-[1600px] px-4 md:px-8">
-          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-            <div className="flex flex-none items-center gap-2">
-              <button
-                type="button"
-                onClick={() => move(-1)}
-                disabled={count < 2}
-                aria-label="Previous project"
-                className="flex size-9 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B] disabled:pointer-events-none disabled:opacity-30"
-              >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => move(1)}
-                disabled={count < 2}
-                aria-label="Next project"
-                className="flex size-9 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B] disabled:pointer-events-none disabled:opacity-30"
-              >
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-
+          <div className="flex items-center justify-end gap-4 border-b border-white/10 pb-4">
             <div
               role="group"
               aria-label="Filter by discipline"
@@ -224,7 +232,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => changeFilter(item.value)}
-                    className={`relative flex-none pb-2 text-xs transition-colors md:text-sm ${
+                    className={`relative flex-none cursor-pointer pb-2 text-xs transition-colors md:text-sm ${
                       selected
                         ? "text-white"
                         : "text-white/45 hover:text-white/70"
@@ -246,61 +254,66 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
 
         {/* Flush to left viewport edge so the wheel clips into a half-circle */}
         <div className="mx-auto mt-8 grid max-w-[1600px] gap-10 px-4 md:mt-10 md:px-8 xl:grid-cols-[490px_minmax(0,1fr)] xl:items-center xl:gap-14 xl:pl-0">
-          {/* Left-clipped circular dial, desktop */}
-          <div
-            ref={dialRef}
-            role="group"
-            aria-label="Projects"
-            onKeyDown={onDialKeyDown}
-            className="work-dial relative hidden h-[580px] select-none overflow-hidden xl:block"
-            style={
-              {
-                "--work-dial-x": "-64px",
-                "--work-dial-y": "290px",
-                "--work-orbit": "260px",
-              } as CSSProperties
-            }
-          >
+          {/* Left-clipped circular dial + bottom arrow controls, desktop */}
+          <div className="hidden xl:block">
             <div
-              className="work-wheel absolute left-[var(--work-dial-x)] top-[var(--work-dial-y)] size-0"
-              style={{ transform: `rotate(${round(wheelTurn)}deg)` }}
+              ref={dialRef}
+              role="group"
+              aria-label="Projects"
+              data-lenis-prevent
+              onKeyDown={onDialKeyDown}
+              className="work-dial relative h-[540px] cursor-pointer select-none overflow-hidden"
+              style={
+                {
+                  "--work-dial-x": "-64px",
+                  "--work-dial-y": "270px",
+                  "--work-orbit": "260px",
+                } as CSSProperties
+              }
             >
-              {filtered.map((project, index) => {
-                const selected = project.slug === active.slug;
-                let angle = index * step;
-                if (!fullWheel) {
-                  let delta = modulo(index - activeIndex, count);
-                  if (delta > count / 2) delta -= count;
-                  angle = delta * step;
-                }
-                return (
-                  <div
-                    key={project.slug}
-                    className="work-arm absolute size-0"
-                    style={{ transform: `rotate(${round(angle)}deg)` }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => selectIndex(index)}
-                      aria-current={selected ? "true" : undefined}
-                      data-active={selected}
-                      className={`work-orbit-item absolute left-[var(--work-orbit)] top-0 max-w-[235px] -translate-y-1/2 truncate text-left tracking-[-0.02em] ${
-                        selected
-                          ? "translate-x-4 text-[clamp(1.35rem,1.65vw,1.85rem)] font-medium text-[#CDF22B]"
-                          : "text-[15px] text-white/45 hover:text-white/80"
-                      }`}
+              <div
+                className="work-wheel absolute left-[var(--work-dial-x)] top-[var(--work-dial-y)] size-0"
+                style={{ transform: `rotate(${round(wheelTurn)}deg)` }}
+              >
+                {filtered.map((project, index) => {
+                  const selected = project.slug === active.slug;
+                  let angle = index * step;
+                  if (!fullWheel) {
+                    let delta = modulo(index - activeIndex, count);
+                    if (delta > count / 2) delta -= count;
+                    angle = delta * step;
+                  }
+                  return (
+                    <div
+                      key={project.slug}
+                      className="work-arm absolute size-0"
+                      style={{ transform: `rotate(${round(angle)}deg)` }}
                     >
-                      {project.title}
-                    </button>
-                  </div>
-                );
-              })}
+                      <button
+                        type="button"
+                        onClick={() => selectIndex(index)}
+                        aria-current={selected ? "true" : undefined}
+                        data-active={selected}
+                        className={`work-orbit-item absolute left-[var(--work-orbit)] top-0 max-w-[235px] -translate-y-1/2 cursor-pointer truncate text-left tracking-[-0.02em] ${
+                          selected
+                            ? "translate-x-4 text-[clamp(1.35rem,1.65vw,1.85rem)] font-medium text-[#CDF22B]"
+                            : "text-[15px] text-white/45 hover:text-white/80"
+                        }`}
+                      >
+                        {project.title}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[calc(var(--work-dial-x)+var(--work-orbit)-16px)] top-[calc(var(--work-dial-y)-3px)] size-1.5 rounded-full bg-[#CDF22B]"
+              />
             </div>
 
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[calc(var(--work-dial-x)+var(--work-orbit)-16px)] top-[calc(var(--work-dial-y)-3px)] size-1.5 rounded-full bg-[#CDF22B]"
-            />
+            {dialControls("Scroll dial to browse projects.", "mt-2 pl-8")}
           </div>
 
           {/* Mobile project rail */}
@@ -369,7 +382,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                 type="button"
                 onClick={() => setViewerOpen(true)}
                 aria-label={`View ${active.title} documentation, image ${photo + 1} of ${media.length}`}
-                className="group relative block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
+                className="group relative block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
               >
                 <Image
                   key={media[photo]}
@@ -396,7 +409,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                         onClick={() => setPhotoIndex(index)}
                         aria-label={`Show photo ${index + 1} of ${media.length}`}
                         aria-pressed={selected}
-                        className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border transition ${
+                        className={`relative h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition ${
                           selected
                             ? "border-[#CDF22B] opacity-100"
                             : "border-white/10 opacity-55 hover:opacity-100"
@@ -415,6 +428,8 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                 </div>
               )}
             </div>
+
+            {dialControls("Swipe or tap to browse.", "mt-6 xl:hidden")}
           </div>
         </div>
       </div>

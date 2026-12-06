@@ -105,15 +105,31 @@ for (const label of ["Engineer", "Visual", "Physical"]) {
 await desktop.getByRole("button", { name: "All", exact: true }).click();
 await desktop.waitForTimeout(950);
 
-// Wheel inside the dial cycles projects; wheel outside scrolls the page.
+// Wheel inside the dial cycles projects AND locks page scroll; wheel outside scrolls the page.
 const by = dialBox ? dialBox.y + dialBox.height / 2 : 400;
+const dialCursor = await desktop
+  .locator(".work-dial")
+  .evaluate((el) => getComputedStyle(el).cursor);
+console.log("dial cursor:", dialCursor);
+
 await desktop.mouse.move(60, by);
 const beforeWheel = await activeTitle(desktop);
+const scrollLockBefore = await desktop.evaluate(() => window.scrollY);
 await desktop.mouse.wheel(0, 140);
 await desktop.waitForTimeout(1100);
 const afterWheel = await activeTitle(desktop);
-console.log("wheel inside dial:", beforeWheel, "→", afterWheel);
-await desktop.locator("#work").screenshot({ path: `${OUT}/desktop-wheel.png` });
+const scrollLockAfter = await desktop.evaluate(() => window.scrollY);
+console.log(
+  "wheel inside dial:",
+  beforeWheel,
+  "→",
+  afterWheel,
+  "| scrollY:",
+  scrollLockBefore,
+  "→",
+  scrollLockAfter,
+);
+await desktop.screenshot({ path: `${OUT}/desktop-wheel.png` });
 
 await desktop.mouse.move(1150, 450);
 const beforeScroll = await desktop.evaluate(() => window.scrollY);
@@ -146,9 +162,9 @@ console.log(
 );
 
 // Photo switch (Signal Board has 3; step back via prev button twice)
-await desktop.getByRole("button", { name: "Previous project" }).click();
+await desktop.locator("#work").getByRole("button", { name: "Previous project" }).first().click();
 await desktop.waitForTimeout(450);
-await desktop.getByRole("button", { name: "Previous project" }).click();
+await desktop.locator("#work").getByRole("button", { name: "Previous project" }).first().click();
 await desktop.waitForTimeout(900);
 const mainSrcBefore = await desktop
   .locator("#work button[aria-label^='View'] img")
