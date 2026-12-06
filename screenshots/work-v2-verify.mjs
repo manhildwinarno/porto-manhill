@@ -58,16 +58,25 @@ async function scrollToWork(page) {
   await page.waitForTimeout(400);
 }
 
+const activeTitle = (page) => page.locator("#work h3").first().textContent();
+
 // ---------- Desktop ----------
 const desktop = await openPage();
 await scrollToWork(desktop);
 await desktop.screenshot({ path: `${OUT}/desktop.png` });
 await desktop.locator("#work").screenshot({ path: `${OUT}/desktop-section.png` });
-console.log("saved desktop");
+console.log("active title:", await activeTitle(desktop));
+console.log("dial labels:", await desktop.locator(".work-orbit-item").count());
 
-const header = await desktop.locator("#work h3").first().textContent();
-const orbitNames = await desktop.locator(".work-orbit-item").allTextContents();
-console.log("active title:", header, "| orbit:", orbitNames.join(" / "));
+const dialBox = await desktop.locator(".work-dial").boundingBox();
+console.log("dial box:", dialBox);
+
+// Wide viewport: the dial must stay pinned to the left viewport edge.
+const wide = await openPage({ viewport: { width: 1920, height: 1080 } });
+await scrollToWork(wide);
+await wide.locator("#work").screenshot({ path: `${OUT}/desktop-wide.png` });
+console.log("wide dial box:", await wide.locator(".work-dial").boundingBox());
+await wide.close();
 
 const fonts = await desktop
   .locator("#work button")
@@ -77,55 +86,79 @@ const fonts = await desktop
 console.log("button font families:", fonts);
 console.log("font-mono nodes in #work:", await desktop.locator("#work .font-mono").count());
 
-// Filter → Visual
-await desktop.getByRole("button", { name: "Visual", exact: true }).click();
-await desktop.waitForTimeout(1200);
-const visualNames = await desktop.locator(".work-orbit-item").allTextContents();
-console.log("visual filter names:", visualNames.join(" / "));
-await desktop.screenshot({ path: `${OUT}/desktop-filter-visual.png` });
-
-// Back to All, then pick the second orbit name
+// Filter counts
+for (const label of ["Engineer", "Visual", "Physical"]) {
+  await desktop.getByRole("button", { name: label, exact: true }).click();
+  await desktop.waitForTimeout(950);
+  console.log(
+    `${label} filter:`,
+    await desktop.locator(".work-orbit-item").count(),
+    "|",
+    (await desktop.locator(".work-orbit-item").allTextContents()).join(" / "),
+  );
+  if (label === "Physical") {
+    await desktop.locator("#work").screenshot({
+      path: `${OUT}/desktop-filter-physical.png`,
+    });
+  }
+}
 await desktop.getByRole("button", { name: "All", exact: true }).click();
-await desktop.waitForTimeout(900);
-const orbit = desktop.locator(".work-orbit-item");
-await orbit.nth(1).click();
+await desktop.waitForTimeout(950);
+
+// Wheel inside the dial cycles projects; wheel outside scrolls the page.
+const by = dialBox ? dialBox.y + dialBox.height / 2 : 400;
+await desktop.mouse.move(60, by);
+const beforeWheel = await activeTitle(desktop);
+await desktop.mouse.wheel(0, 140);
 await desktop.waitForTimeout(1100);
+const afterWheel = await activeTitle(desktop);
+console.log("wheel inside dial:", beforeWheel, "→", afterWheel);
+await desktop.locator("#work").screenshot({ path: `${OUT}/desktop-wheel.png` });
+
+await desktop.mouse.move(1150, 450);
+const beforeScroll = await desktop.evaluate(() => window.scrollY);
+const beforeOutside = await activeTitle(desktop);
+await desktop.mouse.wheel(0, 320);
+await desktop.waitForTimeout(900);
+const afterScroll = await desktop.evaluate(() => window.scrollY);
 console.log(
-  "after orbit click:",
-  await desktop.locator("#work h3").first().textContent(),
-  "| link:",
-  await desktop.locator("#work a[aria-label^='Open']").getAttribute("href"),
+  "wheel outside dial:",
+  beforeOutside,
+  "→",
+  await activeTitle(desktop),
+  "| scrollY:",
+  beforeScroll,
+  "→",
+  afterScroll,
+);
+
+// Back to top of the section, pick a known project, then return to index 0.
+await scrollToWork(desktop);
+await desktop.locator(".work-orbit-item").nth(2).click();
+await desktop.waitForTimeout(1000);
+console.log(
+  "orbit click:",
+  await activeTitle(desktop),
+  "| case study:",
+  await desktop.locator("#work a", { hasText: "View case study" }).getAttribute("href"),
   "| thumbnails:",
   await desktop.locator("#work [aria-label^='Show photo']").count(),
 );
-await desktop.locator("#work").screenshot({ path: `${OUT}/desktop-section-one-photo.png` });
 
-// Next arrow
-await desktop.getByRole("button", { name: "Next project" }).click();
-await desktop.waitForTimeout(1100);
-console.log("after next arrow:", await desktop.locator("#work h3").first().textContent());
-const strip = desktop.locator("#work [aria-label$='photos']");
-console.log(
-  "poster thumbnails:",
-  await strip.locator("button").count(),
-  "| strip scrollable:",
-  await strip.evaluate((el) => el.scrollWidth > el.clientWidth),
-);
-await desktop.locator("#work").screenshot({ path: `${OUT}/desktop-section-five-photos.png` });
-
-// Thumbnails → switch photo
-const thumbs = desktop.locator("#work [aria-label^='Show photo']");
-console.log("thumbnail count:", await thumbs.count());
+// Photo switch (Signal Board has 3; step back via prev button twice)
+await desktop.getByRole("button", { name: "Previous project" }).click();
+await desktop.waitForTimeout(450);
+await desktop.getByRole("button", { name: "Previous project" }).click();
+await desktop.waitForTimeout(900);
 const mainSrcBefore = await desktop
   .locator("#work button[aria-label^='View'] img")
   .getAttribute("src");
-await thumbs.nth(2).click();
+await desktop.locator("#work [aria-label^='Show photo']").nth(2).click();
 await desktop.waitForTimeout(1400);
 const mainSrcAfter = await desktop
   .locator("#work button[aria-label^='View'] img")
   .getAttribute("src");
 console.log("photo switched:", mainSrcBefore !== mainSrcAfter);
-await desktop.screenshot({ path: `${OUT}/desktop-photo-2.png` });
 
 // Dialog
 await desktop.locator("#work button[aria-label^='View']").click();
@@ -141,10 +174,11 @@ await scrollToWork(reduced);
 await reduced.screenshot({ path: `${OUT}/reduced-motion.png` });
 console.log(
   "reduced motion state:",
+  await reduced.locator(".agency-prism-light").first().getAttribute("data-motion"),
+  "| wheel transition:",
   await reduced
-    .locator(".agency-prism-light")
-    .first()
-    .getAttribute("data-motion"),
+    .locator(".work-wheel")
+    .evaluate((el) => getComputedStyle(el).transition),
 );
 await reduced.close();
 
@@ -157,13 +191,17 @@ const mobile = await openPage({
 });
 await scrollToWork(mobile);
 await mobile.screenshot({ path: `${OUT}/mobile.png` });
-await mobile.locator("#work").screenshot({ path: `${OUT}/mobile-section.png` });
 const rail = mobile.locator("#work [aria-label='Projects']:visible");
 console.log("mobile rail items:", await rail.locator("button").count());
 await rail.locator("button").nth(2).click();
 await mobile.waitForTimeout(1100);
 await mobile.screenshot({ path: `${OUT}/mobile-project-2.png` });
-console.log("mobile thumbnail count:", await mobile.locator("#work [aria-label^='Show photo']").count());
+console.log(
+  "mobile active:",
+  await activeTitle(mobile),
+  "| thumbnails:",
+  await mobile.locator("#work [aria-label^='Show photo']").count(),
+);
 
 await browser.close();
 console.log("done | console errors:", errors.length);

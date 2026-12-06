@@ -239,15 +239,45 @@ body {
   transform: translateY(0);
 }
 
-/* Work: orbital project index. Positions are driven by inline left/top
-   and a rotate transform, so only the transition lives here. */
+/* Work: left-clipped circular project dial. The wheel and each arm carry
+   inline rotate transforms; only the transitions live here. */
+.work-dial {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+
+/* Pull the dial to the viewport edge when the 1600px stage is centred. */
+@media (min-width: 1280px) {
+  .work-dial {
+    margin-left: min(0px, calc((1600px - 100vw) / 2));
+  }
+}
+
+.work-wheel {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-arm {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .work-orbit-item {
   transition:
-    left 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    top 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    font-size 0.35s ease,
-    color 0.35s ease;
+    color 0.35s ease,
+    font-size 0.3s ease,
+    translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes work-photo-in {
@@ -281,6 +311,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .work-wheel,
+  .work-arm,
   .work-orbit-item {
     transition: none;
   }
