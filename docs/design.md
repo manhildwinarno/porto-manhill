@@ -54,6 +54,17 @@ Source: 19 screenshots from landonorris.com in `docs/references/`, analyzed 2026
 - **No mono**: filter labels, year line, and all metadata use the single sans family. No WORK drift word, no eyebrow, no counts.
 - **Retired here**: WorkHeading, shadcn tab bar, notched project cards, DirectionalReveal grid, per-card cover parallax, circular arrow CTA.
 
+### Project detail — case study (Redesign v2)
+- **Route**: `/project/[slug]`, statically generated from `getPublished()`. Same black canvas, single sans family, no `font-mono` anywhere (removed from the page and from `Gallery`).
+- **Structure**: top rule with `Back to work` (left) and compact `Prev` / `Next` pills (right); `year · discipline · role` line in lime at 12–14px with tabular figures; title `clamp(2.6rem,6vw,5.5rem)` at -0.05em; TL;DR at 16–18px / white 65; craft + context pills; 16:9 documentation hero cropped `object-cover`; then a two-column case study (`240px` sticky aside + accordion) and a process gallery.
+- **Aside**: sticky at `top-24` on `lg+`, stacked above the accordion below it. Year, discipline, role, context, tools pills, then optional `External` links (`Live site` / `Repository` / `Video`) with a lime underline hover. Links are omitted when the field is empty; dummy URLs ship as placeholders.
+- **Case study blocks**: Base UI `Accordion`, single-open by default, first block expanded on load. Labels come from `getCaseStudyBlocks(project)` — Engineering: Problem / Build / Stack / Results; Visual: Intent / Process / Results & Use; Physical: Problem / Hardware & BOM / Build / Results. Numbers are `01…04` at 12px white/35; labels 18–20px medium at -0.02em; body 15px white/60 capped at 68ch.
+- **Process gallery**: uses `project.media` after the hero (index 1+). 1 photo = full-width 16:9; 2 = side-by-side 4:3; 3+ = 16:9 lead spanning both columns plus a 4:3 grid. Hidden entirely when the project only has its cover. Every frame opens the Dialog lightbox (`object-contain`, circular chevron buttons, `n / total` tabular counter, arrow keys, Escape, focus trap).
+- **Bottom stepping**: `Previous` / `Next` cards (right-aligned next) plus a `Back to all work` text link. No arrow icons, matching the Work CTA language.
+- **Back to Work fix**: hash targets are root-relative (`/#work`, `/#about`, `/#achievements`, `/#contact`) so they resolve from nested routes. `SmoothScroll` watches `usePathname` + `hashchange`, then after two frames calls `ScrollTrigger.refresh()` and scrolls via the shared Lenis instance (native `window.scrollTo` fallback, instant under reduced motion), with a second pass at 120ms once pin spacers settle. Compact top `Prev`/`Next` use `scroll={false}`; the hash effect owns the final position.
+- **Navbar on nested routes**: gains a `border-b border-white/10 bg-black/80 backdrop-blur-md` treatment only when `pathname !== "/"` so page content does not collide with the transparent home header.
+- **Motion**: no new GSAP; only hover transitions and the accordion panel animation. Reduced motion inherits the global overrides.
+
 ### About Section (WHAT'S UP ON SOCIALS analog)
 - **Reference pattern**: Off-white section, serif headline, fanned photo cards with rotation + scattered layout (~3-5 cards), each card rotated -8° to +8°, organic placement with overlaps
 - **Type roles**: Headline ~80px serif centered, card captions ~16px sans

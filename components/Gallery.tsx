@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -13,9 +14,9 @@ type Shot = {
   alt: string;
 };
 
-// Project gallery. Thumbnails open a shadcn Dialog lightbox (Base UI)
-// with focus trap, Escape to close, and left/right arrow navigation
-// between shots. Kept on the lime/black palette.
+// Process gallery. 1 photo spans full width, 2 sit side by side, 3+ lead
+// with a wide frame above the grid. Clicking any frame opens a Dialog
+// lightbox (Base UI focus trap, Escape, arrow keys) using object-contain.
 export default function Gallery({ shots }: { shots: Shot[] }) {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -39,35 +40,34 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, go]);
 
-  if (shots.length === 0) {
-    return (
-      <div className="rounded-3xl border border-zinc-800 p-10 text-center">
-        <p className="text-white">Gallery coming soon</p>
-      </div>
-    );
-  }
+  if (shots.length === 0) return null;
 
   const current = open === null ? null : shots[open];
+  const leadSpans = shots.length > 2;
 
   return (
     <div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
         {shots.map((s, i) => (
           <button
             key={s.src}
             type="button"
             onClick={() => setOpen(i)}
-            className="group relative block aspect-[3/2] overflow-hidden rounded-3xl border border-zinc-800 transition-colors hover:border-[#CDF22B]"
             aria-label={`Open image ${i + 1} of ${shots.length}`}
+            className={`group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 transition-colors hover:border-[#CDF22B]/60 ${
+              leadSpans && i === 0
+                ? "aspect-[16/9] md:col-span-2"
+                : "aspect-[4/3]"
+            }`}
           >
             <Image
               src={s.src}
               alt={s.alt}
               fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              sizes={leadSpans && i === 0 ? "(max-width: 768px) 100vw, 1200px" : "(max-width: 768px) 100vw, 50vw"}
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
             />
-            <span className="absolute bottom-4 left-4 font-mono text-xs text-[#CDF22B] gallery-index-badge">
+            <span className="absolute bottom-4 left-5 text-xs font-medium tabular-nums text-white/70">
               {String(i + 1).padStart(2, "0")}
             </span>
           </button>
@@ -75,40 +75,42 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
       </div>
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-w-[min(1100px,92vw)] gap-0 border border-zinc-800 bg-black p-0 sm:max-w-[min(1100px,92vw)]">
+        <DialogContent className="max-w-[min(1200px,94vw)] gap-0 border border-white/10 bg-black p-0 sm:max-w-[min(1200px,94vw)]">
           <DialogTitle className="sr-only">
             {current ? current.alt : "Image viewer"}
           </DialogTitle>
           {current ? (
-            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-xl">
               <Image
                 src={current.src}
                 alt={current.alt}
                 fill
-                sizes="92vw"
+                sizes="94vw"
                 className="object-contain"
               />
             </div>
           ) : null}
 
           {shots.length > 1 ? (
-            <div className="flex items-center justify-between border-t border-zinc-800 px-4 py-3">
+            <div className="flex items-center justify-between border-t border-white/10 px-5 py-4">
               <button
                 type="button"
                 onClick={() => go(-1)}
-                className="rounded-full border border-zinc-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                aria-label="Previous image"
+                className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
               >
-                Prev
+                <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
-              <span className="font-mono text-xs text-zinc-500">
+              <span className="text-xs font-medium tabular-nums text-white/50">
                 {open === null ? 1 : open + 1} / {shots.length}
               </span>
               <button
                 type="button"
                 onClick={() => go(1)}
-                className="rounded-full border border-zinc-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                aria-label="Next image"
+                className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
               >
-                Next
+                <ChevronRight className="size-4" aria-hidden="true" />
               </button>
             </div>
           ) : null}

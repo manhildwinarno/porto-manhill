@@ -7,13 +7,16 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import type { Project } from "@/lib/projects";
 
+import { usePathname } from "next/navigation";
+import { scrollToSection } from "@/components/SmoothScroll";
+
 gsap.registerPlugin(SplitText);
 
 const links = [
-  { href: "#work", label: "WORK" },
-  { href: "#about", label: "ABOUT" },
-  { href: "#achievements", label: "PROOF" },
-  { href: "#contact", label: "CONTACT" },
+  { href: "/#work", id: "work", label: "WORK" },
+  { href: "/#about", id: "about", label: "ABOUT" },
+  { href: "/#achievements", id: "achievements", label: "PROOF" },
+  { href: "/#contact", id: "contact", label: "CONTACT" },
 ];
 
 const socials = [
@@ -27,6 +30,7 @@ const socials = [
 // SplitText to push characters away from cursor on hover. Menu is a
 // focus-managed dialog: Escape closes, body scroll locks.
 export default function Navbar({ previews }: { previews: Project[] }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const navRef = useRef<HTMLDivElement>(null);
@@ -118,10 +122,21 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 h-16">
+    <header
+      className={`sticky top-0 z-50 h-16 ${
+        pathname === "/" ? "" : "border-b border-white/10 bg-black/80 backdrop-blur-md"
+      }`}
+    >
       <nav className="relative z-50 mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 md:px-8">
         <Link
-          href="#top"
+          href="/#top"
+          scroll={false}
+          onClick={(e) => {
+            if (pathname === "/") {
+              e.preventDefault();
+              scrollToSection("top");
+            }
+          }}
           className="relative z-50 text-lg font-bold leading-none tracking-tighter text-white mix-blend-difference"
         >
           MANHILL
@@ -131,7 +146,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
 
         <div className="flex items-center gap-3">
           <Link
-            href="#contact"
+            href="/#contact"
+            scroll={false}
+            onClick={(e) => {
+              if (pathname === "/") {
+                e.preventDefault();
+                scrollToSection("contact");
+              }
+            }}
             className="hidden rounded-xl border border-white/20 bg-black px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-black md:inline-block"
           >
             HIRE ME
@@ -194,7 +216,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    onClick={() => setOpen(false)}
+                    scroll={false}
+                    onClick={(e) => {
+                      setOpen(false);
+                      if (pathname === "/") {
+                        e.preventDefault();
+                        scrollToSection(l.id);
+                      }
+                    }}
                     className="group block overflow-visible py-3"
                   >
                     <span
