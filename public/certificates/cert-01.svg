@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 980" width="700" height="980" role="img" aria-label="Certificate placeholder one">
+  <rect width="700" height="980" fill="#F3EFE3"/>
+  <rect x="26" y="26" width="648" height="928" fill="none" stroke="#1B1B1B" stroke-width="2"/>
+  <rect x="42" y="42" width="616" height="896" fill="none" stroke="#1B1B1B" stroke-opacity="0.35"/>
+  <rect x="42" y="42" width="616" height="10" fill="#CDF22B"/>
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#161616">
+    <text x="350" y="150" font-size="17" letter-spacing="7">CERTIFICATE</text>
+    <text x="350" y="186" font-size="17" letter-spacing="7" fill="#6B6B63">OF ACHIEVEMENT</text>
+    <text x="350" y="300" font-size="13" letter-spacing="4" fill="#6B6B63">THIS IS PRESENTED TO</text>
+    <text x="350" y="372" font-size="44" font-weight="700" letter-spacing="-1">MANHILL DWINARNO</text>
+    <line x1="150" y1="404" x2="550" y2="404" stroke="#161616" stroke-opacity="0.25"/>
+    <text x="350" y="470" font-size="13" letter-spacing="3" fill="#6B6B63">FOR BEING A FINALIST IN</text>
+    <text x="350" y="528" font-size="30" font-weight="700">NATIONAL IOT SPRINT</text>
+    <text x="350" y="572" font-size="18" letter-spacing="2" fill="#6B6B63">HACKATHON 2025</text>
+    <g fill="none" stroke="#161616" stroke-opacity="0.4">
+      <line x1="90" y1="830" x2="300" y2="830"/>
+      <line x1="400" y1="830" x2="610" y2="830"/>
+    </g>
+    <text x="195" y="858" font-size="12" letter-spacing="2" fill="#6B6B63">PROGRAM DIRECTOR</text>
+    <text x="505" y="858" font-size="12" letter-spacing="2" fill="#6B6B63">ISSUED 2025</text>
+  </g>
+  <g transform="translate(350 710)">
+    <circle r="56" fill="none" stroke="#CDF22B" stroke-width="6"/>
+    <circle r="40" fill="none" stroke="#161616" stroke-opacity="0.35"/>
+    <path d="M-10 6 L-2 22 L22 -14" fill="none" stroke="#161616" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

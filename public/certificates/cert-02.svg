@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 980" width="700" height="980" role="img" aria-label="Certificate placeholder two">
+  <rect width="700" height="980" fill="#EFECE6"/>
+  <rect x="26" y="26" width="648" height="928" fill="none" stroke="#1B1B1B" stroke-width="2"/>
+  <path d="M26 26 L674 26 L674 210 L26 96 Z" fill="#1E47FB" fill-opacity="0.12"/>
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#161616">
+    <text x="350" y="140" font-size="15" letter-spacing="8" fill="#3A3A34">REKOGNISI DESAIN</text>
+    <text x="350" y="300" font-size="46" font-weight="700" letter-spacing="-1.5">DESIGN AWARD</text>
+    <text x="350" y="344" font-size="16" letter-spacing="5" fill="#6B6B63">NATIONAL POSTER SHOWCASE</text>
+    <line x1="120" y1="392" x2="580" y2="392" stroke="#1B1B1B" stroke-opacity="0.3"/>
+    <text x="350" y="462" font-size="13" letter-spacing="4" fill="#6B6B63">AWARDED TO</text>
+    <text x="350" y="530" font-size="40" font-weight="700" letter-spacing="-0.5">MANHILL DWINARNO</text>
+    <text x="350" y="612" font-size="15" fill="#4A4A42">For a typographic poster series built on a strict</text>
+    <text x="350" y="640" font-size="15" fill="#4A4A42">two-colour system.</text>
+    <text x="350" y="700" font-size="13" letter-spacing="4" fill="#6B6B63">JAKARTA · 2024</text>
+    <g fill="none" stroke="#161616" stroke-opacity="0.4">
+      <line x1="200" y1="848" x2="500" y2="848"/>
+    </g>
+    <text x="350" y="876" font-size="12" letter-spacing="2" fill="#6B6B63">JURY CHAIR</text>
+  </g>
+  <g transform="translate(150 748)" fill="#1E47FB">
+    <circle r="7"/>
+    <circle cx="46" r="7"/>
+    <circle cx="92" r="7"/>
+  </g>
+</svg>

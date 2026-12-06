@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 980" width="700" height="980" role="img" aria-label="Certificate placeholder three">
+  <rect width="700" height="980" fill="#F5F2E8"/>
+  <rect x="26" y="26" width="648" height="928" fill="none" stroke="#1B1B1B" stroke-width="2"/>
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#161616">
+    <text x="350" y="128" font-size="13" letter-spacing="7" fill="#6B6B63">CAMPUS TECH FEST</text>
+    <text x="350" y="238" font-size="52" font-weight="700" letter-spacing="-2">BEST PROTOTYPE</text>
+    <text x="350" y="282" font-size="16" letter-spacing="5" fill="#6B6B63">IOT DEMO DAY</text>
+    <line x1="110" y1="330" x2="590" y2="330" stroke="#1B1B1B" stroke-opacity="0.3"/>
+    <text x="350" y="404" font-size="13" letter-spacing="4" fill="#6B6B63">PRESENTED TO</text>
+    <text x="350" y="474" font-size="40" font-weight="700" letter-spacing="-0.5">MANHILL DWINARNO</text>
+    <text x="350" y="548" font-size="15" fill="#4A4A42">For a sensor node and live telemetry dashboard</text>
+    <text x="350" y="576" font-size="15" fill="#4A4A42">demonstrated on stage under 48 hours.</text>
+    <text x="350" y="636" font-size="13" letter-spacing="4" fill="#6B6B63">2024</text>
+  </g>
+  <g transform="translate(500 740)">
+    <circle r="58" fill="#D8B24A"/>
+    <circle r="44" fill="none" stroke="#8A6B18" stroke-width="2"/>
+    <path d="M0 -20 L8 -2 L28 2 L12 14 L16 34 L0 22 L-16 34 L-12 14 L-28 2 L-8 -2 Z" fill="#F5F2E8"/>
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#6B6B63" text-anchor="middle">
+    <line x1="90" y1="822" x2="300" y2="822" stroke="#161616" stroke-opacity="0.4"/>
+    <text x="195" y="850" font-size="12" letter-spacing="2">ORGANISER</text>
+  </g>
+</svg>

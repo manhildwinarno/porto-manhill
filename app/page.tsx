@@ -1,14 +1,11 @@
 import { getPublished, skills } from "@/lib/projects";
-import SectionHeading from "@/components/SectionHeading";
 import WorkShowcase from "@/components/WorkShowcase";
 import WowStrip from "@/components/WowStrip";
-import Reveal from "@/components/Reveal";
 import Hero from "@/components/Hero";
 import ManifestoStrip from "@/components/ManifestoStrip";
 import AboutExperience from "@/components/AboutExperience";
 import AboutEducation from "@/components/AboutEducation";
-import DriftWord from "@/components/DriftWord";
-import FanStack from "@/components/FanStack";
+import Certifications from "@/components/Certifications";
 
 export default function Home() {
   const published = getPublished();
@@ -32,43 +29,11 @@ export default function Home() {
         <WowStrip skills={skills} />
       </section>
 
-      {/* 6. Work: orbital project index + active project documentation */}
+      {/* 6. Work: left-clipped wheel project index + active project documentation */}
       <WorkShowcase projects={published} />
 
-      {/* 7. Certification & Achievements: Reused FanStack scrub-straighten */}
-      <section id="achievements" className="relative z-10 bg-black text-white">
-        <DriftWord word="PROOF" />
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Competitions and hackathons"
-              title="Certification & Achievements"
-              body="Recognitions, hackathons, and certifications that shaped my engineering and design craft."
-            />
-          </Reveal>
-          <div className="mt-10">
-            <FanStack
-              items={[
-                {
-                  title: "Hackathon Finalist",
-                  body: "Built and demoed a working full-stack IoT prototype under 48 hours.",
-                  meta: "2025",
-                },
-                {
-                  title: "Design Award",
-                  body: "Poster and kinetic identity series selected in a national creative showcase.",
-                  meta: "2024",
-                },
-                {
-                  title: "IoT Demo Day",
-                  body: "Sensor node telemetry and live dashboard presented on stage.",
-                  meta: "2024",
-                },
-              ]}
-            />
-          </div>
-        </div>
-      </section>
+      {/* 7. Certification & Achievements: FlippingWordSwap headline + CardHandGallery */}
+      <Certifications />
 
       {/* 8. Footer: Merged contact + socials, headline char reveal, pulse centerpiece */}
     </div>
