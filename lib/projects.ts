@@ -1,3 +1,11 @@
+// Real portfolio data (text distilled from the owner's CV; media hosted on
+// Cloudinary — paste-URL flow, no SDK or credentials in the repo).
+// `media` order is display order. Covers/galleries get a width-capped,
+// auto-format delivery transform; originals stay untouched in Cloudinary.
+
+const CL = (id: string) =>
+  `https://res.cloudinary.com/jih8u2u5/image/upload/c_limit,w_1600,q_auto,f_auto/${id}`;
+
 export type Discipline = "Engineering" | "Visual" | "Physical";
 
 export type CraftTag =
@@ -56,346 +64,350 @@ export type Project = {
   order: number;
 };
 
-// Placeholder covers use picsum seeds per discipline.
-// TODO: replace cover URLs with real Cloudinary URLs via /admin.
-const cover = (seed: string, w = 1200, h = 800) =>
-  `https://picsum.photos/seed/${seed}/${w}/${h}`;
-
-// Placeholder documentation sets until real shoot files are supplied.
-// Admin will eventually store the same list with an explicit order. The
-// count varies here so the showcase's 1-photo and 4+-photo paths are real.
-const shots = (seed: string, count = 3) => [
-  cover(seed, 1600, 1000),
-  ...Array.from({ length: Math.max(0, count - 1) }, (_, i) =>
-    cover(`${seed}-detail-${i + 1}`, 1600, 1000),
-  ),
-];
-
 export const projects: Project[] = [
   {
-    slug: "signal-board",
-    title: "Signal Board",
-    discipline: "Engineering",
-    year: "2025",
-    role: "Design and build",
-    tldr: "Realtime sensor dashboard web app with a plain readable UI.",
-    cover: cover("manhill-signal-board"),
-    media: shots("manhill-signal-board"),
-    craft: ["Software", "Web"],
-    context: ["Personal"],
-    stack: ["Next.js", "TypeScript", "Tailwind"],
+    slug: "sassy",
+    title: "SASSY",
+    discipline: "Physical",
+    year: "2026",
+    role: "IoT systems & full-stack build",
+    tldr: "Automated IoT steaming system that monitors and controls ecoprint production temperature and combustion — with a live web dashboard and auto-tuning PID loop.",
+    cover: CL("sassy_landing-page.png"),
+    media: [CL("sassy_landing-page.png"), CL("sassy_pcb.png")],
+    craft: ["IoT", "Product"],
+    context: ["Academic"],
+    stack: ["Next.js", "Supabase", "PostgreSQL", "FastAPI", "Random Forest", "ESP32-S3", "DipTrace"],
     caseStudy: {
       problem:
-        "Existing telemetry dashboards buried critical threshold alerts beneath dense charts and heavy chrome, slowing down quick bench checks.",
+        "Ecoprint fabric and leather steaming was tracked manually — temperature and combustion parameters drifted unchecked, making results inconsistent from batch to batch.",
+      hardware:
+        "Custom 101 × 96.19 mm PCB (DipTrace) around an ESP32-S3: PT100 sensors via MAX31865, MCP23017 I/O expanders, TB6600 stepper drivers, keypad, actuators, and DFPlayer audio alerts with multi-stage input validation.",
       build:
-        "Structured a streaming client state store fed by lightweight SSE updates, keeping layout shifts at zero while highlighting out-of-range readings inline.",
-      stack:
-        "Next.js App Router for static shell delivery, TypeScript for sensor packet validation, and Tailwind CSS for high-contrast dark surfaces.",
+        "Real-time monitoring dashboard (Next.js, Tailwind, Supabase) with a 3D product viewer and clickable hardware schematic, fed by a FastAPI backend that uses Random Forest models for automated PID tuning over PostgreSQL telemetry logs.",
       results:
-        "Cut visual scan time during lab testing and kept frame updates steady under 16ms across desktop and tablet screens.",
+        "Manual temperature tracking replaced by automated workflow controls — operators watch the process live and let the tuned loop hold parameters steady.",
     },
     links: {
-      demo: "https://example.com/signal-board",
-      repo: "https://github.com/manhildwinarno/signal-board",
+      demo: "https://sassy.biz.id",
+      repo: "https://github.com/arisesassy/sassy-monitoring",
     },
     featured: true,
     published: true,
     order: 1,
   },
   {
-    slug: "room-node",
-    title: "Room Node",
-    discipline: "Physical",
-    year: "2025",
-    role: "Hardware and firmware",
-    tldr: "ESP32 room climate and air quality IoT node with a small OLED readout.",
-    cover: cover("manhill-room-node"),
-    media: shots("manhill-room-node", 4),
-    craft: ["IoT", "Electronics"],
+    slug: "sesama",
+    title: "SESAMA",
+    discipline: "Engineering",
+    year: "2026",
+    role: "Machine learning & web app",
+    tldr: "Real-time Indonesian sign language translator (SIBI & BISINDO) that reads hand gestures, builds transcripts, and speaks them aloud.",
+    cover: CL("sesama_landing-page.png"),
+    media: [CL("sesama_landing-page.png"), CL("sesama-mode_text-to-graphics.png")],
+    craft: ["AI", "Software", "Web"],
     context: ["Academic"],
-    stack: ["ESP32", "C++", "MQTT"],
+    stack: ["Python", "Google MediaPipe", "Scikit-Learn", "XGBoost", "Streamlit", "gTTS"],
     caseStudy: {
       problem:
-        "Studio rooms fluctuated in humidity and CO2 without any local indicator, forcing occupants to open a phone app just to check ventilation.",
-      hardware:
-        "ESP32-C3 module, SCD41 CO2/temperature/humidity sensor, 1.3-inch SH1106 OLED over I2C, and a custom 3D-printed vented enclosure.",
+        "Communication barriers for sign language users who fingerspell in SIBI (one-handed) or BISINDO (two-handed) alphabets, with few accessible real-time translation tools.",
       build:
-        "Wrote non-blocking firmware sampling every 10 seconds with deep-sleep calibration hooks and retained MQTT telemetry publishing.",
+        "MediaPipe extracts 3D hand landmarks (63 features for SIBI, 126 for BISINDO) classified in real time with adjustable confidence thresholds, hold-to-capture stabilization, a transcript builder, and gTTS voice output — plus text-to-graphics illustrations so learners can spell visually.",
+      stack:
+        "Deduplicated dataset, 80:20 stratified splits, leakage-free StandardScaler preprocessing, then SVM (RBF), Random Forest, and XGBoost compared on equal footing inside a custom Streamlit workspace.",
       results:
-        "Ran continuously for three months across two studio rooms, surfacing stale-air spikes early and feeding live metrics to Signal Board.",
+        "95.92% test accuracy for SIBI and 95.95% for BISINDO, with live sign-to-text, voice read-out, and a visual learning mode.",
     },
     links: {
-      demo: "https://example.com/room-node",
-      repo: "https://github.com/manhildwinarno/room-node",
+      demo: "https://sesama.streamlit.app",
+      repo: "https://github.com/manhildwinarno/sesama",
     },
     featured: true,
     published: true,
     order: 2,
   },
   {
-    slug: "campus-nav",
-    title: "Campus Nav",
+    slug: "siagakita",
+    title: "SIAGAKITA",
     discipline: "Engineering",
-    year: "2024",
-    role: "Frontend and API",
-    tldr: "Campus map and schedule web app built for speed.",
-    cover: cover("manhill-campus-nav"),
-    media: shots("manhill-campus-nav", 1),
-    craft: ["Web", "Systems"],
-    context: ["Academic", "Team"],
-    stack: ["React", "Node"],
+    year: "2026",
+    role: "Frontend lead",
+    tldr: "Offline-first disaster mitigation and evacuation platform that keeps working when the network goes down.",
+    cover: CL("Desktop_Layout.jpg"),
+    media: [CL("Desktop_Layout.jpg"), CL("Mobile_Layout.jpg"), CL("Top_10.jpg")],
+    craft: ["Web", "Software"],
+    context: ["Competition"],
+    stack: ["Frontend Architecture", "Offline-First Caching", "Geospatial Maps", "Mobile-First UI"],
     caseStudy: {
       problem:
-        "New students struggled to connect timetable room codes to physical building wings on congested campus Wi-Fi.",
+        "When disaster hits, the network infrastructure often fails first — exactly when monitoring and evacuation guidance are needed most.",
       build:
-        "Pre-indexed room coordinates into a compact JSON lookup served via a tiny Node API and offline-cached React search UI.",
+        "Led the front-end architecture and mobile-first UI: real-time disaster monitoring dashboard, AI-assisted evacuation route planner, interactive geospatial maps, local offline caching, and passive emergency alerts that keep working without a connection.",
       stack:
-        "React for instant client filtering, Node.js for lightweight route endpoints, and SVG floor overlays kept under 40KB.",
+        "Offline-first caching strategy, end-to-end system specifications for field conditions, and responsive interfaces designed for low-end devices in the field.",
       results:
-        "Adopted during orientation week by over 300 freshmen with sub-second search response on mobile 3G throttling.",
+        "Ranked 4th overall (91.42/100) in the preliminary round of the FIT Competition 2026 — Top 10 National Finalist, representing IPB University as Team Bismillah Kita.",
     },
     links: {
-      demo: "https://example.com/campus-nav",
-      repo: "https://github.com/manhildwinarno/campus-nav",
+      repo: "https://github.com/ahdikhfDev/SiagaKita",
     },
     featured: true,
     published: true,
     order: 3,
   },
   {
-    slug: "poster-series-01",
-    title: "Poster Series 01",
-    discipline: "Visual",
-    year: "2025",
-    role: "Graphic design",
-    tldr: "Bold poster set built on type scale and lime on black.",
-    cover: cover("manhill-poster-01"),
-    media: shots("manhill-poster-01", 5),
-    craft: ["Graphic"],
+    slug: "cakap-ai",
+    title: "Cakap.AI",
+    discipline: "Engineering",
+    year: "2026",
+    role: "Full-stack build",
+    tldr: "AI mock-interview simulator that runs realistic, role-based sessions and scores your answers against the STAR method.",
+    cover: CL("01-landing.png"),
+    media: [
+      CL("01-landing.png"),
+      CL("02b-features-grid.png"),
+      CL("06-simulation.png"),
+      CL("08-results.png"),
+      CL("09-results-feedback.png"),
+    ],
+    craft: ["AI", "Web", "Software"],
     context: ["Personal"],
-    stack: ["Figma"],
+    stack: ["Full-Stack Web", "Conversational AI", "Audio Playback"],
     caseStudy: {
-      intent:
-        "Explore how far a strict two-color system (black and acid lime) can carry poster hierarchy without photography or gradients.",
-      process:
-        "Iterated twelve grid studies in Figma, pushing display leading below 0.9 and pairing hairline rules with tabular event dates.",
+      problem:
+        "Candidates rarely get realistic interview practice with structured feedback before the real thing — generic prep doesn't adapt to the role or the interviewer's style.",
+      build:
+        "Paste a custom job description or pick a curated role, choose an interviewer persona (Technical, Strict HR, Casual) and language (English/Bahasa Indonesia), then run a multi-question session with live timing and context-aware follow-ups. Afterwards, an Overall Readiness score breaks down strengths, gaps, and AI-rewritten model answers in STAR form.",
+      stack:
+        "Responsive light/dark UI, session history, and a report pipeline that turns conversation audio and answers into categorized evaluation.",
       results:
-        "Printed five A2 risograph tests and reused the typographic proportions as the basis for this portfolio's display rhythm.",
+        "A complete practice loop — simulate, answer, get scored, rewrite — instead of one-shot advice.",
     },
     links: {
-      demo: "https://example.com/poster-series-01",
+      repo: "https://github.com/manhildwinarno/cakap.ai",
     },
-    featured: false,
     published: true,
     order: 4,
   },
   {
-    slug: "shift-ledger",
-    title: "Shift Ledger",
-    discipline: "Engineering",
-    year: "2025",
-    role: "Full-stack web app",
-    tldr: "Team rota and shift handoff web app with conflict checks.",
-    cover: cover("manhill-shift-ledger"),
-    media: shots("manhill-shift-ledger", 4),
-    craft: ["Software", "Web"],
-    context: ["Personal"],
-    stack: ["Next.js", "PostgreSQL", "TypeScript"],
+    slug: "nexalock",
+    title: "NexaLock",
+    discipline: "Physical",
+    year: "2026",
+    role: "Mobile app & firmware",
+    tldr: "IoT smart door lock: tap NFC/RFID to unlock, manage roles and cards from a Flutter app, and receive firmware over the air.",
+    cover: CL("NexaLock_-_App_and_IoT.jpg"),
+    media: [
+      CL("NexaLock_-_App_and_IoT.jpg"),
+      CL("NexaLock_-_App_Door_locked.jpg"),
+      CL("NexaLock_-_App_Login.jpg"),
+      CL("NexaLock_-_App_user_managements.jpg"),
+    ],
+    craft: ["IoT", "Electronics"],
+    context: ["Academic"],
+    stack: ["Flutter", "Embedded C/C++", "NFC/RFID", "GitHub Releases OTA"],
     caseStudy: {
       problem:
-        "Student lab assistants coordinated weekly desk shifts through spreadsheets, leading to double-bookings and missed handoff notes.",
+        "Conventional locks can't tell you who opened the door, let alone revoke a lost card or push a firmware fix without physical access.",
+      hardware:
+        "Microcontroller-based NFC/RFID access control with a 16×2 I2C LCD showing synchronized lock state, plus live Wi-Fi signal and battery telemetry.",
       build:
-        "Built a transactional PostgreSQL schedule schema with overlap constraints and an inline handoff log attached to each shift block.",
-      stack:
-        "Next.js server actions, PostgreSQL range checks, and TypeScript shared validation schemas.",
+        "Cross-platform Flutter app for instant remote lock/unlock, card UID registration with Admin/User roles, a searchable access audit log with push notifications, and OTA firmware updates pulled from GitHub Releases.",
       results:
-        "Eliminated overlapping shift edits in team trials and cut weekly rota prep time to under five minutes.",
+        "Every tap, lock, and unlock is logged in real time — access you can audit, roles you can manage, firmware you can ship.",
     },
     links: {
-      demo: "https://example.com/shift-ledger",
-      repo: "https://github.com/manhildwinarno/shift-ledger",
+      repo: "https://github.com/manhildwinarno/NexaLock",
     },
-    featured: false,
     published: true,
     order: 5,
   },
   {
-    slug: "soil-telemetry",
-    title: "Soil Telemetry",
+    slug: "antrac",
+    title: "ANTRAC",
     discipline: "Physical",
-    year: "2024",
-    role: "IoT node and gateway",
-    tldr: "Solar LoRa moisture and temperature IoT node for rooftop planters.",
-    cover: cover("manhill-soil-telemetry"),
-    media: shots("manhill-soil-telemetry", 3),
-    craft: ["IoT", "Electronics"],
-    context: ["Team"],
-    stack: ["LoRa", "ESP32", "InfluxDB"],
+    year: "2026",
+    role: "Electrical division — PCB design",
+    tldr: "Four-wheeled electromechanical agricultural rover; I designed its single-layer control PCB.",
+    cover: CL("ANTRAC_-_Rover.jpg"),
+    media: [CL("ANTRAC_-_Rover.jpg"), CL("ANTRAC_-_Hardware_Team.jpg"), CL("ANTRAC_pcb.png")],
+    craft: ["Electronics", "Product"],
+    context: ["Academic", "Team"],
+    stack: ["DipTrace", "Digital & Analog Design", "Power Distribution"],
     caseStudy: {
       problem:
-        "Rooftop planter beds sat outside Wi-Fi range and dried out unevenly between manual watering rounds.",
+        "A campus-built agricultural rover needed a control board that hybridizes analog sensing and digital logic on one affordable single-sided PCB.",
       hardware:
-        "ESP32 + SX1278 LoRa transceiver, capacitive moisture probe, DS18B20 soil thermistor, 18650 LiFePO4 cell, and a 5V solar trickle panel.",
+        "Single-layer through-hole PCB (115 × 74 mm, DipTrace) with clean single-sided routing and strategic jumper links for reliable fabrication — steering combinational logic, debounced push-buttons, motor driver enables, status LEDs, and cooling-fan outputs on stable, decoupled power rails.",
       build:
-        "Implemented 15-minute wake cycles sending compact binary payloads to an indoor gateway forwarding points into InfluxDB.",
+        "Collaborated with the Mechanical division to fit the hybrid analog-digital controller into both rover units and validate the full electromechanical integration.",
       results:
-        "Maintained steady battery charge across overcast weeks and cut unnecessary watering runs by roughly a third.",
+        "Two working rover units carrying a board designed for friendly single-sided fabrication without giving up signal integrity.",
     },
-    links: {
-      repo: "https://github.com/manhildwinarno/soil-telemetry",
-      video: "https://example.com/soil-telemetry-demo",
-    },
-    featured: false,
     published: true,
     order: 6,
   },
   {
-    slug: "queue-pulse",
-    title: "Queue Pulse",
-    discipline: "Engineering",
-    year: "2024",
-    role: "Web app and sockets",
-    tldr: "Live service queue tracker web app with instant turn updates.",
-    cover: cover("manhill-queue-pulse"),
-    media: shots("manhill-queue-pulse", 2),
-    craft: ["Web", "Systems"],
-    context: ["Competition"],
-    stack: ["React", "WebSocket", "Node"],
+    slug: "silent-fi",
+    title: "Silent-Fi",
+    discipline: "Physical",
+    year: "2026",
+    role: "Network architecture & IoT build",
+    tldr: "IoT noise monitoring that automatically throttles library Wi-Fi bandwidth when a zone gets too loud.",
+    cover: CL("SilentFi_-_PPT.png"),
+    media: [CL("SilentFi_-_PPT.png"), CL("SilentFi_-_Topologi.png"), CL("SilentFi_-_alur_akses_admin.png")],
+    craft: ["IoT"],
+    context: ["Academic"],
+    stack: ["MikroTik RouterOS / CHR", "ESP32", "MAX4466", "VLAN & WDS", "RADIUS"],
     caseStudy: {
       problem:
-        "Walk-in service counters kept visitors waiting in crowded lobbies without any real-time view of remaining turns.",
+        "Library quiet zones are only as quiet as visitors make them — enforcement was manual, inconsistent, and easy to ignore.",
+      hardware:
+        "ESP32 + MAX4466 acoustic sensor nodes in each zone measuring peak-to-peak noise; nodes answer 403 Forbidden to non-admin subnets so telemetry stays internal.",
       build:
-        "Created a WebSocket broadcast hub pushing ticket state diffs to lobby displays and mobile browser sessions with automatic reconnect.",
-      stack:
-        "React state reducer, Node.js WebSocket server, and local storage ticket recovery so reloads never lose queue position.",
+        "A MikroTik Cloud Hosted Router runs three VLANs (Admin, Quiet Zone A, Discussion Zone B) over a 5 GHz WDS wireless backhaul. RouterOS API and RADIUS/User Manager automatically penalize bandwidth when noise crosses thresholds, visualized on an internal monitoring dashboard.",
       results:
-        "Reached the regional hackathon finals and handled 500 simulated concurrent listeners with under 40ms broadcast latency.",
+        "Bandwidth follows behavior: the louder the zone, the tighter the cap — no librarian required.",
     },
-    links: {
-      demo: "https://example.com/queue-pulse",
-      repo: "https://github.com/manhildwinarno/queue-pulse",
-    },
-    featured: false,
     published: true,
     order: 7,
   },
   {
-    slug: "power-meter-node",
-    title: "Power Meter Node",
+    slug: "safelab",
+    title: "SafeLab",
     discipline: "Physical",
-    year: "2024",
-    role: "Embedded and PCB",
-    tldr: "Non-invasive AC clamp IoT monitor streaming live load curves.",
-    cover: cover("manhill-power-meter"),
-    media: shots("manhill-power-meter", 2),
-    craft: ["IoT", "Electronics"],
+    year: "2026",
+    role: "IoT & cloud deployment",
+    tldr: "Cloud-based chemical lab safety monitoring: nine gas and smoke sensor nodes streaming alerts through ThingsBoard on AWS.",
+    cover: CL("SafeLab_-_Thingsboard.jpg"),
+    media: [CL("SafeLab_-_Thingsboard.jpg")],
+    craft: ["IoT"],
     context: ["Academic"],
-    stack: ["ESP32", "CT Clamp", "Home Assistant"],
+    stack: ["ThingsBoard", "AWS EC2", "Linux", "IoT Sensor Nodes"],
     caseStudy: {
       problem:
-        "Workshop benches lacked per-circuit watt visibility when testing motors and hot-air rework stations simultaneously.",
+        "Chemical laboratory hazards — gas and smoke leaks — need detection in minutes, not at the end of a practical session.",
       hardware:
-        "SCT-013 split-core current transformer, precision burden resistor bias board, ESP32 ADC sampling front-end, and DIN-rail mount.",
+        "Nine gas and smoke sensor nodes with microcontrollers continuously sampling air quality across the laboratory space.",
       build:
-        "Calibrated RMS current sampling against a bench multimeter and exposed native MQTT discovery topics for Home Assistant.",
+        "Self-hosted ThingsBoard on Amazon EC2 handles device provisioning, telemetry ingestion, and rule chains; five interactive dashboards visualize air quality with threshold-based alarm rules pushing real-time alerts.",
       results:
-        "Tracked idle vs peak draw within 3% accuracy and flagged an overheating compressor before breaker trips occurred.",
+        "Continuous cloud monitoring with automatic alerts the moment a threshold is crossed.",
     },
-    links: {
-      repo: "https://github.com/manhildwinarno/power-meter-node",
-    },
-    featured: false,
     published: true,
     order: 8,
   },
   {
-    slug: "motion-idents",
-    title: "Motion Idents",
-    discipline: "Visual",
-    year: "2024",
-    role: "Motion graphics",
-    tldr: "Short ident loops with kinetic type and hard cuts.",
-    cover: cover("manhill-motion-idents"),
-    media: shots("manhill-motion-idents", 2),
-    craft: ["Motion", "Video"],
-    context: ["Personal"],
-    stack: ["After Effects"],
+    slug: "plc-automation",
+    title: "Industrial PLC Automation",
+    discipline: "Physical",
+    year: "2026",
+    role: "PLC programming (team)",
+    tldr: "Omron PLC ladder logic that sorts conveyor boxes in 3D simulation and doses a greenhouse tank — bridged over OPC.",
+    cover: CL("PLC_-_factory_io.jpg"),
+    media: [CL("PLC_-_factory_io.jpg"), CL("PLC_-_Tangki_cx_programmer.png")],
+    craft: ["Electronics", "IoT"],
+    context: ["Academic", "Team"],
+    stack: ["Omron CX-Programmer", "CX-Designer", "OPC Server", "Factory I/O"],
     caseStudy: {
-      intent:
-        "Design six-second title bumpers for student film screenings that feel energetic without relying on 3D camera flythroughs.",
-      process:
-        "Built modular expression rigs in After Effects driving snap-curve word swaps, inverted color flashes, and tight rhythmic audio cues.",
+      problem:
+        "Teaching industrial control needs both halves: a simulated plant that behaves like a factory floor, and logic that talks to it like real hardware would.",
+      hardware:
+        "Omron PLC with sensor arrays, roller stops, and pneumatic pushers on the conveyor cell; nutrient dosing pumps and level sensing on the greenhouse tank.",
+      build:
+        "A 3D sorting plant in Factory I/O bridged via OPC Server to CX-Programmer automatically classifies three box dimensions. The greenhouse twin runs sequential ladder logic with safety interlocks (ILC), self-holding circuits, and BCD timers sequencing nutrient A/B dosing, mixing, and hydroponic irrigation timers under a CX-Designer HMI.",
       results:
-        "Delivered three aspect ratios (16:9, 9:16, 1:1) screened before four campus showcase nights.",
+        "Both simulations run end-to-end — boxes sorted, tank dosed — driven by ladder logic over a live OPC bridge.",
     },
     links: {
-      video: "https://example.com/motion-idents-reel",
+      video: "https://www.youtube.com/watch?v=VwKs9IQJnXc",
     },
-    featured: false,
     published: true,
     order: 9,
   },
   {
-    slug: "archive-cms",
-    title: "Archive CMS",
-    discipline: "Engineering",
+    slug: "minama-es",
+    title: "Minama Es",
+    discipline: "Visual",
     year: "2023",
-    role: "Web app architecture",
-    tldr: "Lightweight editorial publishing web app for campus press.",
-    cover: cover("manhill-archive-cms"),
-    media: shots("manhill-archive-cms", 3),
-    craft: ["Web", "Software"],
-    context: ["Academic", "Team"],
-    stack: ["Next.js", "Markdown", "Tailwind"],
+    role: "Visual & motion designer",
+    tldr: "Brand refresh and promo design system for Minama Es, a local F&B drink brand — feed frames, pamphlets, and logo lockups.",
+    cover: CL("Frame_Feed_IG_Minama.jpg"),
+    media: [CL("Frame_Feed_IG_Minama.jpg"), CL("pamflet-minama.png"), CL("logo_minama.png")],
+    craft: ["Graphic"],
+    context: ["Personal"],
+    stack: ["Adobe Creative Suite"],
     caseStudy: {
-      problem:
-        "Student editors spent hours wrestling with bloated CMS plugins and broken image crops before every issue release.",
-      build:
-        "Replaced the legacy dashboard with a clean Markdown workflow, frontmatter schema checks, and static pre-rendered issue pages.",
-      stack:
-        "Next.js static generation, MDX content parsing, and Tailwind typography presets.",
+      intent:
+        "A local F&B drink brand needed promotional design that converts scrollers into buyers — bold, colorful, and instantly readable at thumbnail size.",
+      process:
+        "Partnered with Minama Es (Nov 2022 – Jun 2023) to build a cohesive social media kit: Instagram feed frames, campaign pamphlets like the “Buy 3 Get 1 Free” promo, and the logo lockup — all tuned to the brand's playful blue-and-yellow identity.",
       results:
-        "Dropped page load times under one second and archived 40+ back-issue essays with zero runtime database overhead.",
+        "A reusable promo system the brand kept publishing from — consistent identity across feed, print, and campaign moments.",
     },
-    links: {
-      demo: "https://example.com/archive-cms",
-      repo: "https://github.com/manhildwinarno/archive-cms",
-    },
-    featured: false,
     published: true,
     order: 10,
   },
   {
-    slug: "smart-lamp-node",
-    title: "Smart Lamp Node",
-    discipline: "Physical",
-    year: "2023",
-    role: "Product and IoT firmware",
-    tldr: "Sheet metal desk lamp with rotary dimmer and Wi-Fi presence sync.",
-    cover: cover("manhill-desk-lamp"),
-    media: shots("manhill-desk-lamp", 3),
-    craft: ["IoT", "Product"],
+    slug: "winos-farm",
+    title: "Wino's Farm",
+    discipline: "Visual",
+    year: "2026",
+    role: "Graphic designer",
+    tldr: "Banner and poster pair introducing Wino's Farm — a clean, diagram-led visual explanation of what the farm grows and why it matters.",
+    cover: CL("Wino_s_Farm_Banner.png"),
+    media: [CL("Wino_s_Farm_Banner.png"), CL("Wino_s_Farm_Poster.png")],
+    craft: ["Graphic"],
     context: ["Personal"],
-    stack: ["ESP8266", "CAD", "PWM"],
+    stack: ["Adobe Creative Suite"],
     caseStudy: {
-      problem:
-        "Smart bulbs force phone apps for basic dimming, while standard desk lamps cannot tie into late-night desk automation.",
-      hardware:
-        "Bent 1.5mm aluminum shade, EC11 rotary encoder with push switch, MOSFET high-frequency PWM driver, and ESP8266 controller.",
-      build:
-        "Tuned flicker-free 20kHz dimming curves and synced manual knob turns bi-directionally over local Wi-Fi.",
+      intent:
+        "Introduce Wino's Farm to a campus/home-store audience: what it grows, and why hydroponic greens are worth switching to.",
+      process:
+        "Designed a wide banner and a companion poster using a fresh green palette, circular produce motifs, and scannable explainer blocks — “Kenapa Wino's Farm?” carries the pitch in seconds.",
       results:
-        "Still sits on my primary desk daily—instant tactile dimming by hand with automatic shutoff when the workstation sleeps.",
+        "A matched banner/poster set for stall and social use, readable from across a room and up close.",
     },
-    links: {
-      repo: "https://github.com/manhildwinarno/smart-lamp-node",
-      video: "https://example.com/smart-lamp-node",
-    },
-    featured: false,
     published: true,
     order: 11,
   },
+  {
+    slug: "fosma-event-design",
+    title: "FOSMA Event Design Kit",
+    discipline: "Visual",
+    year: "2026",
+    role: "Graphic designer",
+    tldr: "Ten-piece design kit for Madinatul Qur'an student events — festival identity, posters, story frames, merch, and aftermovie thumbnail.",
+    cover: CL("thumbnail_after_movie_FOSMA.png"),
+    media: [
+      CL("thumbnail_after_movie_FOSMA.png"),
+      CL("Frame_Feed_IG_OSPMQ.jpg"),
+      CL("bazaar_n_liveshow.png"),
+      CL("Maulid_poster.png"),
+      CL("Pamflet_eMQi_ICON.png"),
+      CL("Poster_Pemilu-mq.png"),
+      CL("story_talkshow.png"),
+      CL("desain_baju_fosma.png"),
+      CL("story_mq_icon.png"),
+      CL("Fosma_logo.png"),
+    ],
+    craft: ["Graphic"],
+    context: ["Team"],
+    stack: ["Adobe Creative Suite"],
+    caseStudy: {
+      intent:
+        "One visual language for a whole calendar of student events at Madinatul Qur'an — FOSMA festival, OSPMQ, Maulid celebration, eMQi ICON competition, student elections, bazaar, and talkshow.",
+      process:
+        "Built the kit piece by piece: the FOSMA flame identity, feed grids, posters for competitions and elections, Instagram story frames, a talkshow poster, bazar & live-show artwork, official t-shirt design, and an aftermovie thumbnail — each tailored to its medium but unmistakably one family.",
+      results:
+        "Ten production assets shipped across events, from prayer-hall posters to a wearable festival tee.",
+    },
+    published: true,
+    order: 12,
+  },
 ];
+
+// Helpers are unchanged from the placeholder era; only the data above moved
+// to real Cloudinary media and CV text.
 
 export function getPublished(): Project[] {
   return projects
@@ -458,13 +470,11 @@ export function getAdjacentProjects(slug: string): {
   return { prev, next };
 }
 
-// Skills marquee content for #wow. Single source of truth so the
-// marquee, About, and admin stay in sync.
 export const skills: string[] = [
-  "Motion Graphics",
-  "Video Editing",
-  "Frontend Developer",
-  "Graphic Design",
-  "Interface Design",
+  "Full-Stack Web",
   "IoT Builds",
+  "Interface Design",
+  "Motion Graphics",
+  "Graphic Design",
+  "Industrial Automation",
 ];

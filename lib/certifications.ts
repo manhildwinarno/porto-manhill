@@ -1,6 +1,7 @@
 export type Certification = {
   id: string;
-  /** Scanned certificate sheet. Portrait 5:7 so the card face never crops. */
+  /** Scanned certificate sheet on Cloudinary (landscape original; the fan
+      card pads it into the 5:7 portrait face via a delivery transform). */
   src: string;
   title: string;
   issuer: string;
@@ -9,33 +10,35 @@ export type Certification = {
   caption: string;
 };
 
-// Local SVG placeholders until real scans are supplied.
+const RAW = (id: string) =>
+  `https://res.cloudinary.com/jih8u2u5/image/upload/${id}`;
+
 export const certifications: Certification[] = [
   {
-    id: "iot-sprint",
-    src: "/certificates/cert-01.svg",
-    title: "Hackathon Finalist",
-    issuer: "National IoT Sprint",
-    year: "2025",
+    id: "ccst-networking",
+    src: RAW("Cisco_Certified_Support_Technician_Networking_Certificate.jpg"),
+    title: "CCST Networking",
+    issuer: "Cisco",
+    year: "2026",
     caption:
-      "Finalist for a working full-stack IoT prototype built and demoed inside 48 hours: sensor node firmware, retention pipeline, and a live telemetry dashboard.",
+      "Cisco Certified Support Technician (CCST) in Networking — validated foundational skills in network architecture, IP addressing, routing and switching basics, wireless connectivity, and network security troubleshooting.",
   },
   {
-    id: "design-award",
-    src: "/certificates/cert-02.svg",
-    title: "Design Award",
-    issuer: "National Poster Showcase",
-    year: "2024",
+    id: "aws-restart",
+    src: RAW("Sertifikat_AWS_ReStart.jpg"),
+    title: "AWS re/Start Graduate",
+    issuer: "Amazon Web Services",
+    year: "2026",
     caption:
-      "Selected poster and kinetic identity series in a national creative showcase, judged on typographic hierarchy and a strict two-colour print system.",
+      "Graduate of the AWS re/Start cloud & IT readiness program — relational database querying with SQL, Python scripting, Linux system administration, computer networking, and core AWS infrastructure.",
   },
   {
-    id: "iot-demo-day",
-    src: "/certificates/cert-03.svg",
-    title: "Best Prototype",
-    issuer: "Campus Tech Fest",
-    year: "2024",
+    id: "fit-competition",
+    src: RAW("Sertifikat_FIT_Competition.png"),
+    title: "Top 10 Finalist — FIT Competition",
+    issuer: "Universitas Kristen Satya Wacana",
+    year: "2026",
     caption:
-      "Best prototype for a room climate sensor node and its live dashboard, presented on stage at the campus IoT demo day.",
+      "Top 10 national finalist in the FIT Competition 2026 (Web Development) with Team Bismillah Kita from IPB University — ranked 4th overall (91.42/100) in the preliminary round as the team's frontend designer.",
   },
 ];

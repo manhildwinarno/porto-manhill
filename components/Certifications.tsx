@@ -44,7 +44,12 @@ export default function Certifications() {
           <CardHandGallery
             cards={certifications.map((cert) => ({
               id: cert.id,
-              src: cert.src,
+              // Originals are landscape scans; pad them onto a cream 5:7
+              // matte so the portrait fan face never crops the document.
+              src: cert.src.replace(
+                "/image/upload/",
+                "/image/upload/c_pad,w_1050,h_1470,b_rgb:F3EFE3/",
+              ),
               title: `${cert.title} — ${cert.issuer}`,
             }))}
             cardWidth={232}
