@@ -66,6 +66,8 @@ const experiences: ExpItem[] = [
 export default function AboutExperience() {
   const root = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
 
@@ -78,86 +80,103 @@ export default function AboutExperience() {
     mm.add(
       "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
       () => {
+        const spacer = spacerRef.current;
+        const sticky = stickyRef.current;
+        if (!spacer || !sticky) return;
+
         const travel = () => track.scrollWidth - window.innerWidth;
         // Entry offset: at pin start the first card is already ~1/4 in from
         // the right edge (rail segment visible), instead of a blank frame.
         const ENTRY = () => window.innerWidth * 0.72;
+        const pinDist = () => ENTRY() + travel();
         const items = gsap.utils.toArray<HTMLElement>(".exp-item");
+        const lineFill = el.querySelector<HTMLElement>(".exp-line-fill");
 
-        // Active card = the last one whose center has crossed the viewport
-        // center (rects already include the scrub transform). The final
-        // card's rest position sits right of center, so force it at the
-        // end of the pin.
-        const activeAt = (progress: number) => {
+        // Sticky pin geometry: spacer = 100dvh approach + pin distance;
+        // the sticky child is exactly one viewport tall while inside it.
+        const setHeights = () => {
+          spacer.style.height = `calc(100dvh + ${pinDist()}px)`;
+          sticky.style.height = "100dvh";
+        };
+        setHeights();
+
+        // ONE writer for the track's x across the whole journey (approach
+        // + pin): a scrubbed proxy whose onUpdate maps progress piecewise
+        // (approach segment, then pin segment). Two scrubbed tweens on the
+        // same x fight at the boundary during fast scrolls — their
+        // independent lag catch-ups render conflicting values and blink.
+        const proxy = { p: 0 };
+        const apply = () => {
+          const vh = window.innerHeight;
+          const approachEnd = vh / (vh + pinDist());
+          const p = proxy.p;
+          let x: number;
+          let pinP = 0;
+          if (p <= approachEnd) {
+            x = gsap.utils.interpolate(
+              window.innerWidth * 0.95,
+              ENTRY(),
+              approachEnd > 0 ? p / approachEnd : 0,
+            );
+          } else {
+            pinP = (p - approachEnd) / (1 - approachEnd);
+            x = gsap.utils.interpolate(ENTRY(), -travel(), pinP);
+          }
+          gsap.set(track, { x });
+          if (lineFill) gsap.set(lineFill, { scaleX: pinP });
+
+          // Active = last card whose center crossed the viewport center;
+          // the final card rests right of center, so force it at pin end.
           const vc = window.innerWidth / 2;
           let idx = 0;
           items.forEach((item, i) => {
             const r = item.getBoundingClientRect();
             if (r.left + r.width / 2 <= vc) idx = i;
           });
-          if (progress > 0.97) idx = items.length - 1;
-          return idx;
+          if (pinP > 0.97) idx = items.length - 1;
+          el.dataset.active = String(idx);
+          if (idx !== activeRef.current) {
+            activeRef.current = idx;
+            setActive(idx);
+          }
         };
 
-        const tl = gsap.timeline({
+        // Lime progress fill + track ride the same proxy (see apply()).
+
+        const tween = gsap.to(proxy, {
+          p: 1,
+          ease: "none",
+          onUpdate: apply,
           scrollTrigger: {
-            trigger: el,
-            start: "top top",
-            end: () => "+=" + (ENTRY() + travel()),
-            pin: true,
+            trigger: spacer,
+            start: "top bottom",
+            end: "bottom bottom",
             scrub: 1,
             invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const idx = activeAt(self.progress);
-              el.dataset.active = String(idx);
-              if (idx !== activeRef.current) {
-                activeRef.current = idx;
-                setActive(idx);
+            onRefresh: () => {
+              const h = `calc(100dvh + ${pinDist()}px)`;
+              if (spacer.style.height !== h) {
+                spacer.style.height = h;
+                ScrollTrigger.refresh();
               }
             },
           },
         });
+        apply();
 
-        // Track starts with the first card peeking in from the right and
-        // exits left — one continuous scrubbed transform for cards, rail,
-        // and nodes alike.
-        tl.fromTo(
-          track,
-          { x: () => ENTRY() },
-          { x: () => -travel(), ease: "none", duration: 1 },
-          0,
-        );
-
-        // Lime progress fill draws left → right with the same scroll.
-        tl.fromTo(
-          ".exp-line-fill",
-          { scaleX: 0 },
-          { scaleX: 1, ease: "none", duration: 1 },
-          0,
-        );
-
-        // Pre-pin approach: while the section scrolls up into place, the
-        // track already slides left (0.95vw → ENTRY) so the first card is
-        // visibly travelling as it enters the viewport — arriving at the
-        // peek position exactly as the pin takes over, no jump, no stall.
-        // Created after the pin timeline so its immediate-render wins the
-        // initial position; the pinned tween only renders once scrolling
-        // enters the pin range, where both agree on ENTRY.
-        gsap.fromTo(
-          track,
-          { x: () => window.innerWidth * 0.95 },
-          {
-            x: () => ENTRY(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top bottom",
-              end: "top top",
-              scrub: 1,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
+        const onResize = () => {
+          setHeights();
+          ScrollTrigger.refresh();
+        };
+        window.addEventListener("resize", onResize);
+        return () => {
+          window.removeEventListener("resize", onResize);
+          tween.scrollTrigger?.kill();
+          spacer.style.height = "";
+          sticky.style.height = "";
+          gsap.set(track, { clearProps: "transform" });
+          if (lineFill) gsap.set(lineFill, { clearProps: "transform" });
+        };
       },
     );
 
@@ -170,7 +189,7 @@ export default function AboutExperience() {
     <section
       ref={root}
       id="about-experience"
-      className="relative z-10 flex min-h-screen flex-col justify-center overflow-hidden bg-black text-white"
+      className="relative z-10 bg-black text-white"
     >
       {/* Entry backdrop: lime (93%) → opaque black, completing exactly as
           the pin starts so TopoBackground never leaks through black. */}
@@ -184,6 +203,15 @@ export default function AboutExperience() {
         {null}
       </SectionBackgroundScrub>
 
+      {/* Sticky pin (desktop, JS-gated): the spacer provides the scroll
+          journey (approach + pin), the sticky child holds the viewport
+          while the single proxy writer moves the track. Mobile and
+          reduced-motion fall back to plain flow (no JS heights). */}
+      <div ref={spacerRef} className="relative">
+        <div
+          ref={stickyRef}
+          className="relative flex flex-col justify-center md:sticky md:top-0 md:overflow-hidden"
+        >
       <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-16 md:pb-6">
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">
           <h2>
@@ -275,6 +303,8 @@ export default function AboutExperience() {
               );
             })}
           </div>
+        </div>
+      </div>
         </div>
       </div>
     </section>
