@@ -61,6 +61,22 @@ for (const H of [900, 700]) {
     return el.getBoundingClientRect().top + window.scrollY;
   });
 
+  // Pre-pin approach: the first card must already be travelling leftwards
+  // as the section scrolls into place (no stationary peek).
+  const approachSamples = [];
+  for (const frac of [0.8, 0.55, 0.3, 0.12]) {
+    const y = sectionTop - H * frac;
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: "auto" }), y);
+    await page.waitForTimeout(550);
+    const mm = await measure(page);
+    approachSamples.push({ frac, left: mm.items[0].cardLeft });
+  }
+  console.log(
+    `H=${H} approach firstCardLeft:`,
+    approachSamples.map((s) => `${s.frac}:${s.left}`).join(" | "),
+  );
+  await page.screenshot({ path: `${OUT}/h${H}-approach.png` });
+
   // Pin start: first card already entering from the right
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: "auto" }), sectionTop);
   await page.waitForTimeout(700);

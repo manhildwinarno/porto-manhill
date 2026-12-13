@@ -53,10 +53,11 @@ const experiences: ExpItem[] = [
 ];
 
 // About — Experience: pinned horizontal scrub (right → left) along a
-// horizontal year line, oldest → newest. The track starts with its first
-// card already ~1/4 into the viewport from the right (so the pin opens on
-// the timeline, not an empty frame) and rides out to the left on one
-// scrubbed x transform (no opacity fades). Cards alternate top/bottom; the
+// horizontal year line, oldest → newest. The track is already travelling
+// during the pre-pin approach and starts the pin with its first card ~1/4
+// into the viewport from the right (so the pin opens on the timeline, not
+// an empty frame), then rides out to the left on one scrubbed x transform
+// (no opacity fades). Cards alternate top/bottom; the
 // header morphs to a card's title exactly when the card's center crosses
 // the viewport center (the last card, whose rest position sits right of
 // center, is force-activated at 97% pin progress). The entry backdrop
@@ -133,6 +134,29 @@ export default function AboutExperience() {
           { scaleX: 0 },
           { scaleX: 1, ease: "none", duration: 1 },
           0,
+        );
+
+        // Pre-pin approach: while the section scrolls up into place, the
+        // track already slides left (0.95vw → ENTRY) so the first card is
+        // visibly travelling as it enters the viewport — arriving at the
+        // peek position exactly as the pin takes over, no jump, no stall.
+        // Created after the pin timeline so its immediate-render wins the
+        // initial position; the pinned tween only renders once scrolling
+        // enters the pin range, where both agree on ENTRY.
+        gsap.fromTo(
+          track,
+          { x: () => window.innerWidth * 0.95 },
+          {
+            x: () => ENTRY(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top bottom",
+              end: "top top",
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          },
         );
       },
     );
