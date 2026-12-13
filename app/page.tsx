@@ -35,7 +35,7 @@ export default function Home() {
       {/* 7. Certification & Achievements: FlippingWordSwap headline + CardHandGallery */}
       <Certifications />
 
-      {/* 8. Footer: Merged contact + socials, headline char reveal, pulse centerpiece */}
+      {/* 8. Footer (mounted in layout): TextMorph contact headline + Kiln wordmark panel */}
     </div>
   );
 }

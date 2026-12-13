@@ -32,7 +32,7 @@ Page order on home:
 6. `WowStrip` (skills marquee, hover backlight + z-scale)
 7. `Work` (left-clipped circular dial: All / Engineer / Visual / Physical filter on a top rule; active project name lime at the arc's 3 o'clock, neighbours dim/angled under a top/bottom mask; wheel scroll cycles projects only while the cursor is over the dial; `year · discipline` + title + TL;DR + 16:9 documentation frame with optional thumbnail strip; prism light layer; Dialog lightbox; `View case study` text pill, no arrow icon; mobile snap rail; no mono, no WORK drift word)
 8. `Certification & Achievements` (no "PROOF" drift word; headline via `flipping-word-swap.tsx`; gallery via `card-hand-gallery.tsx` with 3 placeholders; `FanStack` retired here)
-9. `Footer` (contact merged, no page links; headline via `text-morph.tsx` BUILD./DESIGN./DELIVER.; Lucide icon socials + magnetic hover; ambient background element, no SVG path-draw)
+9. `Footer` (contact merged; headline via `text-morph.tsx` BUILD./DESIGN./DELIVER.; magnetic icon socials — Lucide `Mail` + inline feather brand SVGs, since lucide-react 1.x dropped brand icons; `components/ui/kiln-wordmark-footer.tsx` closing panel: procedural lowercase `manhill` wordmark with pointer weight lens, disc-and-slab tile backdrop, motto/back-to-top key/address/Index/Follow columns/legal bar, retokenized lime-ink on black via props)
 
 Build sequencing (locked): build strictly in list order (1 background → 2 hero exit → 3 experience → 4 work → 6 achievements headline → 7 achievements gallery → 8 footer). Do not start the next section until the user verifies the current one with "lanjut".
 

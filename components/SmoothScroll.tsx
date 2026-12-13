@@ -30,6 +30,17 @@ export function scrollToSection(id: string, immediate = false) {
   ScrollTrigger.refresh();
 }
 
+export function scrollToTop(immediate = false) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (activeLenis) {
+    activeLenis.resize();
+    activeLenis.scrollTo(0, { immediate: immediate || reduced, force: true });
+  } else {
+    window.scrollTo({ top: 0, behavior: immediate || reduced ? "auto" : "smooth" });
+  }
+  ScrollTrigger.refresh();
+}
+
 export default function SmoothScroll() {
   const pathname = usePathname();
 
