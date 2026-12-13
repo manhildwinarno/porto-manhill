@@ -39,10 +39,12 @@ export async function generateMetadata({
   };
 }
 
-const linkLabels: { key: "demo" | "repo" | "video"; label: string }[] = [
+const linkLabels: { key: "demo" | "repo" | "repo2" | "video" | "video2"; label: string }[] = [
   { key: "demo", label: "Live site" },
   { key: "repo", label: "Repository" },
+  { key: "repo2", label: "Firmware & OTA releases" },
   { key: "video", label: "Video" },
+  { key: "video2", label: "Video — Greenhouse tank" },
 ];
 
 export default async function ProjectPage({

@@ -41,7 +41,11 @@ export type CaseStudy = {
 export type ProjectLinks = {
   demo?: string;
   repo?: string;
+  /** Second repository (e.g. separate firmware repo). */
+  repo2?: string;
   video?: string;
+  /** Second demonstration video. */
+  video2?: string;
 };
 
 export type Project = {
@@ -217,6 +221,7 @@ export const projects: Project[] = [
     },
     links: {
       repo: "https://github.com/manhildwinarno/NexaLock",
+      repo2: "https://github.com/manhildwinarno/nexalock-firmware/releases",
     },
     published: true,
     order: 5,
@@ -320,6 +325,7 @@ export const projects: Project[] = [
     },
     links: {
       video: "https://www.youtube.com/watch?v=VwKs9IQJnXc",
+      video2: "https://www.youtube.com/watch?v=c7ulFlAz2Yg",
     },
     published: true,
     order: 9,
@@ -374,7 +380,7 @@ export const projects: Project[] = [
     slug: "fosma-event-design",
     title: "FOSMA Event Design Kit",
     discipline: "Visual",
-    year: "2026",
+    year: "2023",
     role: "Graphic designer",
     tldr: "Ten-piece design kit for Madinatul Qur'an student events — festival identity, posters, story frames, merch, and aftermovie thumbnail.",
     cover: CL("thumbnail_after_movie_FOSMA.png"),
