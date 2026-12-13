@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -324,12 +325,14 @@ export function CardHandGallery({
                   type="button"
                 >
                   {/* Decorative: the button label and the side text carry the name. */}
-                  <img
+                  <Image
                     alt=""
                     className="aspect-[5/7] select-none rounded-xl border border-border bg-muted object-cover shadow-lg"
                     draggable={false}
+                    height={Math.round(height)}
                     src={card.src}
-                    style={{ width }}
+                    unoptimized
+                    width={Math.round(width)}
                   />
                 </motion.button>
               </motion.div>
