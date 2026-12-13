@@ -15,22 +15,16 @@ type EduItem = {
 
 const education: EduItem[] = [
   {
-    year: "2022–Present",
-    title: "Bachelor of Computer Science",
-    org: "State University",
-    desc: "Core coursework: data structures, web systems, user interfaces, and embedded systems. Active in student dev communities.",
+    year: "2024–Present",
+    title: "Bachelor of Applied Science — Computer Engineering Technology",
+    org: "IPB University — Bogor",
+    desc: "Coursework in industrial automation & PLC systems, IoT, embedded systems, digital design & PCB layout, computer networking, cloud computing, and web development.",
   },
   {
-    year: "2024",
-    title: "Exchange Program",
-    org: "Technical Institute",
-    desc: "Intensive module in IoT prototyping and systems design with hands-on sensor integration.",
-  },
-  {
-    year: "2021",
-    title: "High School Diploma",
-    org: "SMA Negeri 1",
-    desc: "Graduated with honors; led the school media and design club producing campus publications.",
+    year: "2021–2024",
+    title: "IPA (Science)",
+    org: "SMA TQT Madinatul Qur'an — Depok",
+    desc: "Science program at TQT Madinatul Qur'an, Depok, West Java.",
   },
 ];
 
@@ -115,7 +109,7 @@ export default function AboutEducation() {
                 className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-3xl bg-[#CDF22B]/20 rotate-12 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-6"
               />
 
-              <p className="mb-2 font-mono text-xs font-bold uppercase tracking-widest text-[#1E47FB]">
+              <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#1E47FB] uppercase">
                 {item.year}
               </p>
               <h3 className="mb-1 text-2xl font-bold tracking-tighter md:text-3xl">

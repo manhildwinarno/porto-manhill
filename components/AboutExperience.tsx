@@ -19,22 +19,34 @@ type ExpItem = {
 // exactly 32px off the line and every node lands under its card's centre.
 const experiences: ExpItem[] = [
   {
+    year: "2026",
+    title: "Media and Branding Staff",
+    org: "GARY — IPB University",
+    desc: "Shaping GARY's visual identity: Instagram feeds, carousels, and reusable live-report frame templates aligned with community branding guidelines.",
+  },
+  {
+    year: "2026",
+    title: "Frontend Developer Staff",
+    org: "Codepanda — IPB University",
+    desc: "Building modular, reusable front-end components and project boilerplates while standardizing responsive, accessible interface patterns with the design team.",
+  },
+  {
     year: "2025",
-    title: "Frontend Developer Intern",
-    org: "Tech Startup",
-    desc: "Built interactive dashboards and landing pages using React, Next.js, and GSAP animations.",
+    title: "OHS Division Staff",
+    org: "Sikrab TEK — IPB University",
+    desc: "Formulated event safety SOPs and led rapid on-site hazard mitigation during study-program orientation — zero safety incidents.",
   },
   {
-    year: "2024",
-    title: "Freelance UI Designer",
-    org: "Self-employed",
-    desc: "Delivered brand identity systems, motion graphics, and responsive web designs for 5+ clients.",
+    year: "2025",
+    title: "Event Division Staff",
+    org: "Qur'an Festival — IPB University",
+    desc: "Coordinated cross-division stage rundowns and competition schedules for the main awarding ceremony.",
   },
   {
-    year: "2023",
-    title: "Junior Web Developer",
-    org: "Campus Agency",
-    desc: "Developed university event portals and student-facing tools with full-stack JavaScript.",
+    year: "2022",
+    title: "Freelance Visual & Motion Designer",
+    org: "Self-employed — Minama Es (2022–2023)",
+    desc: "Posters, social media design, and motion graphics for local SMEs, including a full visual identity refresh for Minama Es.",
   },
 ];
 
@@ -186,7 +198,7 @@ export default function AboutExperience() {
               );
               return (
                 <div
-                  key={item.year}
+                  key={`${item.year}-${item.title}`}
                   className="exp-item relative flex shrink-0 flex-col md:h-[clamp(440px,56vh,540px)] md:w-[420px]"
                 >
                   <div
