@@ -16,46 +16,51 @@ type ExpItem = {
 };
 
 // Cards alternate above/below the rail in a fixed slot, so every card sits
-// exactly 32px off the line and every node lands under its card's centre.
+// exactly 24px off the line and every node lands under its card's centre.
+// Chronological ascending: oldest experience enters first (right), newest
+// (GARY, 2026) is the last card to arrive as the track exits left.
 const experiences: ExpItem[] = [
   {
-    year: "2026",
-    title: "Media and Branding Staff",
-    org: "GARY — IPB University",
-    desc: "Shaping GARY's visual identity: Instagram feeds, carousels, and reusable live-report frame templates aligned with community branding guidelines.",
-  },
-  {
-    year: "2026",
-    title: "Frontend Developer Staff",
-    org: "Codepanda — IPB University",
-    desc: "Building modular, reusable front-end components and project boilerplates while standardizing responsive, accessible interface patterns with the design team.",
-  },
-  {
-    year: "2025",
-    title: "OHS Division Staff",
-    org: "Sikrab TEK — IPB University",
-    desc: "Formulated event safety SOPs and led rapid on-site hazard mitigation during study-program orientation — zero safety incidents.",
+    year: "2022",
+    title: "Freelance Visual & Motion Designer",
+    org: "Self-employed — Minama Es (2022–2023)",
+    desc: "Posters, social media, and motion graphics for local SMEs — including a visual identity refresh for Minama Es.",
   },
   {
     year: "2025",
     title: "Event Division Staff",
     org: "Qur'an Festival — IPB University",
-    desc: "Coordinated cross-division stage rundowns and competition schedules for the main awarding ceremony.",
+    desc: "Coordinating stage rundowns and competition schedules for the main awarding ceremony.",
   },
   {
-    year: "2022",
-    title: "Freelance Visual & Motion Designer",
-    org: "Self-employed — Minama Es (2022–2023)",
-    desc: "Posters, social media design, and motion graphics for local SMEs, including a full visual identity refresh for Minama Es.",
+    year: "2025",
+    title: "OHS Division Staff",
+    org: "Sikrab TEK — IPB University",
+    desc: "Event safety SOPs and rapid on-site hazard mitigation during orientation — zero safety incidents.",
+  },
+  {
+    year: "2026",
+    title: "Frontend Developer Staff",
+    org: "Codepanda — IPB University",
+    desc: "Reusable front-end components and boilerplates; standardized responsive, accessible UI patterns with designers.",
+  },
+  {
+    year: "2026",
+    title: "Media and Branding Staff",
+    org: "GARY — IPB University",
+    desc: "GARY's visual identity: Instagram feeds, carousels, and reusable live-report frame templates.",
   },
 ];
 
 // About — Experience: pinned horizontal scrub (right → left) along a
-// horizontal year line. The whole track — cards, rail, nodes — starts fully
-// off-screen right and rides in on pure scrubbed x transform (no opacity
-// fades). Cards alternate top/bottom; the header morphs through job titles
-// driven by the active card under scroll; the entry backdrop scrubs lime →
-// opaque black. Section locks until the last card, then releases.
+// horizontal year line, oldest → newest. The track starts with its first
+// card already ~1/4 into the viewport from the right (so the pin opens on
+// the timeline, not an empty frame) and rides out to the left on one
+// scrubbed x transform (no opacity fades). Cards alternate top/bottom; the
+// header morphs to a card's title exactly when the card's center crosses
+// the viewport center (the last card, whose rest position sits right of
+// center, is force-activated at 97% pin progress). The entry backdrop
+// scrubs lime → opaque black. Section locks until the last card, then releases.
 // Mobile and prefers-reduced-motion get a static stacked list, no pin.
 export default function AboutExperience() {
   const root = useRef<HTMLElement>(null);
@@ -73,36 +78,36 @@ export default function AboutExperience() {
       "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
       () => {
         const travel = () => track.scrollWidth - window.innerWidth;
+        // Entry offset: at pin start the first card is already ~1/4 in from
+        // the right edge (rail segment visible), instead of a blank frame.
+        const ENTRY = () => window.innerWidth * 0.72;
         const items = gsap.utils.toArray<HTMLElement>(".exp-item");
 
-        // Active card = the one whose center is nearest the viewport center
-        // (rects already include the track's scrub transform — no manual
-        // offset math, no offsetParent mismatch).
-        const nearest = () => {
+        // Active card = the last one whose center has crossed the viewport
+        // center (rects already include the scrub transform). The final
+        // card's rest position sits right of center, so force it at the
+        // end of the pin.
+        const activeAt = (progress: number) => {
           const vc = window.innerWidth / 2;
-          let best = 0;
-          let bestD = Infinity;
+          let idx = 0;
           items.forEach((item, i) => {
             const r = item.getBoundingClientRect();
-            const d = Math.abs(r.left + r.width / 2 - vc);
-            if (d < bestD) {
-              bestD = d;
-              best = i;
-            }
+            if (r.left + r.width / 2 <= vc) idx = i;
           });
-          return best;
+          if (progress > 0.97) idx = items.length - 1;
+          return idx;
         };
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
             start: "top top",
-            end: () => "+=" + (window.innerWidth + travel()),
+            end: () => "+=" + (ENTRY() + travel()),
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
-            onUpdate: () => {
-              const idx = nearest();
+            onUpdate: (self) => {
+              const idx = activeAt(self.progress);
               el.dataset.active = String(idx);
               if (idx !== activeRef.current) {
                 activeRef.current = idx;
@@ -112,11 +117,12 @@ export default function AboutExperience() {
           },
         });
 
-        // Track enters fully from off-screen right, exits left — one
-        // continuous scrubbed transform for cards, rail, and nodes alike.
+        // Track starts with the first card peeking in from the right and
+        // exits left — one continuous scrubbed transform for cards, rail,
+        // and nodes alike.
         tl.fromTo(
           track,
-          { x: () => window.innerWidth },
+          { x: () => ENTRY() },
           { x: () => -travel(), ease: "none", duration: 1 },
           0,
         );
@@ -154,8 +160,8 @@ export default function AboutExperience() {
         {null}
       </SectionBackgroundScrub>
 
-      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-24 md:pb-8">
-        <div className="mx-auto w-full max-w-[1600px] px-4 pb-6 md:px-8">
+      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-16 md:pb-6">
+        <div className="mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">
           <h2>
             <span className="sr-only">Experience — </span>
             <TextMorph
@@ -185,7 +191,7 @@ export default function AboutExperience() {
             {experiences.map((item, i) => {
               const pos = i % 2 === 0 ? "top" : "bottom";
               const card = (
-                <article className="exp-card group relative flex w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#CDF22B]/40 md:w-[420px] md:shrink-0 md:p-8">
+                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#CDF22B]/40 md:w-[420px] md:shrink-0">
                   {/* Abstract geometric anchor */}
                   <div
                     aria-hidden="true"
@@ -199,10 +205,10 @@ export default function AboutExperience() {
               return (
                 <div
                   key={`${item.year}-${item.title}`}
-                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(440px,56vh,540px)] md:w-[420px]"
+                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(500px,calc(100dvh-232px),600px)] md:w-[420px]"
                 >
                   <div
-                    className={`exp-slot-top flex md:h-1/2 md:items-end md:justify-center md:pb-8 ${
+                    className={`exp-slot-top flex md:h-1/2 md:items-end md:justify-center md:pb-6 ${
                       pos === "top" ? "order-2 pb-2 md:order-none" : "exp-slot-empty hidden md:flex"
                     }`}
                   >
@@ -215,8 +221,8 @@ export default function AboutExperience() {
                     {/* Vertical connector from node to its card (desktop only) */}
                     <span
                       aria-hidden="true"
-                      className={`exp-stem hidden w-px bg-zinc-800 md:absolute md:left-1/2 md:block md:h-6 md:-translate-x-1/2 ${
-                        pos === "top" ? "md:-top-3" : "md:-bottom-3"
+                      className={`exp-stem hidden w-px bg-zinc-800 md:absolute md:left-1/2 md:block md:h-4 md:-translate-x-1/2 ${
+                        pos === "top" ? "md:-top-1" : "md:-bottom-1"
                       }`}
                     />
                     <span
@@ -235,7 +241,7 @@ export default function AboutExperience() {
                   </div>
 
                   <div
-                    className={`exp-slot-bottom flex md:h-1/2 md:items-start md:justify-center md:pt-8 ${
+                    className={`exp-slot-bottom flex md:h-1/2 md:items-start md:justify-center md:pt-6 ${
                       pos === "bottom" ? "order-2 pb-2 md:order-none md:pb-0" : "exp-slot-empty hidden md:flex"
                     }`}
                   >
