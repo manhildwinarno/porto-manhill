@@ -105,15 +105,18 @@ export default function TopoBackground({
     let dpr = 1;
     let cellW = 1;
     let cellH = 1;
-    // Perf: backing store renders at 0.7x (upscaled by CSS) and the loop is
-    // throttled to ~30fps — ample for slow ambient drift, halves raster +
-    // composite cost so the Hero ScrollTrigger pin never janks on weak GPUs.
-    const RENDER_SCALE = 0.7;
-    const FRAME_BUDGET = 1000 / 30;
+    // Perf: backing store renders at 0.62x (upscaled by CSS), DPR capped at
+    // 1.75, and the loop runs two-tier: ~30fps while the cursor ripple is
+    // active, ~15fps when idle (the ambient drift cycle is 10s, so the lower
+    // tier is imperceptible but halves idle cost). The navbar dispatches
+    // "topo:pause" while its menu is open — the last drawn frame stays on
+    // the canvas behind the opaque overlay and the fold animation gets the
+    // full main thread.
+    const RENDER_SCALE = 0.62;
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(2, window.devicePixelRatio || 1) * RENDER_SCALE;
+      dpr = Math.min(1.75, window.devicePixelRatio || 1) * RENDER_SCALE;
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
       cellW = w / (N - 1);
@@ -125,6 +128,17 @@ export default function TopoBackground({
     let last = 0;
     let lastFrame = 0;
     let elapsed = 0;
+    let pendingDt = 0;
+    // Navbar menu pauses the loop while open (see "topo:pause" listener).
+    let paused = false;
+    const onPause = () => {
+      paused = true;
+    };
+    const onResume = () => {
+      paused = false;
+      last = 0;
+      pendingDt = 0;
+    };
 
     // ambient sediment specks trickling downhill — the idle "alive" layer
     // (desktop only; static modes skip particles entirely)
@@ -328,7 +342,7 @@ export default function TopoBackground({
 
     const onResize = () => {
       resize();
-      draw(staticMode ? 0 : elapsed);
+      if (!paused) draw(staticMode ? 0 : elapsed);
     };
 
     if (staticMode) {
@@ -341,16 +355,26 @@ export default function TopoBackground({
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("resize", onResize);
+    window.addEventListener("topo:pause", onPause);
+    window.addEventListener("topo:resume", onResume);
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
+      if (paused) {
+        last = now;
+        return;
+      }
       const dt = last === 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
       last = now;
       elapsed += dt;
-      if (now - lastFrame < FRAME_BUDGET) return;
+      pendingDt += dt;
+      const idle = now / 1000 - lastMove > 1.2;
+      const budget = idle ? 1000 / 15 : 1000 / 30;
+      if (now - lastFrame < budget) return;
       lastFrame = now;
 
-      updateParticles(dt);
+      updateParticles(pendingDt);
+      pendingDt = 0;
       draw(now / 1000);
     };
     raf = requestAnimationFrame(loop);
@@ -360,6 +384,8 @@ export default function TopoBackground({
       raf = 0;
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("topo:pause", onPause);
+      window.removeEventListener("topo:resume", onResume);
     };
   }, [gridSize, contourStep]);
 

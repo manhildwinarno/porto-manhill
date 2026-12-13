@@ -147,6 +147,14 @@ body {
   color: transparent;
 }
 
+/* Navbar menu: glyphs pushed by the character-scatter hover must not clip
+   against the line box — give the split text vertical headroom that cancels
+   out of layout (same trick as .hero-line). */
+.nav-link-text {
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+}
+
 /* About Experience: reduced-motion (any viewport) falls back to a static
    stacked list — the desktop horizontal pin never runs, so force the
    track vertical and hide the scrub rail. */

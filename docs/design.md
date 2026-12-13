@@ -144,7 +144,12 @@ No SVG path-draw animation, no clipped framing, no product photo, no hand-drawn 
 - Fullscreen menu: giant stacked links, lime strike-through on hover (scribble style)
 - Cycling background preview (blurred project images)
 
-**Our adaptation**: same fullscreen + giant links, character-scatter hover via GSAP SplitText (radial push, elastic return), cycling project thumbnails with blur.
+**Our adaptation (Redesign v2, 3D fold)**: fullscreen menu in `components/Navbar.tsx`. Structure is a fragment: sticky header (logo mix-blend, black HIRE ME, morphing hamburger) + sibling fixed overlay — **sibling, not child**, because the header's `backdrop-blur-md` on nested routes becomes a containing block for fixed descendants and clipped the overlay to 64px (pre-existing bug, fixed here). Overlay sits at z-45: above TopoBackground (z-40, which Navbar pauses via `topo:pause/resume` CustomEvents while open), below the header bar (z-50).
+- **Open transition (GSAP timeline, reversible)**: lime curtain `scaleY` 0→1 (power4.inOut, 0.5s) leads, black panel follows at +0.09s; link rows unfold `rotationX -75°→0` with y/opacity in `[perspective:1200px]`, stagger 0.07s; ghost outlined word of the active label fades/slides in; tilted preview card enters (y/opacity/scale/rotation 5→−3°); social strip stagger-up. Close reverses at 1.6× timescale; anchor scroll fires only on reverse-complete. Hamburger lines morph to X in sync (CSS). Reduced motion: timeline jumps to end/start states, no fold.
+- **Layout**: black canvas, giant sans links (clamp 2.6–5.8rem) with **asymmetric per-row indents** (0 / 3rem / 1.25rem / 4rem at md) — no decorative index numbers, no mono. Right stage (md+): framed preview card (aspect 4/5, −3°, lime hard offset shadow) showing a per-link visual (Work = project cover, Experience = lime years panel, Achievements = certificate sheet, Contact = "manhill" panel), flipping `rotationX 55°→0` on hover/focus change; ghost label outline behind it. Mobile: links + socials only.
+- **Hover (footer-aligned)**: lime wipe block `scaleX` origin-right→left 350ms with text inverting to black (same language as Kiln `.kwf-link`), a leading tick bar widening 0→2rem, plus micro character-scatter on entry (GSAP SplitText, radial push ±15px X / ±20px Y, ±8°, 0.4s power3.out, 12ms stagger, elastic.out(1,0.5) return). Scatter clipping fixed via `.nav-link-text` padding-block headroom (globals.css) and AbortController-cleaned listeners (no handler stacking across opens). Socials row uses the same wipe text-link style.
+- **Labels/anchors**: WORK `/#work`, EXPERIENCE `/#about-experience`, ACHIEVEMENTS `/#achievements`, CONTACT `/#contact` (old ABOUT pointed at the now-deleted unused `About.tsx`; PROOF retired with the section). HIRE ME is solid black `#000000`, hover lime.
+- **A11y**: scroll lock while open, focus moves to first link on open, Tab traps across header+overlay, Escape closes and returns focus to the hamburger, overlay is `inert` when closed.
 
 ## Motion Mechanics (interaction notes + GSAP plan)
 
@@ -160,7 +165,7 @@ All motion with GSAP ScrollTrigger + Lenis, `prefers-reduced-motion` fallback = 
 ### New (v3, from refs)
 - **Hero name rise**: character stagger from yPercent 110 → 0 (0.035s stagger, 1s expo.out)
 - **Hero pinned exit**: `pin: true` + `pinSpacing: true`, `end: "+=120%"`, `scrub: 1` → `.hero-stack` scale 0.2 + fade (`power2.inOut`); lock until exit completes
-- **TopoBackground**: marching-squares contour field (terrain-erosion-carve ambient port), drift ~10s cycle + sediment specks; dpr ≤ 2, 96-grid, IntersectionObserver sleep, static frame on reduced-motion
+- **TopoBackground**: marching-squares contour field (terrain-erosion-carve ambient port; source component deleted as orphaned), drift ~10s cycle + sediment specks; 96-grid, backing 0.62x with DPR cap 1.75, two-tier loop (~30fps while cursor ripple active, ~15fps idle), paused by the navbar menu (`topo:pause/resume` events — last frame holds), static frame on reduced-motion/coarse pointers. Alpha kept at minor 0.12 / major 0.22 after visual review (visible as intentional topo texture over lime/photo lights in Work & footer)
 - **Experience pinned scrub**: horizontal right → left, cards/line from invisible, alternating top/bottom layout, lock until last card
 - **Education scrub**: year line `scaleY` grow + cards fade/slide from top
 - **FlippingWordSwap headlines**: per-char rotationX flip ±82°, 400ms/44ms, hover/focus, reduced-motion instant
