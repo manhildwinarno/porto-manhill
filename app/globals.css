@@ -154,7 +154,44 @@ body {
   #about-experience .exp-track {
     flex-direction: column;
     width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding-inline: 2rem;
+    gap: 1.5rem;
   }
+  #about-experience .exp-item {
+    height: auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 34rem;
+  }
+  #about-experience .exp-card {
+    width: 100%;
+  }
+  #about-experience .exp-node {
+    position: static;
+    width: 100%;
+    height: auto;
+    transform: none;
+    justify-content: flex-start;
+    padding-bottom: 0.75rem;
+  }
+  #about-experience .exp-dot,
+  #about-experience .exp-year {
+    position: static;
+    transform: none;
+    line-height: 1;
+  }
+  #about-experience .exp-slot-top,
+  #about-experience .exp-slot-bottom {
+    order: 2;
+    flex: none;
+    height: auto;
+    justify-content: flex-start;
+    padding-block: 0;
+  }
+  #about-experience .exp-slot-empty,
+  #about-experience .exp-stem,
   #about-experience .exp-year-line {
     display: none;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TextMorph } from "./ui/text-morph";
@@ -15,6 +15,8 @@ type ExpItem = {
   desc: string;
 };
 
+// Cards alternate above/below the rail in a fixed slot, so every card sits
+// exactly 32px off the line and every node lands under its card's centre.
 const experiences: ExpItem[] = [
   {
     year: "2025",
@@ -35,11 +37,6 @@ const experiences: ExpItem[] = [
     desc: "Developed university event portals and student-facing tools with full-stack JavaScript.",
   },
 ];
-
-// Vertical offset system (deterministic 3-step cycle, ±28px): cards sit off
-// the row axis without looking random — the rail, dots, and labels stay on
-// the shared grid while card bodies stagger. Desktop only.
-const dyFor = (i: number) => ((i % 3) - 1) * 28; // -28, 0, +28
 
 // About — Experience: pinned horizontal scrub (right → left) along a
 // horizontal year line. The whole track — cards, rail, nodes — starts fully
@@ -88,8 +85,7 @@ export default function AboutExperience() {
           scrollTrigger: {
             trigger: el,
             start: "top top",
-            end: () =>
-              "+=" + (window.innerWidth + travel()),
+            end: () => "+=" + (window.innerWidth + travel()),
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
@@ -146,8 +142,8 @@ export default function AboutExperience() {
         {null}
       </SectionBackgroundScrub>
 
-      <div className="relative">
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-24 pb-6 md:px-8">
+      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-24 md:pb-8">
+        <div className="mx-auto w-full max-w-[1600px] px-4 pb-6 md:px-8">
           <h2>
             <span className="sr-only">Experience — </span>
             <TextMorph
@@ -158,17 +154,17 @@ export default function AboutExperience() {
           </h2>
         </div>
 
-        {/* Horizontal track: staggered top/bottom cards around a year line.
+        {/* Horizontal track: staggered top/bottom cards around a centered year line.
             Static stacked list on mobile / reduced-motion. */}
         <div className="relative">
           <div
             ref={trackRef}
-            className="exp-track relative flex w-full flex-col gap-6 px-4 pb-20 md:w-max md:flex-row md:items-stretch md:gap-10 md:pb-0 md:ps-[8vw] md:pe-[35vw]"
+            className="exp-track relative flex w-full flex-col gap-6 px-4 pb-12 md:w-max md:flex-row md:items-stretch md:gap-12 md:px-0 md:pb-0 md:ps-[max(2rem,calc((100vw-1600px)/2+2rem))] md:pe-[30vw]"
           >
-            {/* Continuous year line — rides with the track (desktop only) */}
+            {/* Continuous year line — centered vertically on the rail track */}
             <div
               aria-hidden="true"
-              className="exp-year-line pointer-events-none absolute top-1/2 right-0 left-0 hidden h-[2px] md:block"
+              className="exp-year-line pointer-events-none absolute top-1/2 right-0 left-0 hidden h-[2px] -translate-y-1/2 md:block"
             >
               <div className="absolute inset-0 rounded-full bg-zinc-800" />
               <div className="exp-line-fill absolute inset-0 origin-left scale-x-0 rounded-full bg-[#CDF22B]" />
@@ -177,10 +173,7 @@ export default function AboutExperience() {
             {experiences.map((item, i) => {
               const pos = i % 2 === 0 ? "top" : "bottom";
               const card = (
-                <article
-                  style={{ "--exp-dy": `${dyFor(i)}px` } as CSSProperties}
-                  className="exp-card group relative flex w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-8 transition-colors hover:border-[#CDF22B]/40 md:w-[440px] md:shrink-0 md:translate-y-[var(--exp-dy)]"
-                >
+                <article className="exp-card group relative flex w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#CDF22B]/40 md:w-[420px] md:shrink-0 md:p-8">
                   {/* Abstract geometric anchor */}
                   <div
                     aria-hidden="true"
@@ -194,23 +187,46 @@ export default function AboutExperience() {
               return (
                 <div
                   key={item.year}
-                  className="exp-item relative flex shrink-0 flex-col md:h-[62vh] md:min-h-[480px] md:w-[440px]"
+                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(440px,56vh,540px)] md:w-[420px]"
                 >
-                  <div className="flex flex-1 items-end justify-center pb-4 md:pb-8">
+                  <div
+                    className={`exp-slot-top flex md:h-1/2 md:items-end md:justify-center md:pb-8 ${
+                      pos === "top" ? "order-2 pb-2 md:order-none" : "exp-slot-empty hidden md:flex"
+                    }`}
+                  >
                     {pos === "top" ? card : null}
                   </div>
-                  {/* Year node: ring centered exactly on the rail, label
-                      always below the line at a fixed offset */}
-                  <div className="relative h-16">
+
+                  {/* Year node: absolutely centered on the column so the rail,
+                      dot, and year label line up no matter how tall a card is. */}
+                  <div className="exp-node relative order-1 flex items-center gap-3 pb-2 md:absolute md:top-1/2 md:left-0 md:order-none md:h-10 md:w-full md:-translate-y-1/2 md:justify-center md:pb-0">
+                    {/* Vertical connector from node to its card (desktop only) */}
                     <span
                       aria-hidden="true"
-                      className="absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-[#CDF22B] bg-black"
+                      className={`exp-stem hidden w-px bg-zinc-800 md:absolute md:left-1/2 md:block md:h-6 md:-translate-x-1/2 ${
+                        pos === "top" ? "md:-top-3" : "md:-bottom-3"
+                      }`}
                     />
-                    <span className="absolute top-[calc(50%+14px)] left-7 font-mono text-sm font-bold tracking-widest text-white">
+                    <span
+                      aria-hidden="true"
+                      className="exp-dot h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#CDF22B] bg-black md:absolute md:top-1/2 md:left-1/2 md:h-4 md:w-4 md:-translate-x-1/2 md:-translate-y-1/2"
+                    />
+                    <span
+                      className={`exp-year text-sm font-semibold tabular-nums tracking-[0.12em] text-white md:absolute md:left-1/2 md:-translate-x-1/2 ${
+                        pos === "top"
+                          ? "md:top-[calc(50%+14px)]"
+                          : "md:bottom-[calc(50%+14px)]"
+                      }`}
+                    >
                       {item.year}
                     </span>
                   </div>
-                  <div className="flex flex-1 items-start justify-center pt-4 md:pt-8">
+
+                  <div
+                    className={`exp-slot-bottom flex md:h-1/2 md:items-start md:justify-center md:pt-8 ${
+                      pos === "bottom" ? "order-2 pb-2 md:order-none md:pb-0" : "exp-slot-empty hidden md:flex"
+                    }`}
+                  >
                     {pos === "bottom" ? card : null}
                   </div>
                 </div>
