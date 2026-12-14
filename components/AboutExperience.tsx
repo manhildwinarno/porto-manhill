@@ -94,8 +94,15 @@ export default function AboutExperience() {
 
         // Sticky pin geometry: spacer = 100dvh approach + pin distance;
         // the sticky child is exactly one viewport tall while inside it.
+        // Guarded by the last applied distance: comparing style.height
+        // strings never matches (browsers resolve calc() to px), which
+        // would loop ScrollTrigger.refresh() forever.
+        let lastPinDist = -1;
         const setHeights = () => {
-          spacer.style.height = `calc(100dvh + ${pinDist()}px)`;
+          const d = pinDist();
+          if (d === lastPinDist) return;
+          lastPinDist = d;
+          spacer.style.height = `calc(100dvh + ${d}px)`;
           sticky.style.height = "100dvh";
         };
         setHeights();
@@ -154,11 +161,9 @@ export default function AboutExperience() {
             scrub: 1,
             invalidateOnRefresh: true,
             onRefresh: () => {
-              const h = `calc(100dvh + ${pinDist()}px)`;
-              if (spacer.style.height !== h) {
-                spacer.style.height = h;
-                ScrollTrigger.refresh();
-              }
+              const before = lastPinDist;
+              setHeights();
+              if (lastPinDist !== before) ScrollTrigger.refresh();
             },
           },
         });

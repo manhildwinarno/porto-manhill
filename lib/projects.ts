@@ -4,7 +4,7 @@
 // auto-format delivery transform; originals stay untouched in Cloudinary.
 
 const CL = (id: string) =>
-  `https://res.cloudinary.com/jih8u2u5/image/upload/c_limit,w_1600,q_auto,f_auto/${id}`;
+  `https://res.cloudinary.com/jih8u2u5/image/upload/c_limit,w_1920,q_auto:good,f_auto/${id}`;
 
 export type Discipline = "Engineering" | "Visual" | "Physical";
 

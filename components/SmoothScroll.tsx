@@ -31,18 +31,14 @@ export function scrollToSection(id: string, immediate = false) {
 }
 
 // Freeze/unfreeze the shared Lenis instance (navbar menu open state).
-// lenis.stop() alone still lets wheel events fall through to native
-// scrolling, and body overflow doesn't stop Lenis's programmatic scroll —
-// so lock both layers: lenis.stop() + overflow hidden on the root scroller
-// (programmatic scrollTo with force still works under overflow:hidden).
+// Deliberately lenis-only: overflow:hidden on html/body ancestors breaks
+// position:sticky (the header unsticks and scrolls away). With the
+// StrictMode zombie-instance guard below, stop() now hits the live
+// instance and wheel/touch are fully arrested.
 export function setScrollLocked(locked: boolean) {
-  if (locked) {
-    activeLenis?.stop();
-    document.documentElement.style.overflow = "hidden";
-  } else {
-    activeLenis?.start();
-    document.documentElement.style.overflow = "";
-  }
+  if (!activeLenis) return;
+  if (locked) activeLenis.stop();
+  else activeLenis.start();
 }
 
 export function scrollToTop(immediate = false) {

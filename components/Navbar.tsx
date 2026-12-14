@@ -88,7 +88,6 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const stage = document.getElementById("page-stage");
     if (stage) gsap.set(stage, { clearProps: "transform,overflow,borderRadius" });
     setMounted(false);
-    document.body.style.overflow = "";
     setScrollLocked(false);
     window.dispatchEvent(new CustomEvent("topo:resume"));
     runPendingNav();
@@ -111,7 +110,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     // long page, so the drop is measured against the viewport instead
     // (40% desktop / 34% mobile, where links must fit the vacated strip).
     const dropPx = () =>
-      window.innerHeight * (window.innerWidth < 768 ? 0.34 : 0.4);
+      window.innerHeight * (window.innerWidth < 768 ? 0.34 : 0.46);
     const tlFold = gsap.timeline({
       paused: true,
       defaults: { ease: "power3.out" },
@@ -209,7 +208,6 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       modeRef.current === "fold" ? tlFoldRef.current : tlCurtainRef.current;
     if (open) {
       pendingNavRef.current = null;
-      document.body.style.overflow = "hidden";
       setScrollLocked(true);
       queueMicrotask(() => setMounted(true));
       window.dispatchEvent(new CustomEvent("topo:pause"));
@@ -283,34 +281,37 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       const parent = el.parentElement!;
 
       const onEnter = (e: MouseEvent) => {
+        // Neat split-char wave: glyphs lift on a Gaussian bump centered on
+        // the cursor's x (no rotation, no random scatter), nudged slightly
+        // away from the cursor horizontally.
         const rect = parent.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const dirX = e.clientX - centerX > 0 ? 1 : -1;
-        const dirY = e.clientY - centerY > 0 ? 1 : -1;
-
-        gsap.fromTo(
-          chars,
-          { x: 0, y: 0, rotation: 0 },
-          {
-            x: () => gsap.utils.random(-15, 15) * dirX,
-            y: () => gsap.utils.random(-20, 20) * dirY,
-            rotation: () => gsap.utils.random(-8, 8),
-            duration: 0.4,
-            ease: "power3.out",
-            stagger: 0.012,
+        const x = e.clientX - rect.left;
+        const bump = (target: HTMLElement, amp: number) => {
+          const c = target.offsetLeft + target.offsetWidth / 2;
+          const d = Math.abs(c - x);
+          return amp * Math.exp(-(d * d) / (2 * 42 * 42));
+        };
+        gsap.to(chars, {
+          x: (i, target) => {
+            const t = target as HTMLElement;
+            const c = t.offsetLeft + t.offsetWidth / 2;
+            return Math.sign(c - x || 1) * bump(t, 5);
           },
-        );
+          y: (_i, target) => -bump(target as HTMLElement, 9),
+          duration: 0.35,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
       };
 
       const onLeave = () => {
         gsap.to(chars, {
           x: 0,
           y: 0,
-          rotation: 0,
           duration: 0.5,
           ease: "elastic.out(1, 0.5)",
-          stagger: 0.01,
+          stagger: 0.012,
+          overwrite: "auto",
         });
       };
 
@@ -576,7 +577,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             </div>
             <div
               ref={previewRef}
-              className="relative aspect-[4/5] w-full -rotate-3 border border-[#CDF22B]/50 shadow-[14px_14px_0_#CDF22B]"
+              className="relative aspect-[16/10] w-full -rotate-3 border border-[#CDF22B]/50 shadow-[14px_14px_0_#CDF22B]"
             >
               {/* WORK */}
               <div
@@ -587,7 +588,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               >
                 {workCover ? (
                   <>
-                    <Image src={workCover.cover} alt="" fill sizes="420px" className="object-cover" />
+                    <Image src={workCover.cover} alt="" fill sizes="(max-width: 1279px) 300px, 420px" quality={90} className="object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                     <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#CDF22B]">
                       {workCover.title}
