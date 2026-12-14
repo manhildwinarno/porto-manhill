@@ -30,6 +30,21 @@ export function scrollToSection(id: string, immediate = false) {
   ScrollTrigger.refresh();
 }
 
+// Freeze/unfreeze the shared Lenis instance (navbar menu open state).
+// lenis.stop() alone still lets wheel events fall through to native
+// scrolling, and body overflow doesn't stop Lenis's programmatic scroll —
+// so lock both layers: lenis.stop() + overflow hidden on the root scroller
+// (programmatic scrollTo with force still works under overflow:hidden).
+export function setScrollLocked(locked: boolean) {
+  if (locked) {
+    activeLenis?.stop();
+    document.documentElement.style.overflow = "hidden";
+  } else {
+    activeLenis?.start();
+    document.documentElement.style.overflow = "";
+  }
+}
+
 export function scrollToTop(immediate = false) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (activeLenis) {
@@ -41,57 +56,34 @@ export function scrollToTop(immediate = false) {
   ScrollTrigger.refresh();
 }
 
-let scrollLockedFlag = false;
-
-function preventScrollInput(e: Event) {
-  e.preventDefault();
-  e.stopPropagation();
-}
-
-export function setScrollLocked(locked: boolean) {
-  scrollLockedFlag = locked;
-  if (activeLenis) {
-    if (locked) activeLenis.stop();
-    else activeLenis.start();
-  }
-  const value = locked ? "hidden" : "";
-  document.documentElement.style.overflow = value;
-  document.body.style.overflow = value;
-  // Belt & suspenders: lenis.stop() alone doesn't stop wheel accumulation
-  // in our manual raf loop (it applies deltas programmatically, past the
-  // overflow lock). Swallow wheel/touchmove at capture while locked so
-  // Lenis never sees them and nothing accumulates for a jump on unlock.
-  if (locked) {
-    window.addEventListener("wheel", preventScrollInput, { passive: false, capture: true });
-    window.addEventListener("touchmove", preventScrollInput, { passive: false, capture: true });
-  } else {
-    window.removeEventListener("wheel", preventScrollInput, { capture: true });
-    window.removeEventListener("touchmove", preventScrollInput, { capture: true });
-  }
-}
-
 export default function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
+    let cancelled = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let lenis: any = null;
     (async () => {
       const mod = await import("lenis");
+      // StrictMode remount race: a stale import resolving after cleanup
+      // must not create a zombie Lenis that overwrites activeLenis while
+      // the live instance keeps scrolling (breaks setScrollLocked).
+      if (cancelled) return;
       const Lenis = mod.default;
       lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
       activeLenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const loop = (time: number) => {
-        if (!scrollLockedFlag) lenis?.raf(time);
+        lenis?.raf(time);
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
       ScrollTrigger.refresh();
     })();
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
       if (activeLenis === lenis) activeLenis = null;
       lenis?.destroy();

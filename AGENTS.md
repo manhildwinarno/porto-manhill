@@ -24,7 +24,7 @@ Spec source of truth: `prd.md` (v1, two seams: public site + solo admin). Do not
 Spec source of truth: `prd.md` section "Redesign v2 (Oct 2026)" overrides earlier v1 layout details. Visual styling source of truth: `docs/design.md`.
 
 Page order on home:
-1. `Navbar` (folio-fold fullscreen menu adapted from @kedhareswer: the page stage folds down/back — rotationX 10°, scale .94, radius 20px — while links rise into the vacated top space; per-link tilted preview card overlapping the sheet, lime wipe hover + sibling dimming + micro character-scatter, asymmetric indents, no decorative numbers/mono; HIRE ME solid black `#000000`; pauses TopoBackground while open)
+1. `Navbar` (two-mode fullscreen menu: folio-fold page-fold at hero-top only, opaque lime→black curtain overlay everywhere else; per-link tilted preview card, lime wipe hover + sibling dimming + micro character-scatter, asymmetric indents, no decorative numbers/mono; HIRE ME solid black `#000000`; pauses TopoBackground and stops Lenis while open)
 2. `Hero` (name only; single global `TopoBackground` multiply overlay, fixed, z-40 below navbar; pinned shrink-to-center scrub exit: `pin` + `pinSpacing`, `end: "+=120%"`, scale 0.2 + fade, lock until exit completes)
 3. `Manifesto` (solid lime over the same global overlay, retains word-stagger reveal)
 4. `About` — Experience (pinned horizontal scrub, right → left, along a year line; cards/line start invisible; alternating top/bottom card layout per landonorris gallery-section-2 reference; lock until last card)

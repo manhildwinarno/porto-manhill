@@ -30,18 +30,26 @@ const socials = [
   { href: "mailto:hilmandwinarno@gmail.com", label: "Email" },
 ];
 
-// Folio-fold fullscreen menu (adapted from @kedhareswer's 3D Fold Fullscreen
-// Menu): opening drops the page itself down and tips it back into a rounded
-// sheet (y ≈ 34–40% of the viewport, rotationX 10°, scale .94); the links
-// rise into the space it vacates. Hover: lime wipe (footer language) plus
-// sibling dimming (reference behavior), with a micro character-scatter.
-// A tilted preview card per link overlaps the folded sheet's corner.
-// Opening pauses the TopoBackground (topo:pause); closing resumes it.
-// Reduced motion drops without tilt/scale and skips the choreography.
+type MenuMode = "fold" | "curtain";
+
+// Two-mode fullscreen menu:
+// - FOLD (only when opened at the hero top, scrollY < 75% viewport): the
+//   folio-fold pattern — the page stage drops and tips back into a rounded
+//   sheet (rotationX 10°, scale .94) while links rise into the vacated top
+//   space over a black gradient backing (keeps white links + dimmed
+//   siblings readable over the lime hero sheet).
+// - CURTAIN (everywhere else): the opaque custom overlay — lime→black
+//   double curtain, link rows unfold in perspective, preview stage right,
+//   ghost label behind it. The page behind stays untouched.
+// Both share: lime wipe hover + sibling dimming + micro character-scatter,
+// per-link preview card, social pills, TopoBackground pause, real scroll
+// lock (lenis.stop() — body overflow alone does not stop Lenis).
+// Reduced motion: timelines jump to end/start; fold drops without tilt.
 export default function Navbar({ previews }: { previews: Project[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [mode, setMode] = useState<MenuMode>("curtain");
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -51,9 +59,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const navRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLSpanElement>(null);
+  const limeRef = useRef<HTMLDivElement>(null);
+  const blackRef = useRef<HTMLDivElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const tlFoldRef = useRef<gsap.core.Timeline | null>(null);
+  const tlCurtainRef = useRef<gsap.core.Timeline | null>(null);
+  const modeRef = useRef<MenuMode>("curtain");
   const reducedRef = useRef(false);
   const pendingNavRef = useRef<string | null>(null);
   const pathnameRef = useRef(pathname);
@@ -75,39 +88,38 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const stage = document.getElementById("page-stage");
     if (stage) gsap.set(stage, { clearProps: "transform,overflow,borderRadius" });
     setMounted(false);
-    window.dispatchEvent(new CustomEvent("topo:resume"));
+    document.body.style.overflow = "";
     setScrollLocked(false);
+    window.dispatchEvent(new CustomEvent("topo:resume"));
     runPendingNav();
     ScrollTrigger.refresh();
   }, [runPendingNav]);
 
-  // Build the fold timeline once: page folds down/back, links rise into the
-  // vacated top space, preview card + socials follow. One playhead drives
-  // both directions (close = reverse at higher speed, links leave first).
+  // Build both timelines once (paused). Each owns its mode's choreography;
+  // the driver plays/reverses the active mode's timeline.
   useLayoutEffect(() => {
     const stage = document.getElementById("page-stage");
     const nav = navRef.current;
     if (!stage || !nav) return;
     reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reduced = reducedRef.current;
-
     const rows = nav.querySelectorAll(".nav-row");
+    const clearRows = () => gsap.set(rows, { clearProps: "opacity,transform" });
+
+    // ---- Fold timeline: the page itself folds away ----
     // Reference pose drops the page 34% of the stage height. Our stage is a
-    // long page, so the drop is measured against the viewport instead.
+    // long page, so the drop is measured against the viewport instead
+    // (40% desktop / 34% mobile, where links must fit the vacated strip).
     const dropPx = () =>
       window.innerHeight * (window.innerWidth < 768 ? 0.34 : 0.4);
-
-    const tl = gsap.timeline({
+    const tlFold = gsap.timeline({
       paused: true,
       defaults: { ease: "power3.out" },
       onReverseComplete: finishClose,
-      onComplete: () => {
-        // Hand opacity back to React (hover dimming) after the intro.
-        gsap.set(rows, { clearProps: "opacity,transform" });
-      },
+      onComplete: clearRows,
     });
-
-    tl.set(stage, { overflow: "hidden" }, 0)
+    tlFold
+      .set(stage, { overflow: "hidden" }, 0)
       .to(
         stage,
         {
@@ -141,24 +153,66 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         0.42,
       );
 
-    tlRef.current = tl;
+    // ---- Curtain timeline: opaque lime→black curtains + unfolding rows ----
+    const tlCurtain = gsap.timeline({
+      paused: true,
+      defaults: { ease: "power3.out" },
+      onReverseComplete: finishClose,
+      onComplete: clearRows,
+    });
+    tlCurtain
+      .fromTo(
+        limeRef.current,
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.5, ease: "power4.inOut" },
+        0,
+      )
+      .fromTo(
+        blackRef.current,
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.5, ease: "power4.inOut" },
+        0.09,
+      )
+      .fromTo(ghostRef.current, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.8 }, 0.35)
+      .fromTo(
+        rows,
+        { rotationX: -75, opacity: 0, y: 34 },
+        { rotationX: 0, opacity: 1, y: 0, duration: 0.65, stagger: 0.07 },
+        0.32,
+      )
+      .fromTo(
+        previewRef.current,
+        { y: 48, opacity: 0, scale: 0.94, rotation: 5 },
+        { y: 0, opacity: 1, scale: 1, rotation: -3, duration: 0.7 },
+        0.45,
+      )
+      .fromTo(
+        footRef.current?.children ?? [],
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.05 },
+        0.62,
+      );
+
+    tlFoldRef.current = tlFold;
+    tlCurtainRef.current = tlCurtain;
     return () => {
-      tl.kill();
-      tlRef.current = null;
-      setScrollLocked(false);
+      tlFold.kill();
+      tlCurtain.kill();
+      tlFoldRef.current = null;
+      tlCurtainRef.current = null;
     };
   }, [finishClose]);
 
-  // Open/close driver.
+  // Open/close driver: picks the timeline for the mode chosen at open time.
   useEffect(() => {
-    const tl = tlRef.current;
+    const tl =
+      modeRef.current === "fold" ? tlFoldRef.current : tlCurtainRef.current;
     if (open) {
       pendingNavRef.current = null;
+      document.body.style.overflow = "hidden";
+      setScrollLocked(true);
       queueMicrotask(() => setMounted(true));
       window.dispatchEvent(new CustomEvent("topo:pause"));
-      // Real scroll lock: stop Lenis itself (body overflow alone does not
-      // stop Lenis's virtual scroll). Released in finishClose.
-      setScrollLocked(true);
       if (reducedRef.current) {
         tl?.progress(1);
         const rowEls = navRef.current?.querySelectorAll(".nav-row");
@@ -179,12 +233,11 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       tl?.progress(0);
       finishClose();
     } else {
-      tl?.timeScale(2.6).reverse();
+      tl?.timeScale(modeRef.current === "fold" ? 2.6 : 1.6).reverse();
     }
   }, [open, finishClose]);
 
-  // Escape while open. (Scroll lock lives in the driver effect above and
-  // is released by finishClose, not here.)
+  // Escape closes and returns focus to the hamburger.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -194,9 +247,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   // Preview card flips (rotationX) to the newly hovered/focused link's panel.
@@ -302,11 +353,21 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   };
 
   const toggleMenu = () => {
+    if (!open) {
+      // Folio-fold only at the hero top; opaque curtain everywhere else.
+      const m: MenuMode =
+        pathnameRef.current === "/" && window.scrollY < window.innerHeight * 0.3
+          ? "fold"
+          : "curtain";
+      modeRef.current = m;
+      setMode(m);
+    }
     setOpen((v) => !v);
   };
 
   const workCover = previews[0];
   const certCover = certifications[0];
+  const isFold = mode === "fold";
 
   return (
     <>
@@ -370,21 +431,58 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         </nav>
       </header>
 
-      {/* Fold menu: lives in the space the folded page leaves at the top */}
+      {/* Menu overlay — sibling of the header (its backdrop-blur on nested
+          routes would clip a fixed child). Fold mode: top strip only.
+          Curtain mode: full-screen opaque curtains. */}
       <div
         ref={overlayRef}
         inert={!open}
         aria-hidden={!open}
         onKeyDown={onHeaderKeyDown}
-        className={`fixed inset-x-0 top-0 z-[45] ${
-          mounted ? "visible" : "pointer-events-none invisible"
-        }`}
+        className={`fixed z-[45] ${
+          isFold ? "inset-x-0 top-0" : "inset-0 overflow-hidden"
+        } ${mounted ? "visible" : "pointer-events-none invisible"}`}
       >
-        <div className="relative mx-auto max-w-[1600px] px-4 pt-20 md:px-8">
-          <div ref={navRef} className="flex min-w-0 flex-col">
+        {/* Curtain panels (curtain mode; held at scaleY 0 in fold mode) */}
+        <div
+          ref={limeRef}
+          aria-hidden="true"
+          className="absolute inset-0 origin-top bg-[#CDF22B]"
+          style={{ transform: "scaleY(0)" }}
+        />
+        <div
+          ref={blackRef}
+          aria-hidden="true"
+          className="absolute inset-0 origin-top bg-black"
+          style={{ transform: "scaleY(0)" }}
+        />
+        {/* Fold-mode backing: darkens the vacated strip so white links and
+            dimmed siblings stay readable over the lime folded sheet. */}
+        {isFold ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[62dvh] bg-gradient-to-b from-black/90 via-black/70 to-transparent"
+          />
+        ) : null}
+
+        <div
+          className={
+            isFold
+              ? "relative mx-auto max-w-[1600px] px-4 pt-20 md:px-8"
+              : "relative mx-auto grid h-full max-w-[1600px] grid-cols-1 gap-8 px-4 pt-24 pb-10 md:grid-cols-[1.15fr_0.85fr] md:px-8"
+          }
+        >
+          <div
+            ref={navRef}
+            className={
+              isFold
+                ? "flex min-w-0 flex-col"
+                : "flex h-full min-w-0 flex-col justify-between"
+            }
+          >
             <nav aria-label="Primary">
               <ul
-                className="flex flex-col gap-1"
+                className="flex flex-col gap-1 [perspective:1200px]"
                 onMouseLeave={() => setHoverIdx(null)}
                 onBlur={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverIdx(null);
@@ -394,7 +492,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                   <li
                     key={l.id}
                     className={`nav-row ${INDENTS[i]} transition-opacity duration-200 ${
-                      hoverIdx === null || hoverIdx === i ? "opacity-100" : "opacity-30"
+                      hoverIdx === null || hoverIdx === i ? "opacity-100" : "opacity-40"
                     }`}
                   >
                     <Link
@@ -410,7 +508,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                         setHoverIdx(i);
                         setActiveIdx(i);
                       }}
-                      className="group relative flex w-fit items-center gap-4 py-1"
+                      className="nav-menu-link group relative flex w-fit items-center gap-4 py-1 focus-visible:outline-none"
                     >
                       <span
                         aria-hidden="true"
@@ -453,8 +551,29 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             </div>
           </div>
 
-          {/* Preview card overlapping the folded sheet's corner */}
-          <div className="absolute top-24 right-8 hidden w-[300px] xl:block">
+          {/* Preview card: overlaps the folded sheet (fold) or centers in
+              the right grid cell (curtain). Ghost label is curtain-only. */}
+          <div
+            className={
+              isFold
+                ? "absolute top-24 right-8 hidden w-[300px] xl:block"
+                : "relative hidden w-full max-w-[420px] items-center justify-center justify-self-center md:flex"
+            }
+          >
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden ${
+                isFold ? "hidden" : ""
+              }`}
+            >
+              <span
+                ref={ghostRef}
+                className="text-[6.5rem] leading-none font-bold tracking-tighter whitespace-nowrap text-transparent select-none"
+                style={{ WebkitTextStroke: "1px rgba(205,242,43,0.22)" }}
+              >
+                {links[activeIdx].label}
+              </span>
+            </div>
             <div
               ref={previewRef}
               className="relative aspect-[4/5] w-full -rotate-3 border border-[#CDF22B]/50 shadow-[14px_14px_0_#CDF22B]"
@@ -468,7 +587,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               >
                 {workCover ? (
                   <>
-                    <Image src={workCover.cover} alt="" fill sizes="300px" className="object-cover" />
+                    <Image src={workCover.cover} alt="" fill sizes="420px" className="object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                     <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#CDF22B]">
                       {workCover.title}
@@ -508,7 +627,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                     )}
                     alt=""
                     fill
-                    sizes="300px"
+                    sizes="420px"
                     unoptimized
                     className="object-contain p-5"
                   />

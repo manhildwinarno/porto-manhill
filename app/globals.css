@@ -87,6 +87,11 @@ body {
   outline-offset: 3px;
 }
 
+/* Navbar menu links indicate focus by dimming their siblings instead. */
+a.nav-menu-link:focus-visible {
+  outline: none;
+}
+
 /* Single marquee on the page lives in #wow */
 @keyframes wow-marquee {
   from {
