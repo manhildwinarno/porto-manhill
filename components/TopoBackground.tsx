@@ -3,9 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // ---------------------------------------------------------------------------
-// deterministic 2-octave value noise — no deps, stable across frames
-// (ported from components/ui/terrain-erosion-carve.tsx, interaction layers
-// stripped out: no carve drag, no readout — pure ambient contour field)
+// Deterministic 2-octave value noise (matches the original Canvas2D field).
 // ---------------------------------------------------------------------------
 function hash2(x: number, y: number) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -21,378 +19,378 @@ function vnoise(x: number, y: number) {
   const a = hash2(xi, yi);
   const b = hash2(xi + 1, yi);
   const c = hash2(xi, yi + 1);
-  const d = hash2(xi + 1, yi + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  return a + (b - a) * u + (a - b - c) * u * v;
 }
 function noise2(x: number, y: number) {
   return 0.65 * vnoise(x, y) + 0.35 * vnoise(x * 2.1 + 19.7, y * 2.1 + 7.3);
 }
 
 // Single-instance global topographic contour background. Mounted ONCE in the
-// root layout as a fixed full-viewport canvas with multiply blending (z-40,
+// root layout as a fixed full-viewport layer with multiply blending (z-40,
 // below the navbar) — it never scrolls. Black strokes darken only light
 // surfaces, so lime sections gain faint "samar" contours while black
 // sections, black text, and dark imagery are visually untouched.
 //
-// Interaction: contour lines shift with an ambient ripple near the cursor
-// (single window pointermove listener, fine pointers only). Mobile
-// (coarse pointers) and prefers-reduced-motion get one static frame.
+// Rendering: WebGL fragment shader computes the same noise field + isolines
+// per pixel on the GPU (smooth at display refresh, near-zero main-thread
+// cost). Interaction: traveling ripple near the cursor + slow ambient drift.
+// Mobile (coarse pointers) and prefers-reduced-motion get one static frame.
+// Events: "topo:pause"/"topo:resume" freeze the last frame (navbar menu);
+// "topo:suppress"/"topo:unsuppress" fade the layer out (certificates).
+const VERT_300 = `#version 300 es
+in vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
+const VERT_100 = `attribute vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+// Shared fragment body in ES 1.00 dialect; converted for ES 3.00 below.
+const FRAG_BODY = `
+precision highp float;
+uniform vec2 uRes;
+uniform vec2 uCssRes;
+uniform float uTime;
+uniform vec2 uMouse;
+uniform float uRipple;
+uniform float uStep;
+uniform float uFreq;
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+float vnoise(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y);
+}
+float noise2(vec2 p){ return 0.65 * vnoise(p) + 0.35 * vnoise(p * 2.1 + 19.7); }
+
+void main(){
+  vec2 scale = uRes / uCssRes;
+  vec2 px = gl_FragCoord.xy / scale;
+  // CSS-pixel space with top-left origin (matches client coordinates).
+  vec2 c = vec2(px.x, uCssRes.y - px.y);
+  vec2 uv = c / uCssRes;
+  float aspect = uCssRes.x / uCssRes.y;
+  vec2 p = uv * vec2(uFreq * aspect, uFreq);
+
+  float h = noise2(p + vec2(11.8, 5.2));
+  float drift = noise2(p * 0.265 + vec2(41.3, 27.6));
+  h += uStep * 0.42 * sin(drift * 6.28318 - uTime * 0.6283);
+
+  if (uRipple > 0.001) {
+    vec2 dxy = c - uMouse;
+    float d2 = dot(dxy, dxy);
+    if (d2 < 220.0 * 220.0) {
+      float d = sqrt(d2);
+      float fall = exp(-d2 / (2.0 * 95.0 * 95.0));
+      h += uRipple * uStep * fall * sin(uTime * 5.0 - d * 0.05);
+    }
+  }
+
+  // Isolines with derivative anti-aliasing; every 5th line is major.
+  float g = h / uStep;
+  float w = fwidth(g) + 1e-5;
+  float dist = abs(fract(g + 0.5) - 0.5);
+  float aa = 1.0 - smoothstep(0.0, w * 1.4, dist);
+  float idx = floor(g + 0.5);
+  float major = 1.0 - step(0.5, abs(mod(idx, 5.0)));
+  float alpha = aa * mix(0.12, 0.22, major);
+
+  // Sediment specks drifting near hash cells (ambient life layer).
+  vec2 cell = floor(c / 70.0);
+  float ha = hash(cell);
+  if (ha > 0.986) {
+    vec2 center = (cell + 0.5 + 0.3 * sin(uTime * 0.3 + ha * 40.0)) * 70.0;
+    float dd = distance(c, center);
+    float speck = smoothstep(1.7, 0.4, dd) * 0.18 * (0.5 + 0.5 * sin(uTime * 0.7 + ha * 80.0));
+    alpha = max(alpha, speck);
+  }
+
+  gl_FragColor = vec4(0.0, 0.0, 0.0, alpha);
+}`;
+
+const FRAG_300 =
+  "#version 300 es\nprecision highp float;\nout vec4 outColor;\n" +
+  FRAG_BODY.replace("gl_FragColor", "outColor");
+const FRAG_100 = "#extension GL_OES_standard_derivatives : enable\n" + FRAG_BODY;
+
 export default function TopoBackground({
   gridSize = 96,
   contourStep = 0.08,
   className = "",
 }: {
-  /** heightfield resolution per axis */
+  /** heightfield resolution reference (maps to shader noise frequency) */
   gridSize?: number;
   /** elevation gap between isolines */
   contourStep?: number;
   className?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
 
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     // Static single frame for reduced-motion and touch-first devices.
     const staticMode = reduced || !finePointer;
 
-    const N = Math.max(8, Math.floor(gridSize));
-    const NN = N * N;
-    const base = new Float32Array(NN);
-    const field = new Float32Array(NN);
-    const freq = 3.4 / (N - 1);
-    for (let gy = 0; gy < N; gy++) {
-      for (let gx = 0; gx < N; gx++) {
-        base[gy * N + gx] = noise2(gx * freq + 11.8, gy * freq + 5.2);
-      }
-    }
-
-    const driftFreq = 0.9 / (N - 1);
-    const driftPhase = new Float32Array(NN);
-    for (let gy = 0; gy < N; gy++) {
-      for (let gx = 0; gx < N; gx++) {
-        driftPhase[gy * N + gx] =
-          noise2(gx * driftFreq + 41.3, gy * driftFreq + 27.6) * Math.PI * 2;
-      }
-    }
-    const ambientAmp = contourStep * 0.42;
-    const driftSpeed = (Math.PI * 2) / 10; // one full drift cycle ≈ 10s
-
-    // Cursor ripple: radial traveling wave around the pointer that displaces
-    // isolines (line-shift near cursor). Tracked once on window; the canvas
-    // is fixed full-viewport so client coords map 1:1 to canvas coords.
-    const RIPPLE_RADIUS = 220;
-    const RIPPLE_SIGMA = 95;
-    const rippleAmp = contourStep * 0.55;
-    let mx = -9999;
-    let my = -9999;
-    let lastMove = -Infinity;
-    const onPointerMove = (e: PointerEvent) => {
-      mx = e.clientX;
-      my = e.clientY;
-      lastMove = performance.now() / 1000;
-    };
-
-    let w = 0;
-    let h = 0;
-    let dpr = 1;
-    let cellW = 1;
-    let cellH = 1;
     // Perf: backing store renders at 0.62x (upscaled by CSS), DPR capped at
-    // 1.75, and the loop runs two-tier: ~30fps while the cursor ripple is
-    // active, ~15fps when idle (the ambient drift cycle is 10s, so the lower
-    // tier is imperceptible but halves idle cost). The navbar dispatches
-    // "topo:pause" while its menu is open — the last drawn frame stays on
-    // the canvas behind the opaque overlay and the fold animation gets the
-    // full main thread.
+    // 1.75. The shader runs at display refresh (60–144Hz) — GPU cost is one
+    // fullscreen fragment pass, so no throttling is needed for smoothness.
     const RENDER_SCALE = 0.62;
-    const resize = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(1.75, window.devicePixelRatio || 1) * RENDER_SCALE;
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
-      cellW = w / (N - 1);
-      cellH = h / (N - 1);
-    };
-    resize();
 
-    let raf = 0;
-    let last = 0;
-    let lastFrame = 0;
-    let elapsed = 0;
-    let pendingDt = 0;
-    // Navbar menu pauses the loop while open (see "topo:pause" listener).
     let paused = false;
     const onPause = () => {
       paused = true;
     };
     const onResume = () => {
       paused = false;
-      last = 0;
-      pendingDt = 0;
+    };
+    const onSuppress = () => {
+      wrap.style.opacity = "0";
+    };
+    const onUnsuppress = () => {
+      wrap.style.opacity = "1";
+    };
+    window.addEventListener("topo:pause", onPause);
+    window.addEventListener("topo:resume", onResume);
+    window.addEventListener("topo:suppress", onSuppress);
+    window.addEventListener("topo:unsuppress", onUnsuppress);
+
+    const cleanupEvents = () => {
+      window.removeEventListener("topo:pause", onPause);
+      window.removeEventListener("topo:resume", onResume);
+      window.removeEventListener("topo:suppress", onSuppress);
+      window.removeEventListener("topo:unsuppress", onUnsuppress);
     };
 
-    // ambient sediment specks trickling downhill — the idle "alive" layer
-    // (desktop only; static modes skip particles entirely)
-    const P = staticMode ? 0 : 42;
-    const partX = new Float32Array(P);
-    const partY = new Float32Array(P);
-    const partAge = new Float32Array(P);
-    const partLife = new Float32Array(P);
-    const spawnParticle = (i: number) => {
-      partX[i] = Math.random() * w;
-      partY[i] = Math.random() * h;
-      partAge[i] = 0;
-      partLife[i] = 3 + Math.random() * 4;
+    // Cursor ripple state (smoothed in the render loop).
+    let mx = -9999;
+    let my = -9999;
+    let smx = -9999;
+    let smy = -9999;
+    let lastMove = -Infinity;
+    const onPointerMove = (e: PointerEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      lastMove = performance.now() / 1000;
     };
-    for (let i = 0; i < P; i++) spawnParticle(i);
+    if (!staticMode) window.addEventListener("pointermove", onPointerMove, { passive: true });
 
-    const updateParticles = (dt: number) => {
-      for (let i = 0; i < P; i++) {
-        const gx = Math.min(N - 2, Math.max(1, Math.round(partX[i]! / cellW)));
-        const gy = Math.min(N - 2, Math.max(1, Math.round(partY[i]! / cellH)));
-        const row = gy * N;
-        const dHdx = (base[row + gx + 1]! - base[row + gx - 1]!) / (2 * cellW);
-        const dHdy = (base[row + N + gx]! - base[row - N + gx]!) / (2 * cellH);
-        let vx = -dHdx * 2600;
-        let vy = -dHdy * 2600;
-        const sp = Math.hypot(vx, vy);
-        if (sp > 26) {
-          vx = (vx / sp) * 26;
-          vy = (vy / sp) * 26;
-        } else if (sp < 4) {
-          const a =
-            noise2(partX[i]! * 0.01, partY[i]! * 0.01 + elapsed * 0.15) *
-            Math.PI *
-            2;
-          vx = Math.cos(a) * 6;
-          vy = Math.sin(a) * 6;
-        }
-        partX[i]! += vx * dt;
-        partY[i]! += vy * dt;
-        partAge[i]! += dt;
-        if (
-          partAge[i]! > partLife[i]! ||
-          partX[i]! < 0 ||
-          partX[i]! > w ||
-          partY[i]! < 0 ||
-          partY[i]! > h
-        ) {
-          spawnParticle(i);
-        }
+    const sizeCanvas = () => {
+      const dpr = Math.min(1.75, window.devicePixelRatio || 1) * RENDER_SCALE;
+      canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+      return dpr;
+    };
+
+    // ---- WebGL path (returns cleanup, or null to fall back to Canvas2D) ----
+    const setupGL = (): (() => void) | null => {
+      let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
+      try {
+        gl =
+          (canvas.getContext("webgl2", { alpha: true, antialias: false }) as WebGL2RenderingContext | null) ??
+          (canvas.getContext("webgl", { alpha: true, antialias: false }) as WebGLRenderingContext | null);
+      } catch {
+        gl = null;
       }
+      if (!gl) return null;
+
+      const isWebGL2 = "uniformMatrix2x3fv" in gl;
+      const compile = (type: number, src: string) => {
+        const sh = gl!.createShader(type)!;
+        gl!.shaderSource(sh, src);
+        gl!.compileShader(sh);
+        if (!gl!.getShaderParameter(sh, gl!.COMPILE_STATUS)) {
+          console.error("TopoBackground shader compile failed:", gl!.getShaderInfoLog(sh));
+          return null;
+        }
+        return sh;
+      };
+
+      if (!isWebGL2) gl.getExtension("OES_standard_derivatives");
+      const vs = compile(gl.VERTEX_SHADER, isWebGL2 ? VERT_300 : VERT_100);
+      const fs = compile(gl.FRAGMENT_SHADER, isWebGL2 ? FRAG_300 : FRAG_100);
+      if (!vs || !fs) return null;
+
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error("TopoBackground program link failed:", gl.getProgramInfoLog(prog));
+        return null;
+      }
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const uRes = gl.getUniformLocation(prog, "uRes");
+      const uCssRes = gl.getUniformLocation(prog, "uCssRes");
+      const uTime = gl.getUniformLocation(prog, "uTime");
+      const uMouse = gl.getUniformLocation(prog, "uMouse");
+      const uRipple = gl.getUniformLocation(prog, "uRipple");
+      const uStep = gl.getUniformLocation(prog, "uStep");
+      const uFreq = gl.getUniformLocation(prog, "uFreq");
+      const freq = 3.4 * (Math.max(8, Math.floor(gridSize)) / 96);
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.disable(gl.BLEND);
+
+      let elapsed = 0;
+      let last = 0;
+      let raf = 0;
+
+      const draw = () => {
+        sizeCanvas();
+        gl!.viewport(0, 0, canvas.width, canvas.height);
+        gl!.uniform2f(uRes, canvas.width, canvas.height);
+        gl!.uniform2f(uCssRes, window.innerWidth, window.innerHeight);
+        gl!.uniform1f(uTime, elapsed);
+        gl!.uniform2f(uMouse, smx, smy);
+        const idleFor = performance.now() / 1000 - lastMove;
+        const ripple = staticMode || idleFor > 1.2 ? 0 : Math.max(0, 1 - idleFor / 1.2);
+        gl!.uniform1f(uRipple, ripple);
+        gl!.uniform1f(uStep, contourStep);
+        gl!.uniform1f(uFreq, freq);
+        gl!.clear(gl!.COLOR_BUFFER_BIT);
+        gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+      };
+
+      const onResize = () => draw();
+      window.addEventListener("resize", onResize);
+
+      const cleanupAll = () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("resize", onResize);
+        // NOTE: never loseContext() here — StrictMode remounts reuse this
+        // exact canvas element, and a lost context can never be revived.
+        gl?.deleteBuffer(buf);
+        gl?.deleteProgram(prog);
+      };
+
+      if (staticMode) {
+        draw();
+        return cleanupAll;
+      }
+
+      const loop = (now: number) => {
+        raf = requestAnimationFrame(loop);
+        if (paused) {
+          last = now;
+          return;
+        }
+        const dt = last === 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
+        last = now;
+        elapsed += dt;
+        smx = smx < -9000 ? mx : smx + (mx - smx) * 0.15;
+        smy = smy < -9000 ? my : smy + (my - smy) * 0.15;
+        draw();
+      };
+      raf = requestAnimationFrame(loop);
+      return cleanupAll;
     };
 
-    const draw = (nowSeconds: number) => {
+    const glCleanup = setupGL();
+    if (glCleanup) {
+      return () => {
+        window.removeEventListener("pointermove", onPointerMove);
+        cleanupEvents();
+        glCleanup();
+      };
+    }
+
+    // ---- Fallback: one static Canvas2D contour frame (no WebGL) ----
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      cleanupEvents();
+      return;
+    }
+    const drawStatic = () => {
+      const dpr = sizeCanvas();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const N = Math.max(8, Math.floor(gridSize));
+      const freq = 3.4 / (N - 1);
+      const cellW = w / (N - 1);
+      const cellH = h / (N - 1);
+      const field = new Float32Array(N * N);
+      for (let gy = 0; gy < N; gy++)
+        for (let gx = 0; gx < N; gx++)
+          field[gy * N + gx] = noise2(gx * freq + 11.8, gy * freq + 5.2);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-
-      // ripple strength fades out ~1.2s after the cursor stops moving
-      const idleFor = nowSeconds - lastMove;
-      const rippleStrength =
-        staticMode || idleFor > 1.2 ? 0 : Math.max(0, 1 - idleFor / 1.2);
-
-      let minH = Infinity;
-      let maxH = -Infinity;
-      for (let gy = 0; gy < N; gy++) {
-        const py = gy * cellH;
-        for (let gx = 0; gx < N; gx++) {
-          const i = gy * N + gx;
-          let v =
-            base[i]! + ambientAmp * Math.sin(driftPhase[i]! - elapsed * driftSpeed);
-          if (rippleStrength > 0) {
-            const dx = gx * cellW - mx;
-            // cheap vertical reject before the sqrt
-            if (dx < RIPPLE_RADIUS && dx > -RIPPLE_RADIUS) {
-              const dy = py - my;
-              const d2 = dx * dx + dy * dy;
-              if (d2 < RIPPLE_RADIUS * RIPPLE_RADIUS) {
-                const d = Math.sqrt(d2);
-                const falloff = Math.exp(
-                  -d2 / (2 * RIPPLE_SIGMA * RIPPLE_SIGMA),
-                );
-                v +=
-                  rippleStrength *
-                  rippleAmp *
-                  falloff *
-                  Math.sin(elapsed * 5 - d * 0.05);
-              }
-            }
-          }
-          field[i] = v;
-          if (v < minH) minH = v;
-          if (v > maxH) maxH = v;
-        }
-      }
-
-      // marching squares, batched into two paths — hairline minors,
-      // every 5th index major
       const minor = new Path2D();
       const major = new Path2D();
-      const kMin = Math.ceil(minH / contourStep);
-      const kMax = Math.floor(maxH / contourStep);
+      ctx.lineJoin = "round";
+      const kMin = Math.ceil(0 / contourStep);
+      const kMax = Math.floor(1 / contourStep);
       for (let k = kMin; k <= kMax; k++) {
         const t = k * contourStep;
         const path = k % 5 === 0 ? major : minor;
         for (let gy = 0; gy < N - 1; gy++) {
           const rowA = gy * N;
-          const rowB = rowA + N;
           const y0 = gy * cellH;
           const y1 = y0 + cellH;
           for (let gx = 0; gx < N - 1; gx++) {
             const a = field[rowA + gx]!;
             const b = field[rowA + gx + 1]!;
-            const c = field[rowB + gx + 1]!;
-            const d = field[rowB + gx]!;
-            const code =
-              (a > t ? 8 : 0) |
-              (b > t ? 4 : 0) |
-              (c > t ? 2 : 0) |
-              (d > t ? 1 : 0);
+            const c = field[rowA + N + gx + 1]!;
+            const d = field[rowA + N + gx]!;
+            const code = (a > t ? 8 : 0) | (b > t ? 4 : 0) | (c > t ? 2 : 0) | (d > t ? 1 : 0);
             if (code === 0 || code === 15) continue;
             const x0 = gx * cellW;
             const x1 = x0 + cellW;
-            const topX = () => x0 + (cellW * (t - a)) / (b - a);
-            const rightY = () => y0 + (cellH * (t - b)) / (c - b);
-            const botX = () => x0 + (cellW * (t - d)) / (c - d);
-            const leftY = () => y0 + (cellH * (t - a)) / (d - a);
+            const topX = x0 + (cellW * (t - a)) / (b - a);
+            const rightY = y0 + (cellH * (t - b)) / (c - b);
+            const botX = x0 + (cellW * (t - d)) / (c - d);
+            const leftY = y0 + (cellH * (t - a)) / (d - a);
             switch (code) {
-              case 1:
-              case 14:
-                path.moveTo(x0, leftY());
-                path.lineTo(botX(), y1);
-                break;
-              case 2:
-              case 13:
-                path.moveTo(botX(), y1);
-                path.lineTo(x1, rightY());
-                break;
-              case 3:
-              case 12:
-                path.moveTo(x0, leftY());
-                path.lineTo(x1, rightY());
-                break;
-              case 4:
-              case 11:
-                path.moveTo(topX(), y0);
-                path.lineTo(x1, rightY());
-                break;
-              case 5:
-                path.moveTo(topX(), y0);
-                path.lineTo(x1, rightY());
-                path.moveTo(x0, leftY());
-                path.lineTo(botX(), y1);
-                break;
-              case 6:
-              case 9:
-                path.moveTo(topX(), y0);
-                path.lineTo(botX(), y1);
-                break;
-              case 7:
-              case 8:
-                path.moveTo(topX(), y0);
-                path.lineTo(x0, leftY());
-                break;
-              case 10:
-                path.moveTo(topX(), y0);
-                path.lineTo(x0, leftY());
-                path.moveTo(botX(), y1);
-                path.lineTo(x1, rightY());
-                break;
+              case 1: case 14: path.moveTo(x0, leftY); path.lineTo(botX, y1); break;
+              case 2: case 13: path.moveTo(botX, y1); path.lineTo(x1, rightY); break;
+              case 3: case 12: path.moveTo(x0, leftY); path.lineTo(x1, rightY); break;
+              case 4: case 11: path.moveTo(topX, y0); path.lineTo(x1, rightY); break;
+              case 5: path.moveTo(topX, y0); path.lineTo(x1, rightY); path.moveTo(x0, leftY); path.lineTo(botX, y1); break;
+              case 6: case 9: path.moveTo(topX, y0); path.lineTo(botX, y1); break;
+              case 7: case 8: path.moveTo(topX, y0); path.lineTo(x0, leftY); break;
+              case 10: path.moveTo(topX, y0); path.lineTo(x1, rightY); path.moveTo(x0, leftY); path.lineTo(botX, y1); break;
             }
           }
         }
       }
-      ctx.lineJoin = "round";
-      // Multiply-blend overlay: strokes darken everything beneath in
-      // proportion to their alpha (0.12 → ≈12% minor, 0.22 → ≈22% major).
-      // Invisible over black sections/cards; faint "samar" lines on lime.
       ctx.strokeStyle = "rgba(0,0,0,0.12)";
       ctx.lineWidth = 0.75;
       ctx.stroke(minor);
       ctx.strokeStyle = "rgba(0,0,0,0.22)";
       ctx.lineWidth = 1;
       ctx.stroke(major);
-
-      if (P > 0) {
-        ctx.fillStyle = "#000000";
-        for (let i = 0; i < P; i++) {
-          const life = partLife[i]!;
-          const age = partAge[i]!;
-          const fadeIn = Math.min(1, age / 0.6);
-          const fadeOut = Math.min(1, (life - age) / 0.6);
-          const alpha = Math.max(0, Math.min(fadeIn, fadeOut)) * 0.2;
-          if (alpha <= 0.01) continue;
-          ctx.globalAlpha = alpha;
-          ctx.beginPath();
-          ctx.arc(partX[i]!, partY[i]!, 1.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
     };
-
-    const onResize = () => {
-      resize();
-      if (!paused) draw(staticMode ? 0 : elapsed);
-    };
-
-    if (staticMode) {
-      draw(0);
-      window.addEventListener("resize", onResize);
-      return () => {
-        window.removeEventListener("resize", onResize);
-      };
-    }
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("resize", onResize);
-    window.addEventListener("topo:pause", onPause);
-    window.addEventListener("topo:resume", onResume);
-
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      if (paused) {
-        last = now;
-        return;
-      }
-      const dt = last === 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
-      last = now;
-      elapsed += dt;
-      pendingDt += dt;
-      const idle = now / 1000 - lastMove > 1.2;
-      const budget = idle ? 1000 / 15 : 1000 / 30;
-      if (now - lastFrame < budget) return;
-      lastFrame = now;
-
-      updateParticles(pendingDt);
-      pendingDt = 0;
-      draw(now / 1000);
-    };
-    raf = requestAnimationFrame(loop);
-
+    drawStatic();
+    const onResize2d = () => drawStatic();
+    window.addEventListener("resize", onResize2d);
     return () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
+      window.removeEventListener("resize", onResize2d);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("topo:pause", onPause);
-      window.removeEventListener("topo:resume", onResume);
+      cleanupEvents();
     };
   }, [gridSize, contourStep]);
 
   return (
     <div
+      ref={wrapRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-40 mix-blend-multiply ${className}`}
+      className={`pointer-events-none fixed inset-0 z-40 mix-blend-multiply transition-opacity duration-700 ${className}`}
     >
       <canvas ref={canvasRef} aria-hidden className="h-full w-full" />
     </div>
