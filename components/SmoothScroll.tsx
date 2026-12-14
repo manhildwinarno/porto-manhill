@@ -41,6 +41,35 @@ export function scrollToTop(immediate = false) {
   ScrollTrigger.refresh();
 }
 
+let scrollLockedFlag = false;
+
+function preventScrollInput(e: Event) {
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+export function setScrollLocked(locked: boolean) {
+  scrollLockedFlag = locked;
+  if (activeLenis) {
+    if (locked) activeLenis.stop();
+    else activeLenis.start();
+  }
+  const value = locked ? "hidden" : "";
+  document.documentElement.style.overflow = value;
+  document.body.style.overflow = value;
+  // Belt & suspenders: lenis.stop() alone doesn't stop wheel accumulation
+  // in our manual raf loop (it applies deltas programmatically, past the
+  // overflow lock). Swallow wheel/touchmove at capture while locked so
+  // Lenis never sees them and nothing accumulates for a jump on unlock.
+  if (locked) {
+    window.addEventListener("wheel", preventScrollInput, { passive: false, capture: true });
+    window.addEventListener("touchmove", preventScrollInput, { passive: false, capture: true });
+  } else {
+    window.removeEventListener("wheel", preventScrollInput, { capture: true });
+    window.removeEventListener("touchmove", preventScrollInput, { capture: true });
+  }
+}
+
 export default function SmoothScroll() {
   const pathname = usePathname();
 
@@ -56,7 +85,7 @@ export default function SmoothScroll() {
       activeLenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const loop = (time: number) => {
-        lenis?.raf(time);
+        if (!scrollLockedFlag) lenis?.raf(time);
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);

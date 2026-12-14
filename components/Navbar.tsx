@@ -9,7 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
 import type { Project } from "@/lib/projects";
 import { certifications } from "@/lib/certifications";
-import { scrollToSection } from "@/components/SmoothScroll";
+import { scrollToSection, setScrollLocked } from "@/components/SmoothScroll";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
@@ -76,6 +76,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     if (stage) gsap.set(stage, { clearProps: "transform,overflow,borderRadius" });
     setMounted(false);
     window.dispatchEvent(new CustomEvent("topo:resume"));
+    setScrollLocked(false);
     runPendingNav();
     ScrollTrigger.refresh();
   }, [runPendingNav]);
@@ -144,6 +145,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     return () => {
       tl.kill();
       tlRef.current = null;
+      setScrollLocked(false);
     };
   }, [finishClose]);
 
@@ -154,6 +156,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       pendingNavRef.current = null;
       queueMicrotask(() => setMounted(true));
       window.dispatchEvent(new CustomEvent("topo:pause"));
+      // Real scroll lock: stop Lenis itself (body overflow alone does not
+      // stop Lenis's virtual scroll). Released in finishClose.
+      setScrollLocked(true);
       if (reducedRef.current) {
         tl?.progress(1);
         const rowEls = navRef.current?.querySelectorAll(".nav-row");
@@ -178,11 +183,10 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     }
   }, [open, finishClose]);
 
-  // Body scroll lock + Escape while open.
+  // Escape while open. (Scroll lock lives in the driver effect above and
+  // is released by finishClose, not here.)
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
@@ -191,7 +195,6 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
