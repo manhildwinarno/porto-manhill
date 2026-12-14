@@ -2,21 +2,16 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
 import type { Project } from "@/lib/projects";
 import { certifications } from "@/lib/certifications";
 import { scrollToSection } from "@/components/SmoothScroll";
 
-gsap.registerPlugin(SplitText);
+gsap.registerPlugin(SplitText, ScrollTrigger);
 
 const links = [
   { href: "/#work", id: "work", label: "WORK" },
@@ -35,28 +30,27 @@ const socials = [
   { href: "mailto:hilmandwinarno@gmail.com", label: "Email" },
 ];
 
-// Sticky header + fullscreen 3D-fold menu (after the folio-fold pattern):
-// a lime curtain leads, the black panel folds over it, link rows unfold with
-// rotateX in perspective, and the tilted preview card flips to the hovered
-// link's visual. Hover = lime wipe block (same language as the Kiln footer
-// links) plus a micro character-scatter. Opening pauses the TopoBackground
-// (topo:pause) so the fold owns the main thread; closing resumes it.
-// Reduced motion skips the timeline entirely (instant state swap).
+// Folio-fold fullscreen menu (adapted from @kedhareswer's 3D Fold Fullscreen
+// Menu): opening drops the page itself down and tips it back into a rounded
+// sheet (y ≈ 34–40% of the viewport, rotationX 10°, scale .94); the links
+// rise into the space it vacates. Hover: lime wipe (footer language) plus
+// sibling dimming (reference behavior), with a micro character-scatter.
+// A tilted preview card per link overlaps the folded sheet's corner.
+// Opening pauses the TopoBackground (topo:pause); closing resumes it.
+// Reduced motion drops without tilt/scale and skips the choreography.
 export default function Navbar({ previews }: { previews: Project[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const headerRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const limeRef = useRef<HTMLDivElement>(null);
-  const blackRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const ghostRef = useRef<HTMLSpanElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -64,7 +58,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const pendingNavRef = useRef<string | null>(null);
   const pathnameRef = useRef(pathname);
 
-  // Keep the ref in sync after commit (used by the timeline's callbacks).
+  // Keep the ref in sync after commit (used by timeline callbacks).
   useEffect(() => {
     pathnameRef.current = pathname;
   });
@@ -77,63 +71,73 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     }
   }, []);
 
-  // Build the fold timeline once. fromTo tweens render their "from" states
-  // immediately, so the (still invisible) overlay starts hidden correctly.
+  const finishClose = useCallback(() => {
+    const stage = document.getElementById("page-stage");
+    if (stage) gsap.set(stage, { clearProps: "transform,overflow,borderRadius" });
+    setMounted(false);
+    window.dispatchEvent(new CustomEvent("topo:resume"));
+    runPendingNav();
+    ScrollTrigger.refresh();
+  }, [runPendingNav]);
+
+  // Build the fold timeline once: page folds down/back, links rise into the
+  // vacated top space, preview card + socials follow. One playhead drives
+  // both directions (close = reverse at higher speed, links leave first).
   useLayoutEffect(() => {
-    reducedRef.current = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const lime = limeRef.current;
-    const black = blackRef.current;
+    const stage = document.getElementById("page-stage");
     const nav = navRef.current;
-    if (!lime || !black || !nav) return;
+    if (!stage || !nav) return;
+    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = reducedRef.current;
 
     const rows = nav.querySelectorAll(".nav-row");
+    // Reference pose drops the page 34% of the stage height. Our stage is a
+    // long page, so the drop is measured against the viewport instead.
+    const dropPx = () =>
+      window.innerHeight * (window.innerWidth < 768 ? 0.34 : 0.4);
+
     const tl = gsap.timeline({
       paused: true,
       defaults: { ease: "power3.out" },
-      onReverseComplete: () => {
-        setMounted(false);
-        window.dispatchEvent(new CustomEvent("topo:resume"));
-        runPendingNav();
+      onReverseComplete: finishClose,
+      onComplete: () => {
+        // Hand opacity back to React (hover dimming) after the intro.
+        gsap.set(rows, { clearProps: "opacity,transform" });
       },
     });
 
-    tl.fromTo(
-      lime,
-      { scaleY: 0 },
-      { scaleY: 1, duration: 0.5, ease: "power4.inOut" },
-      0,
-    )
-      .fromTo(
-        black,
-        { scaleY: 0 },
-        { scaleY: 1, duration: 0.5, ease: "power4.inOut" },
-        0.09,
-      )
-      .fromTo(
-        ghostRef.current,
-        { opacity: 0, x: -40 },
-        { opacity: 1, x: 0, duration: 0.8 },
-        0.35,
+    tl.set(stage, { overflow: "hidden" }, 0)
+      .to(
+        stage,
+        {
+          y: dropPx,
+          rotationX: reduced ? 0 : 10,
+          scale: reduced ? 1 : 0.94,
+          borderRadius: 20,
+          transformPerspective: 1200,
+          transformOrigin: "50% 0%",
+          duration: reduced ? 0.25 : 0.6,
+          ease: "power3.inOut",
+        },
+        0,
       )
       .fromTo(
         rows,
-        { rotationX: -75, opacity: 0, y: 34 },
-        { rotationX: 0, opacity: 1, y: 0, duration: 0.65, stagger: 0.07 },
-        0.32,
+        { y: 56, opacity: 0 },
+        { y: 0, opacity: 1, duration: reduced ? 0.2 : 0.32, stagger: 0.05 },
+        reduced ? 0.05 : 0.18,
       )
       .fromTo(
         previewRef.current,
-        { y: 48, opacity: 0, scale: 0.94, rotation: 5 },
-        { y: 0, opacity: 1, scale: 1, rotation: -3, duration: 0.7 },
-        0.45,
+        { y: 36, opacity: 0, rotation: 5 },
+        { y: 0, opacity: 1, rotation: -3, duration: 0.45 },
+        0.3,
       )
       .fromTo(
         footRef.current?.children ?? [],
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.05 },
-        0.62,
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.3, stagger: 0.04 },
+        0.42,
       );
 
     tlRef.current = tl;
@@ -141,7 +145,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       tl.kill();
       tlRef.current = null;
     };
-  }, [runPendingNav]);
+  }, [finishClose]);
 
   // Open/close driver.
   useEffect(() => {
@@ -152,10 +156,13 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       window.dispatchEvent(new CustomEvent("topo:pause"));
       if (reducedRef.current) {
         tl?.progress(1);
+        const rowEls = navRef.current?.querySelectorAll(".nav-row");
+        if (rowEls) gsap.set(rowEls, { clearProps: "opacity,transform" });
         requestAnimationFrame(() =>
           firstLinkRef.current?.focus({ preventScroll: true }),
         );
       } else {
+        if (tl && tl.progress() === 0) tl.invalidate();
         tl?.timeScale(1).play();
         const t = window.setTimeout(
           () => firstLinkRef.current?.focus({ preventScroll: true }),
@@ -165,13 +172,11 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       }
     } else if (reducedRef.current) {
       tl?.progress(0);
-      queueMicrotask(() => setMounted(false));
-      window.dispatchEvent(new CustomEvent("topo:resume"));
-      runPendingNav();
+      finishClose();
     } else {
-      tl?.timeScale(1.6).reverse();
+      tl?.timeScale(2.6).reverse();
     }
-  }, [open, runPendingNav]);
+  }, [open, finishClose]);
 
   // Body scroll lock + Escape while open.
   useEffect(() => {
@@ -191,7 +196,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     };
   }, [open]);
 
-  // Preview card flips (rotateX) to the newly hovered/focused link's panel.
+  // Preview card flips (rotationX) to the newly hovered/focused link's panel.
   useEffect(() => {
     if (!open || reducedRef.current) return;
     const el = previewRef.current;
@@ -199,13 +204,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const tween = gsap.fromTo(
       el,
       { rotationX: 55, y: 14 },
-      {
-        rotationX: 0,
-        y: 0,
-        duration: 0.45,
-        ease: "power3.out",
-        transformPerspective: 900,
-      },
+      { rotationX: 0, y: 0, duration: 0.45, ease: "power3.out", transformPerspective: 900 },
     );
     return () => {
       tween.kill();
@@ -224,10 +223,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const splits: SplitText[] = [];
 
     nav.querySelectorAll<HTMLElement>(".nav-link-text").forEach((el) => {
-      const split = SplitText.create(el, {
-        type: "chars",
-        charsClass: "nav-char",
-      });
+      const split = SplitText.create(el, { type: "chars", charsClass: "nav-char" });
       splits.push(split);
       const chars = split.chars as HTMLElement[];
       const parent = el.parentElement!;
@@ -274,19 +270,13 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     };
   }, [open, mounted]);
 
-  // Focus trap within the header while the menu is open.
+  // Focus trap within header + menu while open.
   const onHeaderKeyDown = (e: React.KeyboardEvent) => {
     if (!open || e.key !== "Tab") return;
-    const roots = [headerRef.current, overlayRef.current].filter(
-      Boolean,
-    ) as HTMLElement[];
+    const roots = [headerRef.current, overlayRef.current].filter(Boolean) as HTMLElement[];
     if (roots.length === 0) return;
     const focusables = roots
-      .flatMap((root) => [
-        ...root.querySelectorAll<HTMLElement>(
-          "a[href], button:not([disabled])",
-        ),
-      ])
+      .flatMap((root) => [...root.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")])
       .filter((el) => el.offsetParent !== null);
     if (focusables.length === 0) return;
     const first = focusables[0]!;
@@ -321,9 +311,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         ref={headerRef}
         onKeyDown={onHeaderKeyDown}
         className={`sticky top-0 z-50 h-16 ${
-          pathname === "/"
-            ? ""
-            : "border-b border-white/10 bg-black/80 backdrop-blur-md"
+          pathname === "/" ? "" : "border-b border-white/10 bg-black/80 backdrop-blur-md"
         }`}
       >
         <nav className="relative z-50 mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 md:px-8">
@@ -379,45 +367,47 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         </nav>
       </header>
 
-      {/* Fullscreen fold menu — sibling of the header, NOT a child: the
-          header's backdrop-blur on nested routes would otherwise become
-          its containing block and clip the fixed overlay to 64px. */}
+      {/* Fold menu: lives in the space the folded page leaves at the top */}
       <div
         ref={overlayRef}
         inert={!open}
         aria-hidden={!open}
         onKeyDown={onHeaderKeyDown}
-        className={`fixed inset-0 z-[45] overflow-hidden ${
+        className={`fixed inset-x-0 top-0 z-[45] ${
           mounted ? "visible" : "pointer-events-none invisible"
         }`}
       >
-        {/* Double curtain: lime leads, black folds over it */}
-        <div
-          ref={limeRef}
-          aria-hidden="true"
-          className="absolute inset-0 origin-top bg-[#CDF22B]"
-        />
-        <div
-          ref={blackRef}
-          aria-hidden="true"
-          className="absolute inset-0 origin-top bg-black"
-        />
-
-        <div className="relative z-10 mx-auto grid h-full max-w-[1600px] grid-cols-1 gap-8 px-4 pt-24 pb-10 md:grid-cols-[1.15fr_0.85fr] md:px-8">
-          {/* Links */}
-          <div ref={navRef} className="flex min-w-0 flex-col justify-between">
+        <div className="relative mx-auto max-w-[1600px] px-4 pt-20 md:px-8">
+          <div ref={navRef} className="flex min-w-0 flex-col">
             <nav aria-label="Primary">
-              <ul className="flex flex-col gap-1 [perspective:1200px]">
+              <ul
+                className="flex flex-col gap-1"
+                onMouseLeave={() => setHoverIdx(null)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverIdx(null);
+                }}
+              >
                 {links.map((l, i) => (
-                  <li key={l.id} className={`nav-row ${INDENTS[i]}`}>
+                  <li
+                    key={l.id}
+                    className={`nav-row ${INDENTS[i]} transition-opacity duration-200 ${
+                      hoverIdx === null || hoverIdx === i ? "opacity-100" : "opacity-30"
+                    }`}
+                  >
                     <Link
                       ref={i === 0 ? firstLinkRef : undefined}
                       href={l.href}
                       scroll={false}
                       onClick={(e) => onNavClick(e, l.id)}
-                      onMouseEnter={() => setActiveIdx(i)}
-                      onFocus={() => setActiveIdx(i)}
-                      className="group relative flex w-fit items-center gap-4 py-2 md:py-3"
+                      onMouseEnter={() => {
+                        setHoverIdx(i);
+                        setActiveIdx(i);
+                      }}
+                      onFocus={() => {
+                        setHoverIdx(i);
+                        setActiveIdx(i);
+                      }}
+                      className="group relative flex w-fit items-center gap-4 py-1"
                     >
                       <span
                         aria-hidden="true"
@@ -429,7 +419,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                       />
                       <span
                         aria-hidden="true"
-                        className="nav-link-text relative z-10 block text-[clamp(2.6rem,6.5vw,5.8rem)] leading-[0.95] font-bold tracking-tighter whitespace-nowrap text-white transition-colors duration-200 group-hover:text-black"
+                        className="nav-link-text relative z-10 block text-[clamp(2.1rem,5.2vw,4rem)] leading-[1.02] font-bold tracking-tighter whitespace-nowrap text-white transition-colors duration-200 group-hover:text-black"
                       >
                         {l.label}
                       </span>
@@ -442,13 +432,13 @@ export default function Navbar({ previews }: { previews: Project[] }) {
 
             <div
               ref={footRef}
-              className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/10 pt-5"
+              className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 md:gap-x-6"
             >
               {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
-                  className="group relative px-1 py-0.5 text-sm font-semibold tracking-[0.18em] text-white/60 uppercase transition-colors duration-200 hover:text-black"
+                  className="group relative overflow-hidden rounded-full bg-black/70 px-3 py-1.5 text-sm font-semibold tracking-[0.18em] text-white/70 uppercase backdrop-blur-sm transition-colors duration-200 hover:text-black"
                 >
                   <span
                     aria-hidden="true"
@@ -460,43 +450,22 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             </div>
           </div>
 
-          {/* Preview stage (desktop) */}
-          <div className="relative hidden items-center justify-center md:flex">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
-            >
-              <span
-                ref={ghostRef}
-                className="text-[6.5rem] leading-none font-bold tracking-tighter whitespace-nowrap text-transparent select-none"
-                style={{ WebkitTextStroke: "1px rgba(205,242,43,0.22)" }}
-              >
-                {links[activeIdx].label}
-              </span>
-            </div>
-
+          {/* Preview card overlapping the folded sheet's corner */}
+          <div className="absolute top-24 right-8 hidden w-[300px] xl:block">
             <div
               ref={previewRef}
-              className="relative aspect-[4/5] w-full max-w-[400px] -rotate-3 border border-[#CDF22B]/50 shadow-[14px_14px_0_#CDF22B]"
+              className="relative aspect-[4/5] w-full -rotate-3 border border-[#CDF22B]/50 shadow-[14px_14px_0_#CDF22B]"
             >
               {/* WORK */}
               <div
                 aria-hidden={activeIdx !== 0}
                 className={`absolute inset-0 transition-opacity duration-300 ${
-                  activeIdx === 0
-                    ? "z-10 opacity-100"
-                    : "pointer-events-none opacity-0"
+                  activeIdx === 0 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
                 {workCover ? (
                   <>
-                    <Image
-                      src={workCover.cover}
-                      alt=""
-                      fill
-                      sizes="400px"
-                      className="object-cover"
-                    />
+                    <Image src={workCover.cover} alt="" fill sizes="300px" className="object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                     <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#CDF22B]">
                       {workCover.title}
@@ -509,22 +478,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <div
                 aria-hidden={activeIdx !== 1}
                 className={`absolute inset-0 transition-opacity duration-300 ${
-                  activeIdx === 1
-                    ? "z-10 opacity-100"
-                    : "pointer-events-none opacity-0"
+                  activeIdx === 1 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
                 <div className="flex h-full flex-col justify-between bg-[#CDF22B] p-6 text-black">
-                  <p className="text-xs font-bold tracking-[0.22em] uppercase">
-                    About — Experience
-                  </p>
+                  <p className="text-xs font-bold tracking-[0.22em] uppercase">About — Experience</p>
                   <div>
-                    <p className="text-6xl font-bold tracking-tighter">
-                      2025—23
-                    </p>
-                    <p className="mt-2 text-sm font-medium text-black/60">
-                      Frontend · UI · Web
-                    </p>
+                    <p className="text-5xl font-bold tracking-tighter">2022—26</p>
+                    <p className="mt-2 text-sm font-medium text-black/60">Frontend · UI · Web</p>
                   </div>
                 </div>
               </div>
@@ -533,17 +494,18 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <div
                 aria-hidden={activeIdx !== 2}
                 className={`absolute inset-0 bg-[#F3EFE3] transition-opacity duration-300 ${
-                  activeIdx === 2
-                    ? "z-10 opacity-100"
-                    : "pointer-events-none opacity-0"
+                  activeIdx === 2 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
                 {certCover ? (
                   <Image
-                    src={certCover.src}
+                    src={certCover.src.replace(
+                      "/image/upload/",
+                      "/image/upload/c_pad,w_1050,h_1470,b_rgb:F3EFE3/",
+                    )}
                     alt=""
                     fill
-                    sizes="400px"
+                    sizes="300px"
                     unoptimized
                     className="object-contain p-5"
                   />
@@ -554,22 +516,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <div
                 aria-hidden={activeIdx !== 3}
                 className={`absolute inset-0 transition-opacity duration-300 ${
-                  activeIdx === 3
-                    ? "z-10 opacity-100"
-                    : "pointer-events-none opacity-0"
+                  activeIdx === 3 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
                 <div className="flex h-full flex-col justify-between bg-black p-6">
-                  <p className="text-xs font-bold tracking-[0.22em] text-[#CDF22B] uppercase">
-                    Say hello
-                  </p>
+                  <p className="text-xs font-bold tracking-[0.22em] text-[#CDF22B] uppercase">Say hello</p>
                   <div>
-                    <p className="text-5xl font-bold tracking-tighter text-[#CDF22B]">
-                      manhill
-                    </p>
-                    <p className="mt-2 text-sm text-white/50">
-                      hilmandwinarno@gmail.com
-                    </p>
+                    <p className="text-4xl font-bold tracking-tighter text-[#CDF22B]">manhill</p>
+                    <p className="mt-2 text-sm text-white/50">hilmandwinarno@gmail.com</p>
                   </div>
                 </div>
               </div>

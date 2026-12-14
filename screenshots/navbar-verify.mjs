@@ -147,7 +147,7 @@ await reduced.close();
 // From a project page: menu WORK navigates home + scrolls
 const proj = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 watch(proj);
-await proj.goto("http://localhost:3000/project/signal-board", { waitUntil: "domcontentloaded" });
+await proj.goto("http://localhost:3000/project/sassy", { waitUntil: "domcontentloaded" });
 await proj.waitForTimeout(1800);
 await proj.getByRole("button", { name: "Open menu" }).click();
 await proj.waitForTimeout(1300);

@@ -210,7 +210,7 @@ export default function AboutExperience() {
       <div ref={spacerRef} className="relative">
         <div
           ref={stickyRef}
-          className="relative flex flex-col justify-center md:sticky md:top-0 md:overflow-hidden"
+          className="relative flex flex-col justify-center overflow-x-clip md:sticky md:top-0 md:overflow-hidden"
         >
       <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-16 md:pb-6">
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">

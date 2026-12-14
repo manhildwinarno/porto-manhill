@@ -36,8 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Single global contour backdrop: fixed behind all content. */}
         <TopoBackground />
         <Navbar previews={previews} />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        {/* Fold stage: the navbar tips this whole sheet back when the menu
+            opens (folio-fold pattern). Transform is applied/removed by
+            Navbar; at rest it is plain flow. */}
+        <div id="page-stage" className="relative">
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
       </body>
     </html>
   );
