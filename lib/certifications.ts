@@ -1,11 +1,12 @@
 export type Certification = {
   id: string;
-  /** Scanned certificate sheet on Cloudinary (landscape original; the fan
-      card pads it into the 5:7 portrait face via a delivery transform). */
+  /** Scanned certificate sheet on Cloudinary (landscape original). */
   src: string;
   title: string;
   issuer: string;
   year: string;
+  /** Short punchy word for the outlined ghost backdrop behind the fan. */
+  ghost: string;
   /** Shown only inside the Dialog, never on the card. */
   caption: string;
 };
@@ -20,6 +21,7 @@ export const certifications: Certification[] = [
     title: "CCST Networking",
     issuer: "Cisco",
     year: "2026",
+    ghost: "CISCO",
     caption:
       "Cisco Certified Support Technician (CCST) in Networking — validated foundational skills in network architecture, IP addressing, routing and switching basics, wireless connectivity, and network security troubleshooting.",
   },
@@ -29,6 +31,7 @@ export const certifications: Certification[] = [
     title: "AWS re/Start Graduate",
     issuer: "Amazon Web Services",
     year: "2026",
+    ghost: "AWS",
     caption:
       "Graduate of the AWS re/Start cloud & IT readiness program — relational database querying with SQL, Python scripting, Linux system administration, computer networking, and core AWS infrastructure.",
   },
@@ -38,6 +41,7 @@ export const certifications: Certification[] = [
     title: "Top 10 Finalist — FIT Competition",
     issuer: "Universitas Kristen Satya Wacana",
     year: "2026",
+    ghost: "FIT",
     caption:
       "Top 10 national finalist in the FIT Competition 2026 (Web Development) with Team Bismillah Kita from IPB University — ranked 4th overall (91.42/100) in the preliminary round as the team's frontend designer.",
   },

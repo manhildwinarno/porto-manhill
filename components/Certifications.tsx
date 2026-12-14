@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlippingWordSwap } from "@/components/ui/flipping-word-swap";
 import { CardHandGallery } from "@/components/ui/card-hand-gallery";
 import {
@@ -11,14 +11,44 @@ import {
 } from "@/components/ui/dialog";
 import { certifications, type Certification } from "@/lib/certifications";
 
-// Certification & Achievements: flipping headline + a hand of scanned
-// certificate sheets. Cards hold art only; the caption lives in the
-// Dialog so the fan stays quiet (paper matte, no chrome).
+// Certification & Achievements: flipping headline + a hand of landscape
+// certificate sheets. The front sheet's title/issuer/year sit in a caption
+// bar under the fan (with clickable segment indicators); a giant outlined
+// ghost word of the active issuer fills the backdrop. The global
+// TopoBackground fades out while this section is on screen so its contour
+// lines never cross the documents. Clicking the front sheet opens the
+// Dialog with the full scan + caption.
 export default function Certifications() {
   const [openCert, setOpenCert] = useState<Certification | null>(null);
+  const [activeId, setActiveId] = useState(certifications[0]!.id);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const activeCert =
+    certifications.find((c) => c.id === activeId) ?? certifications[0]!;
+
+  // Keep the documents clean: fade the global topo layer out while this
+  // section is substantially on screen, restore it on the way out.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        window.dispatchEvent(
+          new CustomEvent(entry.isIntersecting ? "topo:suppress" : "topo:unsuppress"),
+        );
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.dispatchEvent(new CustomEvent("topo:unsuppress"));
+    };
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="achievements"
       aria-label="Certification and achievements"
       className="relative z-10 overflow-hidden bg-black text-white"
@@ -40,26 +70,64 @@ export default function Certifications() {
           </p>
         </div>
 
-        <div className="mt-10 md:mt-16">
+        <div className="relative mt-6 md:mt-10">
+          {/* Ghost issuer word behind the fan, swaps with the active sheet */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          >
+            <span
+              key={activeCert.id}
+              className="text-[clamp(5rem,17vw,15rem)] leading-none font-bold tracking-tighter whitespace-nowrap text-transparent select-none"
+              style={{ WebkitTextStroke: "1px rgba(205,242,43,0.13)" }}
+            >
+              {activeCert.ghost}
+            </span>
+          </div>
+
           <CardHandGallery
             cards={certifications.map((cert) => ({
               id: cert.id,
-              // Originals are landscape scans; pad them onto a cream 5:7
-              // matte so the portrait fan face never crops the document.
-              src: cert.src.replace(
-                "/image/upload/",
-                "/image/upload/c_pad,w_1050,h_1470,b_rgb:F3EFE3/",
-              ),
+              src: cert.src,
               title: `${cert.title} — ${cert.issuer}`,
             }))}
-            cardWidth={232}
+            activeId={activeId}
+            cardWidth={300}
+            cardRatio={1.4}
             showLabels={false}
+            onSelect={(card) => setActiveId(card.id)}
             onOpen={(card) =>
               setOpenCert(
                 certifications.find((cert) => cert.id === card.id) ?? null,
               )
             }
           />
+        </div>
+
+        {/* Caption bar: active sheet identity + segment indicators */}
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          <p aria-live="polite" className="text-lg font-semibold text-white">
+            {activeCert.title}
+            <span className="ml-3 text-sm font-medium text-white/45">
+              {activeCert.issuer} ·{" "}
+              <span className="text-[#CDF22B] tabular-nums">{activeCert.year}</span>
+            </span>
+          </p>
+          <div className="flex items-center gap-2" role="tablist" aria-label="Certificates">
+            {certifications.map((cert) => (
+              <button
+                key={cert.id}
+                type="button"
+                role="tab"
+                aria-selected={cert.id === activeId}
+                aria-label={cert.title}
+                onClick={() => setActiveId(cert.id)}
+                className={`h-[3px] cursor-pointer rounded-full transition-all duration-300 ${
+                  cert.id === activeId ? "w-12 bg-[#CDF22B]" : "w-6 bg-white/20 hover:bg-white/40"
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 

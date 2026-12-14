@@ -21,8 +21,10 @@ export interface CardHandGalleryProps {
   cards: readonly FanCardItem[];
   /** Active card id. Pass to control the selection yourself. */
   activeId?: string;
-  /** Card width in pixels. Height follows a 5:7 ratio. Shrinks to fit narrow containers. */
+  /** Card width in pixels. Height follows `cardRatio`. Shrinks to fit narrow containers. */
   cardWidth?: number;
+  /** Card width/height ratio. Defaults to 5/7 (portrait); use 1.4 for landscape sheets. */
+  cardRatio?: number;
   className?: string;
   /** Initially active card. Defaults to the first card. */
   defaultActiveId?: string;
@@ -58,6 +60,7 @@ export function CardHandGallery({
   cards,
   activeId: controlledActiveId,
   cardWidth = 224,
+  cardRatio = 5 / 7,
   className,
   defaultActiveId,
   onSelect,
@@ -116,7 +119,7 @@ export function CardHandGallery({
 
   // Every travel distance scales off the card, so the fan holds together at
   // any width instead of only at the default.
-  const height = width * 1.4;
+  const height = width / cardRatio;
   // Enough clearance under the hand for the outer cards to droop along the arc
   // without hanging out of the box — previews clip anything that does.
   const baseBottom = height * 0.09;
@@ -327,7 +330,7 @@ export function CardHandGallery({
                   {/* Decorative: the button label and the side text carry the name. */}
                   <Image
                     alt=""
-                    className="aspect-[5/7] select-none rounded-xl border border-border bg-muted object-cover shadow-lg"
+                    className="select-none rounded-xl border border-border bg-muted object-cover shadow-lg"
                     draggable={false}
                     height={Math.round(height)}
                     src={card.src}
