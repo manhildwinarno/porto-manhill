@@ -2,35 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { educations as defaultEducations, type TextItem } from "@/lib/static-content";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type EduItem = {
-  year: string;
-  title: string;
-  org: string;
-  desc: string;
-};
 
-const education: EduItem[] = [
-  {
-    year: "2024–Present",
-    title: "Bachelor of Applied Science — Computer Engineering Technology",
-    org: "IPB University — Bogor",
-    desc: "Coursework in industrial automation & PLC systems, IoT, embedded systems, digital design & PCB layout, computer networking, cloud computing, and web development.",
-  },
-  {
-    year: "2021–2024",
-    title: "IPA (Science)",
-    org: "SMA TQT Madinatul Qur'an — Depok",
-    desc: "Science program at TQT Madinatul Qur'an, Depok, West Java.",
-  },
-];
 
 // About — Education: vertical scroll scrub (top → down)
 // along a vertical year line on the left edge.
-export default function AboutEducation() {
+export default function AboutEducation({ items = defaultEducations }: { items?: TextItem[] }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -121,7 +102,7 @@ export default function AboutEducation() {
 
         {/* Cards */}
         <div className="flex flex-1 flex-col gap-6">
-          {education.map((item, i) => (
+          {items.map((item, i) => (
             <article
               key={i}
               className="edu-card group relative overflow-hidden rounded-3xl border border-black/15 bg-white p-8 transition-all hover:border-black/30 md:p-10"

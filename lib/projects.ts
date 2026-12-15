@@ -22,6 +22,15 @@ export type CraftTag =
 
 export type ContextTag = "Academic" | "Competition" | "Personal" | "Team";
 
+/** Controlled vocabularies (PRD content model) — enforced in /studio forms. */
+export const CRAFT_TAGS_BY_DISCIPLINE: Record<Discipline, CraftTag[]> = {
+  Engineering: ["Software", "Web", "AI", "Systems"],
+  Visual: ["Graphic", "Motion", "Video"],
+  Physical: ["IoT", "Electronics", "Product"],
+};
+
+export const CONTEXT_TAGS: ContextTag[] = ["Academic", "Competition", "Personal", "Team"];
+
 export type CaseStudyBlock = {
   id: string;
   label: string;

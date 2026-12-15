@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import TopoBackground from "@/components/TopoBackground";
-import { getPublished } from "@/lib/projects";
+import { getPublishedProjects } from "@/lib/store";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
     "Personal portfolio of a student software engineer and designer. Engineering, visual, and physical builds.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  const previews = getPublished().slice(0, 6);
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const previews = (await getPublishedProjects()).slice(0, 6);
 
   return (
     <html

@@ -5,52 +5,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TextMorph } from "./ui/text-morph";
 import SectionBackgroundScrub from "./SectionBackgroundScrub";
+import { experiences as defaultExperiences, type TextItem } from "@/lib/static-content";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type ExpItem = {
-  year: string;
-  title: string;
-  org: string;
-  desc: string;
-};
-
 // Cards alternate above/below the rail in a fixed slot, so every card sits
-// exactly 24px off the line and every node lands under its card's centre.
-// Chronological ascending: oldest experience enters first (right), newest
-// (GARY, 2026) is the last card to arrive as the track exits left.
-const experiences: ExpItem[] = [
-  {
-    year: "2022",
-    title: "Freelance Visual & Motion Designer",
-    org: "Self-employed — Minama Es (2022–2023)",
-    desc: "Posters, social media, and motion graphics for local SMEs — including a visual identity refresh for Minama Es.",
-  },
-  {
-    year: "2025",
-    title: "Event Division Staff",
-    org: "Qur'an Festival — IPB University",
-    desc: "Coordinating stage rundowns and competition schedules for the main awarding ceremony.",
-  },
-  {
-    year: "2025",
-    title: "OHS Division Staff",
-    org: "Sikrab TEK — IPB University",
-    desc: "Event safety SOPs and rapid on-site hazard mitigation during orientation — zero safety incidents.",
-  },
-  {
-    year: "2026",
-    title: "Frontend Developer Staff",
-    org: "Codepanda — IPB University",
-    desc: "Reusable front-end components and boilerplates; standardized responsive, accessible UI patterns with designers.",
-  },
-  {
-    year: "2026",
-    title: "Media and Branding Staff",
-    org: "GARY — IPB University",
-    desc: "GARY's visual identity: Instagram feeds, carousels, and reusable live-report frame templates.",
-  },
-];
+// exactly 24px off the line and every node lands under its card\u2019s centre.
+
 
 // About — Experience: pinned horizontal scrub (right → left) along a
 // horizontal year line, oldest → newest. The track is already travelling
@@ -63,7 +24,7 @@ const experiences: ExpItem[] = [
 // center, is force-activated at 97% pin progress). The entry backdrop
 // scrubs lime → opaque black. Section locks until the last card, then releases.
 // Mobile and prefers-reduced-motion get a static stacked list, no pin.
-export default function AboutExperience() {
+export default function AboutExperience({ items = defaultExperiences }: { items?: TextItem[] }) {
   const root = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
@@ -223,7 +184,7 @@ export default function AboutExperience() {
             <span className="sr-only">Experience — </span>
             <TextMorph
               index={active}
-              words={experiences.map((e) => e.title)}
+              words={items.map((e) => e.title)}
               className="text-3xl font-bold tracking-tighter text-white md:text-5xl"
             />
           </h2>
@@ -245,7 +206,7 @@ export default function AboutExperience() {
               <div className="exp-line-fill absolute inset-0 origin-left scale-x-0 rounded-full bg-[#FF5A1F]" />
             </div>
 
-            {experiences.map((item, i) => {
+            {items.map((item, i) => {
               const pos = i % 2 === 0 ? "top" : "bottom";
               const card = (
                 <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#FF5A1F]/40 md:w-[420px] md:shrink-0">

@@ -18,13 +18,13 @@ import { certifications, type Certification } from "@/lib/certifications";
 // TopoBackground fades out while this section is on screen so its contour
 // lines never cross the documents. Clicking the front sheet opens the
 // Dialog with the full scan + caption.
-export default function Certifications() {
+export default function Certifications({ items = certifications }: { items?: Certification[] }) {
   const [openCert, setOpenCert] = useState<Certification | null>(null);
-  const [activeId, setActiveId] = useState(certifications[0]!.id);
+  const [activeId, setActiveId] = useState(items[0]?.id ?? certifications[0]!.id);
   const sectionRef = useRef<HTMLElement>(null);
 
   const activeCert =
-    certifications.find((c) => c.id === activeId) ?? certifications[0]!;
+    items.find((c) => c.id === activeId) ?? items[0] ?? certifications[0]!;
 
   // Keep the documents clean: fade the global topo layer out while this
   // section is substantially on screen, restore it on the way out.
@@ -86,7 +86,7 @@ export default function Certifications() {
           </div>
 
           <CardHandGallery
-            cards={certifications.map((cert) => ({
+            cards={items.map((cert) => ({
               id: cert.id,
               src: cert.src,
               title: `${cert.title} — ${cert.issuer}`,
@@ -98,7 +98,7 @@ export default function Certifications() {
             onSelect={(card) => setActiveId(card.id)}
             onOpen={(card) =>
               setOpenCert(
-                certifications.find((cert) => cert.id === card.id) ?? null,
+                items.find((cert) => cert.id === card.id) ?? null,
               )
             }
           />
@@ -114,7 +114,7 @@ export default function Certifications() {
             </span>
           </p>
           <div className="flex items-center gap-2" role="tablist" aria-label="Certificates">
-            {certifications.map((cert) => (
+            {items.map((cert) => (
               <button
                 key={cert.id}
                 type="button"

@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  getAdjacentProjects,
-  getBySlug,
-  getCaseStudyBlocks,
-  getPublished,
-} from "@/lib/projects";
+import { getCaseStudyBlocks } from "@/lib/projects";
+import { getProjectBySlug, getPublishedProjects } from "@/lib/store";
 import ProjectSlideshow from "@/components/ProjectSlideshow";
 import {
   Accordion,
@@ -15,8 +11,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-export function generateStaticParams() {
-  return getPublished().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const published = await getPublishedProjects();
+  return published.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -25,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = getBySlug(slug);
+  const project = await getProjectBySlug(slug);
   if (!project) return { title: "Not found" };
   return {
     title: `${project.title} by Manhill`,
@@ -52,10 +49,18 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getBySlug(slug);
+  const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const adjacent = getAdjacentProjects(project.slug);
+  const publishedList = await getPublishedProjects();
+  const adjIndex = publishedList.findIndex((p) => p.slug === project.slug);
+  const adjacent =
+    adjIndex === -1 || publishedList.length === 0
+      ? null
+      : {
+          prev: publishedList[(adjIndex - 1 + publishedList.length) % publishedList.length]!,
+          next: publishedList[(adjIndex + 1) % publishedList.length]!,
+        };
   const blocks = getCaseStudyBlocks(project);
   const media = project.media?.length ? project.media : [project.cover];
 
