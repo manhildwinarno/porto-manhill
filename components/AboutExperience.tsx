@@ -248,7 +248,7 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
                       className="exp-dot h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#FF5A1F] bg-black md:absolute md:top-1/2 md:left-1/2 md:h-4 md:w-4 md:-translate-x-1/2 md:-translate-y-1/2"
                     />
                     <span
-                      className={`exp-year text-sm font-semibold tabular-nums tracking-[0.12em] text-white md:absolute md:left-1/2 md:-translate-x-1/2 ${
+                      className={`exp-year rounded-full bg-black/70 px-2 py-0.5 text-sm font-semibold tabular-nums tracking-[0.12em] text-white backdrop-blur-sm md:absolute md:left-1/2 md:-translate-x-1/2 ${
                         pos === "top"
                           ? "md:top-[calc(50%+14px)]"
                           : "md:bottom-[calc(50%+14px)]"

@@ -128,7 +128,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                       <span className="text-3xl font-bold tracking-tighter text-white transition-all duration-300 group-hover:translate-x-2 group-hover:text-black md:text-5xl">
                         {p.title}
                       </span>
-                      <span className="shrink-0 text-sm text-white/45 tabular-nums transition-colors group-hover:text-black/60">
+                      <span className="shrink-0 text-sm text-white/60 tabular-nums transition-colors group-hover:text-black/60">
                         {p.year} · {p.discipline}
                       </span>
                     </span>

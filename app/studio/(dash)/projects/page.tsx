@@ -23,7 +23,7 @@ export default async function StudioProjectsPage() {
           <li key={p.slug} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <div>
               <p className="font-medium text-white">{p.title}</p>
-              <p className="mt-0.5 text-sm text-white/40">
+              <p className="mt-0.5 text-sm text-white/55">
                 /{p.slug} · {p.year} · {p.discipline}
               </p>
             </div>

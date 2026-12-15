@@ -276,6 +276,7 @@ export function TextMorph({
         "relative inline-block max-w-full align-baseline",
         className,
       )}
+      role="img"
       aria-label={currentWord}
       aria-live="off"
     >

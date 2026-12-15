@@ -108,7 +108,7 @@ export default function Certifications({ items = certifications }: { items?: Cer
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <p aria-live="polite" className="text-lg font-semibold text-white">
             {activeCert.title}
-            <span className="ml-3 text-sm font-medium text-white/45">
+            <span className="ml-3 text-sm font-medium text-white/60">
               {activeCert.issuer} ·{" "}
               <span className="text-[#FF5A1F] tabular-nums">{activeCert.year}</span>
             </span>
@@ -155,7 +155,7 @@ export default function Certifications({ items = certifications }: { items?: Cer
                 <p className="text-base font-medium text-white">
                   {openCert.title}
                 </p>
-                <p className="mt-1 text-xs tabular-nums text-white/45">
+                <p className="mt-1 text-xs tabular-nums text-white/60">
                   {openCert.issuer} · {openCert.year}
                 </p>
                 <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-white/55">

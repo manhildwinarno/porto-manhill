@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCaseStudyBlocks } from "@/lib/projects";
 import { getProjectBySlug, getPublishedProjects } from "@/lib/store";
+import { siteUrl } from "@/lib/site";
 import ProjectSlideshow from "@/components/ProjectSlideshow";
 import {
   Accordion,
@@ -24,13 +25,26 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Not found" };
+  const publishedYear = /^\d{4}$/.test(project.year) ? `${project.year}-01-01` : undefined;
   return {
-    title: `${project.title} by Manhill`,
+    title: project.title,
     description: project.tldr,
+    ...(siteUrl() ? { alternates: { canonical: `/project/${project.slug}` } } : {}),
     openGraph: {
-      title: `${project.title} by Manhill`,
+      type: "article",
+      title: project.title,
       description: project.tldr,
-      images: [{ url: project.cover }],
+      url: `/project/${project.slug}`,
+      siteName: "Manhill Dwinarno",
+      locale: "en_US",
+      ...(publishedYear ? { publishedTime: publishedYear } : {}),
+      images: [{ url: project.cover, alt: `${project.title} — ${project.tldr}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.tldr,
+      images: [project.cover],
     },
   };
 }
@@ -63,9 +77,36 @@ export default async function ProjectPage({
         };
   const blocks = getCaseStudyBlocks(project);
   const media = project.media?.length ? project.media : [project.cover];
+  const publishedYear = /^\d{4}$/.test(project.year) ? `${project.year}-01-01` : undefined;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        headline: project.title,
+        description: project.tldr,
+        image: project.cover,
+        author: { "@type": "Person", name: "Hilman Rabbani Dwinarno", alternateName: "Manhill Dwinarno" },
+        genre: project.discipline,
+        ...(publishedYear ? { datePublished: publishedYear } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+          { "@type": "ListItem", position: 2, name: "Work", item: "/#work" },
+          { "@type": "ListItem", position: 3, name: project.title, item: `/project/${project.slug}` },
+        ],
+      },
+    ],
+  };
 
   return (
     <article className="relative z-10 bg-black text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-[1600px] px-4 md:px-8">
         {/* Top row: back to Work + project stepping */}
         <div className="flex items-center justify-between gap-4 border-b border-white/10 py-5">
@@ -158,25 +199,25 @@ export default async function ProjectPage({
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <dl className="space-y-5 text-sm">
             <div>
-              <dt className="text-xs text-white/40">Year</dt>
+              <dt className="text-xs text-white/55">Year</dt>
               <dd className="mt-1 tabular-nums text-white/85">{project.year}</dd>
             </div>
             <div>
-              <dt className="text-xs text-white/40">Discipline</dt>
+              <dt className="text-xs text-white/55">Discipline</dt>
               <dd className="mt-1 text-white/85">{project.discipline}</dd>
             </div>
             <div>
-              <dt className="text-xs text-white/40">Role</dt>
+              <dt className="text-xs text-white/55">Role</dt>
               <dd className="mt-1 text-white/85">{project.role}</dd>
             </div>
             <div>
-              <dt className="text-xs text-white/40">Context</dt>
+              <dt className="text-xs text-white/55">Context</dt>
               <dd className="mt-1 text-white/85">
                 {project.context.join(", ")}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-white/40">Tools</dt>
+              <dt className="text-xs text-white/55">Tools</dt>
               <dd className="mt-2 flex flex-wrap gap-2">
                 {project.stack.map((s) => (
                   <span
@@ -233,7 +274,7 @@ export default async function ProjectPage({
               href={`/project/${adjacent.prev.slug}`}
               className="group rounded-2xl border border-white/10 p-6 transition-colors hover:border-[#FF5A1F]/60"
             >
-              <span className="text-xs text-white/40">Previous</span>
+              <span className="text-xs text-white/55">Previous</span>
               <p className="mt-2 text-xl font-medium tracking-[-0.03em] text-white/85 transition-colors group-hover:text-[#FF5A1F] md:text-2xl">
                 {adjacent.prev.title}
               </p>
@@ -242,7 +283,7 @@ export default async function ProjectPage({
               href={`/project/${adjacent.next.slug}`}
               className="group rounded-2xl border border-white/10 p-6 text-right transition-colors hover:border-[#FF5A1F]/60"
             >
-              <span className="text-xs text-white/40">Next</span>
+              <span className="text-xs text-white/55">Next</span>
               <p className="mt-2 text-xl font-medium tracking-[-0.03em] text-white/85 transition-colors group-hover:text-[#FF5A1F] md:text-2xl">
                 {adjacent.next.title}
               </p>

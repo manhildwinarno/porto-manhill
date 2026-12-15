@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 function Word({ text }: { text: string }) {
   return (
-    <span className="hero-line" aria-label={text}>
+    <span className="hero-line">
       <span className="hero-line-inner inline-block" aria-hidden="true">
         {text.split("").map((c, i) => (
           <span key={i} className="hero-char">

@@ -57,6 +57,7 @@ function revalidateContent(slug?: string) {
   revalidatePath("/", "layout");
   if (slug) revalidatePath(`/project/${slug}`);
   revalidatePath("/studio", "layout");
+  revalidatePath("/sitemap.xml");
 }
 
 // ---- Auth ----

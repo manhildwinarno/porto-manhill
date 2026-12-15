@@ -84,7 +84,7 @@ export default function Footer() {
   return (
     <footer id="contact" className="relative z-10 overflow-x-clip bg-black text-white">
       <div className="mx-auto max-w-[1600px] px-4 pt-24 pb-16 text-center md:px-8 md:pt-32 md:pb-20">
-        <p className="text-xs font-semibold tracking-[0.22em] text-white/45 uppercase">
+        <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
           Open for internships &amp; freelance
         </p>
         <h2 className="mt-6">

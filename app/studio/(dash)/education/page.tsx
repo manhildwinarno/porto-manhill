@@ -25,11 +25,11 @@ export default async function StudioEducationPage() {
               <summary className="flex cursor-pointer items-center justify-between px-5 py-4 text-sm">
                 <span>
                   <span className="font-medium text-white">{item.title}</span>
-                  <span className="ml-3 text-white/40">
+                  <span className="ml-3 text-white/55">
                     {item.year} · {item.org}
                   </span>
                 </span>
-                <span className="text-white/40 transition-transform group-open:rotate-180">▾</span>
+                <span className="text-white/55 transition-transform group-open:rotate-180">▾</span>
               </summary>
               <div className="border-t border-white/10 px-5 py-5">
                 <TextItemForm action={saveEducation} initial={item} submitLabel="Save changes" />

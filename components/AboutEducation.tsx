@@ -91,7 +91,7 @@ export default function AboutEducation({ items = defaultEducations }: { items?: 
       <div className="mx-auto flex max-w-[1600px] gap-8 px-4 py-16 md:gap-16 md:px-8 md:py-24">
         {/* Vertical year line */}
         <div className="relative hidden shrink-0 flex-col items-center md:flex">
-          <span className="mb-6 text-xs font-semibold uppercase tracking-widest text-black/50">
+          <span className="mb-6 text-xs font-semibold uppercase tracking-widest text-black/70">
             Education
           </span>
           <div className="relative flex flex-1 flex-col items-center">

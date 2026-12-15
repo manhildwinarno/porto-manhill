@@ -22,7 +22,7 @@ export default async function StudioCertificationsPage() {
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <div>
               <p className="font-medium text-white">{c.title}</p>
-              <p className="mt-0.5 text-sm text-white/40">
+              <p className="mt-0.5 text-sm text-white/55">
                 {c.issuer} · <span className="text-[#FF5A1F] tabular-nums">{c.year}</span>
               </p>
             </div>
