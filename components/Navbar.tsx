@@ -68,6 +68,34 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const tlCurtainRef = useRef<gsap.core.Timeline | null>(null);
   const modeRef = useRef<MenuMode>("curtain");
   const reducedRef = useRef(false);
+  const settledRef = useRef(false);
+
+  // "Settled" = window load fired and fonts ready. Before that, late
+  // ScrollTrigger refreshes (load/font-driven) can land mid-fold and make
+  // the page jump/blink; the fold then applies instantly instead of
+  // animating through the jank window (see the driver below).
+  useEffect(() => {
+    let cancelled = false;
+    let loadDone = document.readyState === "complete";
+    let fontsDone = false;
+    const check = () => {
+      if (!cancelled && loadDone && fontsDone) settledRef.current = true;
+    };
+    const onLoad = () => {
+      loadDone = true;
+      check();
+    };
+    if (!loadDone) window.addEventListener("load", onLoad, { once: true });
+    document.fonts?.ready.then(() => {
+      fontsDone = true;
+      check();
+    });
+    check();
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", onLoad);
+    };
+  }, []);
   const pendingNavRef = useRef<string | null>(null);
   const pathnameRef = useRef(pathname);
 
@@ -212,8 +240,15 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       setScrollLocked(true);
       queueMicrotask(() => setMounted(true));
       window.dispatchEvent(new CustomEvent("topo:pause"));
-      if (reducedRef.current) {
+      // Not settled yet + fold mode: jump straight to the folded pose in
+      // one repaint instead of animating through late-load jank/refreshes.
+      const instantFold = modeRef.current === "fold" && !settledRef.current;
+      if (instantFold) ScrollTrigger.refresh();
+      if (reducedRef.current || instantFold) {
         tl?.progress(1);
+        // Absorb any pending load-driven refresh now (same repaint as the
+        // pose jump) so it can't land mid-open later.
+        if (instantFold) ScrollTrigger.refresh();
         const rowEls = navRef.current?.querySelectorAll(".nav-row");
         if (rowEls) gsap.set(rowEls, { clearProps: "opacity,transform" });
         requestAnimationFrame(() =>
@@ -363,6 +398,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
           : "curtain";
       modeRef.current = m;
       setMode(m);
+      // Measure cleanly BEFORE any fold transform is applied, so no
+      // pending refresh correction lands mid-animation.
+      if (m === "fold") ScrollTrigger.refresh();
     }
     setOpen((v) => !v);
   };
