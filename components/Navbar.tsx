@@ -69,6 +69,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const modeRef = useRef<MenuMode>("curtain");
   const reducedRef = useRef(false);
   const settledRef = useRef(false);
+  const foldPrimedRef = useRef(false);
 
   // "Settled" = window load fired and fonts ready. Before that, late
   // ScrollTrigger refreshes (load/font-driven) can land mid-fold and make
@@ -240,11 +241,19 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       setScrollLocked(true);
       queueMicrotask(() => setMounted(true));
       window.dispatchEvent(new CustomEvent("topo:pause"));
-      // Not settled yet + fold mode: jump straight to the folded pose in
-      // one repaint instead of animating through late-load jank/refreshes.
-      const instantFold = modeRef.current === "fold" && !settledRef.current;
+      // The FIRST fold open of the page session always jumps straight to
+      // the folded pose in one repaint. On a freshly loaded page the first
+      // timeline play still races late ScrollTrigger refreshes (hero pin,
+      // experience heights) and the first-paint of the mounted overlay —
+      // visible as tilt → blink → settle. Refreshing first and applying
+      // the pose synchronously leaves no animated frames to corrupt.
+      // Later opens animate normally (timeline is warm by then).
+      const instantFold =
+        modeRef.current === "fold" &&
+        (!settledRef.current || !foldPrimedRef.current);
       if (instantFold) ScrollTrigger.refresh();
       if (reducedRef.current || instantFold) {
+        if (modeRef.current === "fold") foldPrimedRef.current = true;
         tl?.progress(1);
         // Absorb any pending load-driven refresh now (same repaint as the
         // pose jump) so it can't land mid-open later.
@@ -255,6 +264,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
           firstLinkRef.current?.focus({ preventScroll: true }),
         );
       } else {
+        if (modeRef.current === "fold") foldPrimedRef.current = true;
         if (tl && tl.progress() === 0) tl.invalidate();
         tl?.timeScale(1).play();
         const t = window.setTimeout(
@@ -384,7 +394,11 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const onNavClick = (e: React.MouseEvent, id: string) => {
     if (pathnameRef.current === "/") {
       e.preventDefault();
-      pendingNavRef.current = id;
+      // Menu open: close first, scroll when the close finishes
+      // (finishClose → runPendingNav). Menu closed (header HIRE ME):
+      // scroll right away — pendingNav would never run without a close.
+      if (open) pendingNavRef.current = id;
+      else scrollToSection(id);
     }
     setOpen(false);
   };
@@ -398,9 +412,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
           : "curtain";
       modeRef.current = m;
       setMode(m);
-      // Measure cleanly BEFORE any fold transform is applied, so no
-      // pending refresh correction lands mid-animation.
-      if (m === "fold") ScrollTrigger.refresh();
+      // No ScrollTrigger.refresh() here: it used to land in a paint before
+      // the driver effect ran (visible blink on first open). The driver
+      // refreshes immediately before applying/playing the fold instead.
     }
     setOpen((v) => !v);
   };
@@ -445,7 +459,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               href="/#contact"
               scroll={false}
               onClick={(e) => onNavClick(e, "contact")}
-              className="hidden rounded-xl bg-black px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF5A1F] hover:text-black md:inline-block"
+              className="hidden rounded-xl bg-black px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-white hover:text-black md:inline-block"
             >
               HIRE ME
             </Link>
@@ -586,7 +600,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 origin-right scale-x-0 bg-[#FF5A1F] transition-transform duration-300 ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
+                    className="absolute inset-0 origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
                   />
                   <span className="relative z-10">{s.label}</span>
                 </a>

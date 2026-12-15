@@ -64,7 +64,11 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
           if (d === lastPinDist) return;
           lastPinDist = d;
           spacer.style.height = `calc(100dvh + ${d}px)`;
-          sticky.style.height = "100dvh";
+          // Sticky area starts below the 64px sticky header (md:top-16):
+          // the headline can then never slide under the logo on short
+          // viewports (100% zoom on a laptop), where justify-center
+          // overflow used to push it up into the header.
+          sticky.style.height = "calc(100dvh - 64px)";
         };
         setHeights();
 
@@ -176,9 +180,9 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
       <div ref={spacerRef} className="relative">
         <div
           ref={stickyRef}
-          className="relative flex flex-col justify-center overflow-x-clip md:sticky md:top-0 md:overflow-hidden"
+          className="relative flex flex-col justify-center overflow-x-clip md:sticky md:top-16 md:overflow-hidden"
         >
-      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-16 md:pb-6">
+      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-8 md:pb-6">
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">
           <h2>
             <span className="sr-only">Experience — </span>
@@ -223,7 +227,7 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
               return (
                 <div
                   key={`${item.year}-${item.title}`}
-                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(500px,calc(100dvh-232px),600px)] md:w-[420px]"
+                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(460px,calc(100dvh-260px),600px)] md:w-[420px]"
                 >
                   <div
                     className={`exp-slot-top flex md:h-1/2 md:items-end md:justify-center md:pb-6 ${
