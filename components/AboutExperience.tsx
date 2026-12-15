@@ -212,7 +212,7 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
             <TextMorph
               index={active}
               words={items.map((e) => e.title)}
-              className="text-3xl font-bold tracking-tighter text-white md:text-[clamp(2rem,calc(100dvh/16),3rem)]"
+              className="text-[clamp(1rem,min(5.4vw,calc(100dvh/16)),3rem)] font-bold tracking-tighter text-white"
             />
           </h2>
         </div>

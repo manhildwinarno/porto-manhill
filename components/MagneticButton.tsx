@@ -37,10 +37,14 @@ export default function MagneticButton({ href, children, variant = "lime" }: Pro
           ? "border border-black/40 text-black"
           : "border border-zinc-700 text-white";
 
+  // External (http/https) links open in a new tab; mailto stays same-tab.
+  const external = /^https?:\/\//.test(href);
+
   return (
     <a
       ref={ref}
       href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       className={`inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-semibold transition-all active:translate-y-[1px] active:scale-[0.98] ${styles}`}

@@ -596,6 +596,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 <a
                   key={s.label}
                   href={s.href}
+                  {...(s.href.startsWith("http")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
                   className="group relative overflow-hidden rounded-full bg-black/70 px-3 py-1.5 text-sm font-semibold tracking-[0.18em] text-white/70 uppercase backdrop-blur-sm transition-colors duration-200 hover:text-black"
                 >
                   <span

@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 function Word({ text }: { text: string }) {
   return (
     <span className="hero-line">
-      <span className="hero-line-inner inline-block" aria-hidden="true">
+      <span className="hero-line-inner inline-block whitespace-nowrap" aria-hidden="true">
         {text.split("").map((c, i) => (
           <span key={i} className="hero-char">
             {c}
@@ -89,7 +89,7 @@ export default function Hero() {
       className="relative z-10 -mt-16 overflow-hidden bg-[#FF5A1F] text-black"
     >
       <div className="hero-stack relative z-10 mx-auto flex min-h-[100dvh] max-w-6xl flex-col items-center justify-center px-4 pt-20 pb-12 text-center md:px-8">
-        <h1 className="hero-name text-[18vw] font-bold leading-[0.82] tracking-tighter md:text-[14vw] lg:text-[11.5rem] cursor-pointer">
+        <h1 className="hero-name text-[14vw] font-bold leading-[0.82] tracking-tighter lg:text-[11.5rem] cursor-pointer">
           <Word text="MANHILL" />
           <Word text="DWINARNO" />
         </h1>

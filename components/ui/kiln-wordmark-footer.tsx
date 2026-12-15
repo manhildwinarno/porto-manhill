@@ -373,10 +373,13 @@ const BOOST = 0.42
 
 function LinkItem({ link, onLinkClick }: { link: KilnLink; onLinkClick?: (label: string, href?: string) => void }) {
   const { label, href } = link
+  // External links (socials) open in a new tab; in-page anchors stay put.
+  const external = !!href && /^https?:\/\//.test(href)
   return (
     <a
       className="kwf-link"
       href={href || "#"}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       onClick={(e) => {
         // "#" and missing hrefs never rewrite the host page's hash
         if (!href || href === "#") e.preventDefault()
