@@ -67,7 +67,9 @@
 
 html {
   background: #000000;
-  scroll-behavior: smooth;
+  /* No CSS scroll-behavior here: Lenis owns smoothing, and a global
+     smooth-behavior makes Next's route-transition scroll-to-top animate
+     against Lenis's instant resets (pages land at the old position). */
 }
 
 body {
@@ -150,6 +152,19 @@ a.nav-menu-link:focus-visible {
 .text-stroke-paper {
   -webkit-text-stroke: 2px rgba(255, 255, 255, 0.85);
   color: transparent;
+}
+
+/* Project slideshow progress segments: fill linear over the autoplay
+   interval; paused state freezes via animation-play-state inline. */
+@keyframes slideshow-seg {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.slideshow-seg {
+  transform-origin: left;
+  animation-name: slideshow-seg;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }
 
 /* Navbar menu: glyphs pushed by the character-scatter hover must not clip

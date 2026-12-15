@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -85,6 +85,37 @@ export default function SmoothScroll() {
       lenis?.destroy();
     };
   }, []);
+
+  // Route change without a hash: reset to the top. The shared Lenis
+  // instance survives navigation and would otherwise keep its animated
+  // scroll value from the previous page, dragging the new route back
+  // down to the old position. Skipped on first mount (reload keeps the
+  // browser's own scroll restoration) and when a hash target exists
+  // (the align effect below owns that case).
+  const prevPathRef = useRef(pathname);
+  useEffect(() => {
+    const prev = prevPathRef.current;
+    prevPathRef.current = pathname;
+    if (prev === pathname) return;
+    if (window.location.hash) return;
+    const reset = () => {
+      if (activeLenis) {
+        activeLenis.scrollTo(0, { immediate: true, force: true });
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    };
+    reset();
+    // Re-assert after paint: Next's own route-transition scroll handling
+    // runs around the same commit and can re-apply the old position.
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!window.location.hash && window.scrollY > 8) reset();
+      }),
+    );
+    ScrollTrigger.refresh();
+    return () => cancelAnimationFrame(raf);
+  }, [pathname]);
 
   // Re-align hash targets (like /#work from case study pages) after GSAP
   // ScrollTrigger pins on home finish mounting and insert their spacers.

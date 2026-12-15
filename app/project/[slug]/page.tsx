@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -8,7 +7,7 @@ import {
   getCaseStudyBlocks,
   getPublished,
 } from "@/lib/projects";
-import Gallery from "@/components/Gallery";
+import ProjectSlideshow from "@/components/ProjectSlideshow";
 import {
   Accordion,
   AccordionContent,
@@ -59,18 +58,16 @@ export default async function ProjectPage({
   const adjacent = getAdjacentProjects(project.slug);
   const blocks = getCaseStudyBlocks(project);
   const media = project.media?.length ? project.media : [project.cover];
-  const hero = media[0];
-  const process = media.slice(1);
 
   return (
     <article className="relative z-10 bg-black text-white">
       <div className="mx-auto max-w-[1600px] px-4 md:px-8">
-        {/* Top row: back to the Work dial + project stepping */}
+        {/* Top row: back to Work + project stepping */}
         <div className="flex items-center justify-between gap-4 border-b border-white/10 py-5">
           <Link
             href="/#work"
             scroll={false}
-            className="text-sm text-white/60 transition-colors hover:text-[#CDF22B]"
+            className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
           >
             Back to work
           </Link>
@@ -79,14 +76,14 @@ export default async function ProjectPage({
               <Link
                 href={`/project/${adjacent.prev.slug}`}
                 aria-label={`Previous project: ${adjacent.prev.title}`}
-                className="flex h-9 items-center rounded-full border border-white/15 px-4 text-xs text-white/60 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                className="flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
               >
                 Prev
               </Link>
               <Link
                 href={`/project/${adjacent.next.slug}`}
                 aria-label={`Next project: ${adjacent.next.title}`}
-                className="flex h-9 items-center rounded-full border border-white/15 px-4 text-xs text-white/60 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                className="flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
               >
                 Next
               </Link>
@@ -114,22 +111,41 @@ export default async function ProjectPage({
               </span>
             ))}
           </div>
+
+          {project.links ? (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {linkLabels.map(({ key, label }) =>
+                project.links?.[key] ? (
+                  <a
+                    key={key}
+                    href={project.links[key]}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex min-h-[48px] items-center rounded-full px-6 text-base font-semibold transition-all hover:-translate-y-0.5 ${
+                      key === "demo"
+                        ? "bg-[#CDF22B] text-black hover:bg-white"
+                        : "border border-white/25 text-white hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                    }`}
+                  >
+                    {label}
+                  </a>
+                ) : null,
+              )}
+            </div>
+          ) : null}
         </header>
 
-        {/* Documentation hero */}
-        <figure data-no-topo className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] md:mt-14">
-          <div className="relative aspect-[16/9] w-full">
-            <Image
-              src={hero}
-              alt={`${project.title} main view`}
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 1200px"
-              quality={90}
-              className="object-contain"
-            />
-          </div>
-        </figure>
+        {/* Slideshow: every project photo auto-advances (paused on hover,
+            focus, offscreen, or reduced motion); filmstrip + lightbox. */}
+        <div className="mt-10 md:mt-14">
+          <ProjectSlideshow
+            slides={media.map((src, i) => ({
+              src,
+              alt: i === 0 ? `${project.title} main view` : `${project.title} documentation ${i}`,
+            }))}
+            title={project.title}
+          />
+        </div>
       </div>
 
       {/* Case study: metadata aside + accordion blocks */}
@@ -169,27 +185,7 @@ export default async function ProjectPage({
             </div>
           </dl>
 
-          {project.links ? (
-            <div className="mt-8 border-t border-white/10 pt-5">
-              <p className="text-xs text-white/40">External</p>
-              <ul className="mt-3 space-y-2">
-                {linkLabels.map(({ key, label }) =>
-                  project.links?.[key] ? (
-                    <li key={key}>
-                      <a
-                        href={project.links[key]}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm text-white/70 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#CDF22B] hover:decoration-[#CDF22B]/60"
-                      >
-                        {label}
-                      </a>
-                    </li>
-                  ) : null,
-                )}
-              </ul>
-            </div>
-          ) : null}
+          {/* External links live in the hero CTA row above. */}
         </aside>
 
         <Accordion
@@ -222,21 +218,7 @@ export default async function ProjectPage({
         </Accordion>
       </div>
 
-      {process.length > 0 ? (
-        <div className="mx-auto max-w-[1600px] px-4 pb-16 md:px-8 md:pb-24">
-          <h2 className="border-t border-white/10 pt-6 text-xs text-white/40">
-            Process
-          </h2>
-          <div className="mt-8">
-            <Gallery
-              shots={process.map((src, i) => ({
-                src,
-                alt: `${project.title} process image ${i + 1}`,
-              }))}
-            />
-          </div>
-        </div>
-      ) : null}
+{/* Process photos live in the hero slideshow + filmstrip above. */}
 
       {/* Bottom stepping between projects */}
       {adjacent ? (
@@ -264,7 +246,7 @@ export default async function ProjectPage({
           <Link
             href="/#work"
             scroll={false}
-            className="mt-8 inline-block text-sm text-white/50 transition-colors hover:text-[#CDF22B]"
+            className="mt-8 inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
           >
             Back to all work
           </Link>
