@@ -59,7 +59,7 @@ async function main() {
       year text NOT NULL,
       title text NOT NULL,
       org text NOT NULL,
-      desc text NOT NULL,
+      "desc" text NOT NULL,
       sort_order integer NOT NULL DEFAULT 0,
       created_at timestamptz DEFAULT now(),
       updated_at timestamptz DEFAULT now()
@@ -70,7 +70,7 @@ async function main() {
       year text NOT NULL,
       title text NOT NULL,
       org text NOT NULL,
-      desc text NOT NULL,
+      "desc" text NOT NULL,
       sort_order integer NOT NULL DEFAULT 0,
       created_at timestamptz DEFAULT now(),
       updated_at timestamptz DEFAULT now()
@@ -92,10 +92,10 @@ async function main() {
       VALUES (${c.src}, ${c.title}, ${c.issuer}, ${c.year}, ${c.ghost}, ${c.caption}, ${i})`;
   }
   for (const [i, e] of experiences.entries()) {
-    await sql`INSERT INTO experiences (year, title, org, desc, sort_order) VALUES (${e.year}, ${e.title}, ${e.org}, ${e.desc}, ${i})`;
+    await sql`INSERT INTO experiences (year, title, org, "desc", sort_order) VALUES (${e.year}, ${e.title}, ${e.org}, ${e.desc}, ${i})`;
   }
   for (const [i, e] of educations.entries()) {
-    await sql`INSERT INTO educations (year, title, org, desc, sort_order) VALUES (${e.year}, ${e.title}, ${e.org}, ${e.desc}, ${i})`;
+    await sql`INSERT INTO educations (year, title, org, "desc", sort_order) VALUES (${e.year}, ${e.title}, ${e.org}, ${e.desc}, ${i})`;
   }
 
   console.log(
