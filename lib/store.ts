@@ -155,6 +155,27 @@ export async function getExperiencesList(): Promise<TextItem[]> {
   }
 }
 
+/** Admin lists keep row ids for edit forms (public lists drop them). */
+export async function getExperienceRowsAdmin() {
+  const db = getDb();
+  if (!db) return staticExperiences.map((s, i) => ({ id: -(i + 1), ...s, order: i }));
+  const rows = await db
+    .select()
+    .from(experiencesTable)
+    .orderBy(asc(experiencesTable.order));
+  return rows.map((r) => ({ id: r.id, year: r.year, title: r.title, org: r.org, desc: r.desc, order: r.order }));
+}
+
+export async function getEducationRowsAdmin() {
+  const db = getDb();
+  if (!db) return staticEducations.map((s, i) => ({ id: -(i + 1), ...s, order: i }));
+  const rows = await db
+    .select()
+    .from(educationsTable)
+    .orderBy(asc(educationsTable.order));
+  return rows.map((r) => ({ id: r.id, year: r.year, title: r.title, org: r.org, desc: r.desc, order: r.order }));
+}
+
 export async function getEducationsList(): Promise<TextItem[]> {
   const db = getDb();
   if (!db) return staticEducations;

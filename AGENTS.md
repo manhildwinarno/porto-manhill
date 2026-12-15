@@ -73,7 +73,7 @@ Build sequencing (locked): build strictly in list order (1 background → 2 hero
 
 ## Admin + security (hard rules)
 
-- `/admin` CRUD + draft/published + featured flag (date-order fallback if omitted). No roles/multi-user.
+- `/studio` CRUD + draft/published + featured flag (route renamed from PRD `/admin` per owner). No roles/multi-user. Content reads go through `lib/store.ts` (Neon via `DATABASE_URL`, static lib fallback when unset); public chrome (Navbar/Footer) hides on `/studio/*`.
 - Credentials ONLY in Vercel env vars, compared server-side via `process.env`. Never write literal secrets in code, comments, tests, or early commits — this was an explicit user lock.
 - Reject bad logins without revealing which field failed.
 

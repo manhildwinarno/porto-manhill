@@ -200,7 +200,8 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       tlFoldRef.current = null;
       tlCurtainRef.current = null;
     };
-  }, [finishClose]);
+    // Rebuild when returning from /studio (header unmounts there).
+  }, [finishClose, pathname]);
 
   // Open/close driver: picks the timeline for the mode chosen at open time.
   useEffect(() => {
@@ -369,6 +370,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const workCover = previews[0];
   const certCover = certifications[0];
   const isFold = mode === "fold";
+
+  // The studio shell has its own header; the public navbar doesn't render there.
+  if (pathname.startsWith("/studio")) return null;
 
   return (
     <>
