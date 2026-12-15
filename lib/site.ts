@@ -1,10 +1,11 @@
 // Single source for site identity used by metadata, robots, sitemap, and
-// JSON-LD. Set NEXT_PUBLIC_SITE_URL in production (Vercel env) to the real
-// origin, e.g. https://porto-manhill.vercel.app — without it, canonical and
-// social URLs stay relative and crawlers resolve them against the host.
-export function siteUrl(): string | undefined {
+// JSON-LD. NEXT_PUBLIC_SITE_URL (Vercel env) overrides the fallback below;
+// keep it in sync with the production domain if it ever changes again.
+export const SITE_FALLBACK_URL = "https://manhill.me";
+
+export function siteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
-  return raw ? raw : undefined;
+  return raw ? raw : SITE_FALLBACK_URL;
 }
 
 export const SITE_NAME = "Manhill Dwinarno";
