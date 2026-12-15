@@ -205,14 +205,20 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
           ref={stickyRef}
           className="relative flex flex-col justify-center overflow-x-clip md:sticky md:top-16 md:overflow-hidden"
         >
-      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-6 md:pb-4">
+      <div className="relative flex w-full flex-col pt-12 pb-10 md:pt-6 md:pb-4">
         <div className="exp-headline mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">
+          {/* Mobile: static eyebrow only. The morph headline is driven by
+              the desktop pin (active index never changes in the stacked
+              mobile list, so it would forever duplicate card #1). */}
+          <p aria-hidden="true" className="exp-eyebrow text-xs font-semibold tracking-[0.22em] text-white/60 uppercase md:hidden">
+            Experience
+          </p>
           <h2>
             <span className="sr-only">Experience — </span>
             <TextMorph
               index={active}
               words={items.map((e) => e.title)}
-              className="text-[clamp(1rem,min(5.4vw,calc(100dvh/16)),3rem)] font-bold tracking-tighter text-white"
+              className="hidden text-[clamp(1rem,min(5.4vw,calc(100dvh/16)),3rem)] font-bold tracking-tighter text-white md:inline-block"
             />
           </h2>
         </div>
