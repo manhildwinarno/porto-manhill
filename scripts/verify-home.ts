@@ -55,7 +55,7 @@ check("skills list has 6 labels", skills.length === 6, `found ${skills.length}`)
 check("marquee renders skills prop", read("components/WowStrip.tsx").includes("skills"));
 check("marquee free of project links", !read("components/WowStrip.tsx").includes("/project/"));
 check("hero shows full name", read("components/Hero.tsx").includes("MANHILL") && read("components/Hero.tsx").includes("DWINARNO"));
-check("hero on lime", read("components/Hero.tsx").includes("bg-[#CDF22B]"));
+check("hero on lime", read("components/Hero.tsx").includes("bg-[#FF5A1F]"));
 const driftUses = (page.match(/<DriftWord/g) ?? []).length;
 check("drift words on major sections", driftUses >= 3, `found ${driftUses}`);
 check("GSAP hero timeline", read("components/Hero.tsx").includes("ScrollTrigger"));

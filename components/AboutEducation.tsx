@@ -105,7 +105,7 @@ export default function AboutEducation() {
     <section
       ref={root}
       id="about-education"
-      className="relative z-10 overflow-hidden bg-[#CDF22B] text-black"
+      className="relative z-10 overflow-hidden bg-[#FF5A1F] text-black"
     >
       <div className="mx-auto flex max-w-[1600px] gap-8 px-4 py-16 md:gap-16 md:px-8 md:py-24">
         {/* Vertical year line */}
@@ -129,7 +129,7 @@ export default function AboutEducation() {
               {/* Geometric accent */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-3xl bg-[#CDF22B]/20 rotate-12 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-6"
+                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-3xl bg-[#FF5A1F]/20 rotate-12 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-6"
               />
 
               <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#1E47FB] uppercase">

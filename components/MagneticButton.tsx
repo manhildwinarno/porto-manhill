@@ -30,9 +30,9 @@ export default function MagneticButton({ href, children, variant = "lime" }: Pro
 
   const styles =
     variant === "lime"
-      ? "bg-[#CDF22B] text-black"
+      ? "bg-[#FF5A1F] text-black"
       : variant === "black"
-        ? "bg-black text-[#CDF22B]"
+        ? "bg-black text-[#FF5A1F]"
         : variant === "ink"
           ? "border border-black/40 text-black"
           : "border border-zinc-700 text-white";

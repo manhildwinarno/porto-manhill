@@ -12,7 +12,7 @@ export default function SectionHeading({ title, body, eyebrow, tone = "dark" }: 
       {eyebrow ? (
         <p
           className={`text-[11px] uppercase tracking-[0.18em] ${
-            onLime ? "text-black" : "text-[#CDF22B]"
+            onLime ? "text-black" : "text-[#FF5A1F]"
           }`}
         >
           {eyebrow}

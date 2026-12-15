@@ -199,7 +199,7 @@ export default function AboutExperience() {
       {/* Entry backdrop: lime (93%) → opaque black, completing exactly as
           the pin starts so TopoBackground never leaks through black. */}
       <SectionBackgroundScrub
-        from="rgba(205, 242, 43, 0.93)"
+        from="rgba(255,90,31, 0.93)"
         to="rgba(0, 0, 0, 1)"
         start="top bottom"
         end="top top"
@@ -242,17 +242,17 @@ export default function AboutExperience() {
               className="exp-year-line pointer-events-none absolute top-1/2 right-0 left-0 hidden h-[2px] -translate-y-1/2 md:block"
             >
               <div className="absolute inset-0 rounded-full bg-zinc-800" />
-              <div className="exp-line-fill absolute inset-0 origin-left scale-x-0 rounded-full bg-[#CDF22B]" />
+              <div className="exp-line-fill absolute inset-0 origin-left scale-x-0 rounded-full bg-[#FF5A1F]" />
             </div>
 
             {experiences.map((item, i) => {
               const pos = i % 2 === 0 ? "top" : "bottom";
               const card = (
-                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#CDF22B]/40 md:w-[420px] md:shrink-0">
+                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#FF5A1F]/40 md:w-[420px] md:shrink-0">
                   {/* Abstract geometric anchor */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-gradient-to-br from-[#CDF22B]/15 to-transparent opacity-60 transition-transform duration-700 group-hover:scale-125"
+                    className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-gradient-to-br from-[#FF5A1F]/15 to-transparent opacity-60 transition-transform duration-700 group-hover:scale-125"
                   />
                   <h3 className="mb-1 text-2xl font-bold">{item.title}</h3>
                   <p className="mb-4 text-sm text-zinc-400">{item.org}</p>
@@ -284,7 +284,7 @@ export default function AboutExperience() {
                     />
                     <span
                       aria-hidden="true"
-                      className="exp-dot h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#CDF22B] bg-black md:absolute md:top-1/2 md:left-1/2 md:h-4 md:w-4 md:-translate-x-1/2 md:-translate-y-1/2"
+                      className="exp-dot h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#FF5A1F] bg-black md:absolute md:top-1/2 md:left-1/2 md:h-4 md:w-4 md:-translate-x-1/2 md:-translate-y-1/2"
                     />
                     <span
                       className={`exp-year text-sm font-semibold tabular-nums tracking-[0.12em] text-white md:absolute md:left-1/2 md:-translate-x-1/2 ${

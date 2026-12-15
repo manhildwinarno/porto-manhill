@@ -67,7 +67,7 @@ export default async function ProjectPage({
           <Link
             href="/#work"
             scroll={false}
-            className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+            className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-white/70 transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
           >
             Back to work
           </Link>
@@ -76,14 +76,14 @@ export default async function ProjectPage({
               <Link
                 href={`/project/${adjacent.prev.slug}`}
                 aria-label={`Previous project: ${adjacent.prev.title}`}
-                className="flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                className="flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm text-white/70 transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
                 Prev
               </Link>
               <Link
                 href={`/project/${adjacent.next.slug}`}
                 aria-label={`Next project: ${adjacent.next.title}`}
-                className="flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                className="flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm text-white/70 transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
                 Next
               </Link>
@@ -92,7 +92,7 @@ export default async function ProjectPage({
         </div>
 
         <header className="pt-10 md:pt-16">
-          <p className="text-xs font-medium tabular-nums text-[#CDF22B] md:text-sm">
+          <p className="text-xs font-medium tabular-nums text-[#FF5A1F] md:text-sm">
             {project.year} · {project.discipline} · {project.role}
           </p>
           <h1 className="mt-4 max-w-[20ch] text-[clamp(2.6rem,6vw,5.5rem)] font-medium leading-[0.94] tracking-[-0.05em]">
@@ -123,8 +123,8 @@ export default async function ProjectPage({
                     rel="noreferrer"
                     className={`inline-flex min-h-[48px] items-center rounded-full px-6 text-base font-semibold transition-all hover:-translate-y-0.5 ${
                       key === "demo"
-                        ? "bg-[#CDF22B] text-black hover:bg-white"
-                        : "border border-white/25 text-white hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                        ? "bg-[#FF5A1F] text-black hover:bg-white"
+                        : "border border-white/25 text-white hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
                     }`}
                   >
                     {label}
@@ -226,19 +226,19 @@ export default async function ProjectPage({
           <div className="grid gap-4 border-t border-white/10 pt-8 sm:grid-cols-2">
             <Link
               href={`/project/${adjacent.prev.slug}`}
-              className="group rounded-2xl border border-white/10 p-6 transition-colors hover:border-[#CDF22B]/60"
+              className="group rounded-2xl border border-white/10 p-6 transition-colors hover:border-[#FF5A1F]/60"
             >
               <span className="text-xs text-white/40">Previous</span>
-              <p className="mt-2 text-xl font-medium tracking-[-0.03em] text-white/85 transition-colors group-hover:text-[#CDF22B] md:text-2xl">
+              <p className="mt-2 text-xl font-medium tracking-[-0.03em] text-white/85 transition-colors group-hover:text-[#FF5A1F] md:text-2xl">
                 {adjacent.prev.title}
               </p>
             </Link>
             <Link
               href={`/project/${adjacent.next.slug}`}
-              className="group rounded-2xl border border-white/10 p-6 text-right transition-colors hover:border-[#CDF22B]/60"
+              className="group rounded-2xl border border-white/10 p-6 text-right transition-colors hover:border-[#FF5A1F]/60"
             >
               <span className="text-xs text-white/40">Next</span>
-              <p className="mt-2 text-xl font-medium tracking-[-0.03em] text-white/85 transition-colors group-hover:text-[#CDF22B] md:text-2xl">
+              <p className="mt-2 text-xl font-medium tracking-[-0.03em] text-white/85 transition-colors group-hover:text-[#FF5A1F] md:text-2xl">
                 {adjacent.next.title}
               </p>
             </Link>
@@ -246,7 +246,7 @@ export default async function ProjectPage({
           <Link
             href="/#work"
             scroll={false}
-            className="mt-8 inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+            className="mt-8 inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-medium text-white/70 transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
           >
             Back to all work
           </Link>

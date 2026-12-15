@@ -403,7 +403,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               href="/#contact"
               scroll={false}
               onClick={(e) => onNavClick(e, "contact")}
-              className="hidden rounded-xl bg-black px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#CDF22B] hover:text-black md:inline-block"
+              className="hidden rounded-xl bg-black px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF5A1F] hover:text-black md:inline-block"
             >
               HIRE ME
             </Link>
@@ -448,7 +448,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         <div
           ref={limeRef}
           aria-hidden="true"
-          className="absolute inset-0 origin-top bg-[#CDF22B]"
+          className="absolute inset-0 origin-top bg-[#FF5A1F]"
           style={{ transform: "scaleY(0)" }}
         />
         <div
@@ -513,11 +513,11 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                     >
                       <span
                         aria-hidden="true"
-                        className="relative z-10 h-[3px] w-0 shrink-0 bg-[#CDF22B] transition-all duration-300 group-hover:w-8 group-hover:bg-black"
+                        className="relative z-10 h-[3px] w-0 shrink-0 bg-[#FF5A1F] transition-all duration-300 group-hover:w-8 group-hover:bg-black"
                       />
                       <span
                         aria-hidden="true"
-                        className="absolute inset-0 origin-right scale-x-0 bg-[#CDF22B] transition-transform duration-[350ms] ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
+                        className="absolute inset-0 origin-right scale-x-0 bg-[#FF5A1F] transition-transform duration-[350ms] ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
                       />
                       <span
                         aria-hidden="true"
@@ -544,7 +544,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 origin-right scale-x-0 bg-[#CDF22B] transition-transform duration-300 ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
+                    className="absolute inset-0 origin-right scale-x-0 bg-[#FF5A1F] transition-transform duration-300 ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
                   />
                   <span className="relative z-10">{s.label}</span>
                 </a>
@@ -570,14 +570,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <span
                 ref={ghostRef}
                 className="text-[6.5rem] leading-none font-bold tracking-tighter whitespace-nowrap text-transparent select-none"
-                style={{ WebkitTextStroke: "1px rgba(205,242,43,0.22)" }}
+                style={{ WebkitTextStroke: "1px rgba(255,90,31,0.22)" }}
               >
                 {links[activeIdx].label}
               </span>
             </div>
             <div
               ref={previewRef}
-              className="relative aspect-[16/10] w-full -rotate-3 border border-[#CDF22B]/50 shadow-[14px_14px_0_#CDF22B]"
+              className="relative aspect-[16/10] w-full -rotate-3 border border-[#FF5A1F]/50 shadow-[14px_14px_0_#FF5A1F]"
             >
               {/* WORK */}
               <div
@@ -590,7 +590,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                   <>
                     <Image src={workCover.cover} alt="" fill sizes="(max-width: 1279px) 300px, 420px" quality={90} className="object-contain" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                    <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#CDF22B]">
+                    <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#FF5A1F]">
                       {workCover.title}
                     </p>
                   </>
@@ -604,7 +604,7 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                   activeIdx === 1 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
-                <div className="flex h-full flex-col justify-between bg-[#CDF22B] p-6 text-black">
+                <div className="flex h-full flex-col justify-between bg-[#FF5A1F] p-6 text-black">
                   <p className="text-xs font-bold tracking-[0.22em] uppercase">About — Experience</p>
                   <div>
                     <p className="text-5xl font-bold tracking-tighter">2022—26</p>
@@ -643,9 +643,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 }`}
               >
                 <div className="flex h-full flex-col justify-between bg-black p-6">
-                  <p className="text-xs font-bold tracking-[0.22em] text-[#CDF22B] uppercase">Say hello</p>
+                  <p className="text-xs font-bold tracking-[0.22em] text-[#FF5A1F] uppercase">Say hello</p>
                   <div>
-                    <p className="text-4xl font-bold tracking-tighter text-[#CDF22B]">manhill</p>
+                    <p className="text-4xl font-bold tracking-tighter text-[#FF5A1F]">manhill</p>
                     <p className="mt-2 text-sm text-white/50">hilmandwinarno@gmail.com</p>
                   </div>
                 </div>

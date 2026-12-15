@@ -7,7 +7,7 @@
 @theme {
   --color-void: #000000;
   --color-paper: #ffffff;
-  --color-lime-brand: #cdf22b;
+  --color-signal-brand: #FF5A1F;
   --color-blue-shock: #1e47fb;
   --color-zinc-line: #27272a;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -50,18 +50,18 @@
   --card-foreground: #ffffff;
   --popover: #0a0a0a;
   --popover-foreground: #ffffff;
-  --primary: #cdf22b;
+  --primary: #FF5A1F;
   --primary-foreground: #000000;
   --secondary: #18181b;
   --secondary-foreground: #ffffff;
   --muted: #18181b;
   --muted-foreground: #a1a1aa;
-  --accent: #cdf22b;
+  --accent: #FF5A1F;
   --accent-foreground: #000000;
   --destructive: #ef4444;
   --border: #27272a;
   --input: #27272a;
-  --ring: #cdf22b;
+  --ring: #FF5A1F;
   --radius: 0.625rem;
 }
 
@@ -80,12 +80,12 @@ body {
 }
 
 ::selection {
-  background: #cdf22b;
+  background: #FF5A1F;
   color: #000000;
 }
 
 :focus-visible {
-  outline: 2px solid #cdf22b;
+  outline: 2px solid #FF5A1F;
   outline-offset: 3px;
 }
 
@@ -126,10 +126,10 @@ a.nav-menu-link:focus-visible {
 .wow-item:hover {
   z-index: 2;
   transform: scale(1.18);
-  color: #cdf22b;
+  color: #FF5A1F;
   text-shadow:
-    0 0 18px rgba(205, 242, 43, 0.55),
-    0 0 44px rgba(205, 242, 43, 0.35);
+    0 0 18px rgba(255,90,31, 0.55),
+    0 0 44px rgba(255,90,31, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -140,7 +140,7 @@ a.nav-menu-link:focus-visible {
 
 /* Outlined display type: solid vs stroke alternation + section drift words */
 .text-stroke-lime {
-  -webkit-text-stroke: 2px #cdf22b;
+  -webkit-text-stroke: 2px #FF5A1F;
   color: transparent;
 }
 
@@ -389,7 +389,7 @@ a.nav-menu-link:focus-visible {
 
 /* Work: visible focus ring on the dark canvas. */
 #work :is(button, a):focus-visible {
-  outline: 2px solid #cdf22b;
+  outline: 2px solid #FF5A1F;
   outline-offset: 4px;
 }
 
@@ -406,7 +406,7 @@ a.nav-menu-link:focus-visible {
   top: 52%;
   height: 0.14em;
   width: 0%;
-  background: #cdf22b;
+  background: #FF5A1F;
   transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

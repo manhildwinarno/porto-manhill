@@ -88,7 +88,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
       <div className="mx-auto max-w-[1600px] px-4 py-16 md:px-8 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-white/10 pb-8">
           <h2 className="text-[clamp(2.8rem,7vw,6.5rem)] leading-[0.9] font-bold tracking-tighter">
-            Work<span className="text-[#CDF22B]">.</span>
+            Work<span className="text-[#FF5A1F]">.</span>
           </h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by discipline">
             {FILTERS.map((f) => (
@@ -99,8 +99,8 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                 onClick={() => pickFilter(f.key)}
                 className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                   filter === f.key
-                    ? "border-[#CDF22B] bg-[#CDF22B] text-black"
-                    : "border-white/20 text-white/60 hover:border-[#CDF22B]/60 hover:text-[#CDF22B]"
+                    ? "border-[#FF5A1F] bg-[#FF5A1F] text-black"
+                    : "border-white/20 text-white/60 hover:border-[#FF5A1F]/60 hover:text-[#FF5A1F]"
                 }`}
               >
                 {f.label}
@@ -121,7 +121,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 origin-right scale-x-0 bg-[#CDF22B] transition-transform duration-[350ms] ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
+                    className="absolute inset-0 origin-right scale-x-0 bg-[#FF5A1F] transition-transform duration-[350ms] ease-[cubic-bezier(.7,0,.2,1)] group-hover:origin-left group-hover:scale-x-100"
                   />
                   <span className={`relative z-10 block ${INDENTS[i % INDENTS.length]}`}>
                     <span className="flex items-baseline justify-between gap-4">
@@ -157,7 +157,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
             {active ? (
               <div
                 ref={previewRef}
-                className="-rotate-2 border border-[#CDF22B]/50 bg-black shadow-[14px_14px_0_#CDF22B]"
+                className="-rotate-2 border border-[#FF5A1F]/50 bg-black shadow-[14px_14px_0_#FF5A1F]"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0A]" data-no-topo>
                   <Image
@@ -171,7 +171,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                   />
                 </div>
                 <div className="border-t border-white/10 p-5">
-                  <p className="text-xs font-semibold tracking-[0.18em] text-[#CDF22B] uppercase tabular-nums">
+                  <p className="text-xs font-semibold tracking-[0.18em] text-[#FF5A1F] uppercase tabular-nums">
                     {active.year} · {active.discipline}
                   </p>
                   <p className="mt-2 text-2xl font-bold tracking-tighter text-white">
@@ -182,7 +182,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                   </p>
                   <Link
                     href={`/project/${active.slug}`}
-                    className="mt-4 inline-block rounded-full bg-[#CDF22B] px-4 py-2 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5"
+                    className="mt-4 inline-block rounded-full bg-[#FF5A1F] px-4 py-2 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5"
                   >
                     View case study
                   </Link>

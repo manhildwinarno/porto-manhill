@@ -143,7 +143,7 @@ export default function Footer() {
         legal={[]}
         surface="#161616"
         deep="#000000"
-        ink="#CDF22B"
+        ink="#FF5A1F"
         paper="#000000"
         fontSans="var(--font-geist-sans), Geist, sans-serif"
         weight={1}

@@ -61,7 +61,7 @@ export default function Certifications() {
               word2="Achievements"
               duration={400}
               stagger={44}
-              toClassName="text-[#CDF22B]"
+              toClassName="text-[#FF5A1F]"
             />
           </h2>
           <p className="max-w-sm text-sm leading-relaxed text-white/50">
@@ -79,7 +79,7 @@ export default function Certifications() {
             <span
               key={activeCert.id}
               className="text-[clamp(5rem,17vw,15rem)] leading-none font-bold tracking-tighter whitespace-nowrap text-transparent select-none"
-              style={{ WebkitTextStroke: "1px rgba(205,242,43,0.13)" }}
+              style={{ WebkitTextStroke: "1px rgba(255,90,31,0.13)" }}
             >
               {activeCert.ghost}
             </span>
@@ -110,7 +110,7 @@ export default function Certifications() {
             {activeCert.title}
             <span className="ml-3 text-sm font-medium text-white/45">
               {activeCert.issuer} ·{" "}
-              <span className="text-[#CDF22B] tabular-nums">{activeCert.year}</span>
+              <span className="text-[#FF5A1F] tabular-nums">{activeCert.year}</span>
             </span>
           </p>
           <div className="flex items-center gap-2" role="tablist" aria-label="Certificates">
@@ -123,7 +123,7 @@ export default function Certifications() {
                 aria-label={cert.title}
                 onClick={() => setActiveId(cert.id)}
                 className={`h-[3px] cursor-pointer rounded-full transition-all duration-300 ${
-                  cert.id === activeId ? "w-12 bg-[#CDF22B]" : "w-6 bg-white/20 hover:bg-white/40"
+                  cert.id === activeId ? "w-12 bg-[#FF5A1F]" : "w-6 bg-white/20 hover:bg-white/40"
                 }`}
               />
             ))}

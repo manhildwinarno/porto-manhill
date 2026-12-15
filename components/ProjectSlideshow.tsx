@@ -88,7 +88,7 @@ export default function ProjectSlideshow({
   return (
     <div>
       {/* Stage */}
-      <div className="-rotate-1 border border-[#CDF22B]/40 bg-black shadow-[12px_12px_0_#CDF22B]">
+      <div className="-rotate-1 border border-[#FF5A1F]/40 bg-black shadow-[12px_12px_0_#FF5A1F]">
         <div
           ref={stageRef}
           data-no-topo
@@ -137,14 +137,14 @@ export default function ProjectSlideshow({
                       {i === index ? (
                         <span
                           key={index}
-                          className="slideshow-seg block h-full w-full bg-[#CDF22B]"
+                          className="slideshow-seg block h-full w-full bg-[#FF5A1F]"
                           style={{
                             animationDuration: `${AUTOPLAY_MS}ms`,
                             animationPlayState: paused || reducedMotion ? "paused" : "running",
                           }}
                         />
                       ) : i < index ? (
-                        <span className="block h-full w-full bg-[#CDF22B]/60" />
+                        <span className="block h-full w-full bg-[#FF5A1F]/60" />
                       ) : null}
                     </span>
                   </button>
@@ -158,7 +158,7 @@ export default function ProjectSlideshow({
                   e.stopPropagation();
                   go(index - 1);
                 }}
-                className="absolute top-1/2 left-3 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-sm transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                className="absolute top-1/2 left-3 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-sm transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
                 <ChevronLeft className="size-5" aria-hidden="true" />
               </button>
@@ -169,7 +169,7 @@ export default function ProjectSlideshow({
                   e.stopPropagation();
                   go(index + 1);
                 }}
-                className="absolute top-1/2 right-3 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-sm transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                className="absolute top-1/2 right-3 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-sm transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
                 <ChevronRight className="size-5" aria-hidden="true" />
               </button>
@@ -180,7 +180,7 @@ export default function ProjectSlideshow({
             type="button"
             aria-label="View fullscreen image"
             onClick={() => setLightbox(index)}
-            className="absolute bottom-3 left-3 z-20 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-sm transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+            className="absolute bottom-3 left-3 z-20 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-sm transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
           >
             <Maximize2 className="size-4" aria-hidden="true" />
           </button>
@@ -201,7 +201,7 @@ export default function ProjectSlideshow({
               aria-current={i === index}
               onClick={() => go(i)}
               className={`relative h-16 w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-[#0A0A0A] transition-colors ${
-                i === index ? "border-[#CDF22B]" : "border-white/15 hover:border-white/40"
+                i === index ? "border-[#FF5A1F]" : "border-white/15 hover:border-white/40"
               }`}
             >
               <Image
@@ -248,7 +248,7 @@ export default function ProjectSlideshow({
                   type="button"
                   aria-label="Previous image"
                   onClick={() => setLightbox(((lightbox - 1 + count) % count))}
-                  className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
@@ -259,7 +259,7 @@ export default function ProjectSlideshow({
                   type="button"
                   aria-label="Next image"
                   onClick={() => setLightbox(((lightbox + 1) % count))}
-                  className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#CDF22B] hover:text-[#CDF22B]"
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>
