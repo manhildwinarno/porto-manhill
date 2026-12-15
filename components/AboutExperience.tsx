@@ -97,6 +97,26 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
           gsap.set(track, { x });
           if (lineFill) gsap.set(lineFill, { scaleX: pinP });
 
+          // Headline reveal: only once the section fully covers the
+          // viewport. It fades/slides in over the last 8% of the approach
+          // so it is fully present exactly at pin start, and stays through
+          // the pin; scrolling back out reverses it with the scrub.
+          const headline = el.querySelector<HTMLElement>(".exp-headline");
+          if (headline) {
+            const reveal =
+              pinP > 0
+                ? 1
+                : gsap.utils.clamp(
+                    0,
+                    1,
+                    (p - approachEnd * 0.92) / Math.max(approachEnd * 0.08, 0.0001),
+                  );
+            gsap.set(headline, {
+              autoAlpha: reveal,
+              y: (1 - reveal) * 28,
+            });
+          }
+
           // Active = last card whose center crossed the viewport center;
           // the final card rests right of center, so force it at pin end.
           const vc = window.innerWidth / 2;
@@ -144,6 +164,9 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
           tween.scrollTrigger?.kill();
           spacer.style.height = "";
           sticky.style.height = "";
+          const headline = el.querySelector<HTMLElement>(".exp-headline");
+          if (headline)
+            gsap.set(headline, { clearProps: "opacity,transform,visibility" });
           gsap.set(track, { clearProps: "transform" });
           if (lineFill) gsap.set(lineFill, { clearProps: "transform" });
         };
@@ -182,14 +205,14 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
           ref={stickyRef}
           className="relative flex flex-col justify-center overflow-x-clip md:sticky md:top-16 md:overflow-hidden"
         >
-      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-8 md:pb-6">
-        <div className="mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">
+      <div className="relative flex w-full flex-col pt-20 pb-10 md:pt-6 md:pb-4">
+        <div className="exp-headline mx-auto w-full max-w-[1600px] px-4 pb-4 md:px-8">
           <h2>
             <span className="sr-only">Experience — </span>
             <TextMorph
               index={active}
               words={items.map((e) => e.title)}
-              className="text-3xl font-bold tracking-tighter text-white md:text-5xl"
+              className="text-3xl font-bold tracking-tighter text-white md:text-[clamp(2rem,calc(100dvh/16),3rem)]"
             />
           </h2>
         </div>
@@ -213,21 +236,21 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
             {items.map((item, i) => {
               const pos = i % 2 === 0 ? "top" : "bottom";
               const card = (
-                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#FF5A1F]/40 md:w-[420px] md:shrink-0">
+                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#FF5A1F]/40 md:w-[420px] md:shrink-0 [@media(min-width:768px)_and_(max-height:720px)]:p-5">
                   {/* Abstract geometric anchor */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-gradient-to-br from-[#FF5A1F]/15 to-transparent opacity-60 transition-transform duration-700 group-hover:scale-125"
                   />
-                  <h3 className="mb-1 text-2xl font-bold">{item.title}</h3>
-                  <p className="mb-4 text-sm text-zinc-400">{item.org}</p>
-                  <p className="leading-relaxed text-zinc-300">{item.desc}</p>
+                  <h3 className="mb-1 text-2xl font-bold [@media(min-width:768px)_and_(max-height:720px)]:text-xl">{item.title}</h3>
+                  <p className="mb-4 text-sm text-zinc-400 [@media(min-width:768px)_and_(max-height:720px)]:mb-2">{item.org}</p>
+                  <p className="leading-relaxed text-zinc-300 [@media(min-width:768px)_and_(max-height:720px)]:text-[15px] [@media(min-width:768px)_and_(max-height:720px)]:leading-snug">{item.desc}</p>
                 </article>
               );
               return (
                 <div
                   key={`${item.year}-${item.title}`}
-                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(460px,calc(100dvh-260px),600px)] md:w-[420px]"
+                  className="exp-item relative flex shrink-0 flex-col md:h-[clamp(440px,calc(100dvh-280px),600px)] md:w-[420px]"
                 >
                   <div
                     className={`exp-slot-top flex md:h-1/2 md:items-end md:justify-center md:pb-6 ${
