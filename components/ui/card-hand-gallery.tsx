@@ -40,7 +40,7 @@ export interface CardHandGalleryProps {
 const SELECT_VELOCITY = -600;
 
 /** Cards waiting in the hand sit behind the active one, so they ride smaller. */
-const HAND_SCALE = 0.72;
+const HAND_SCALE = 0.8;
 
 /** Spread each card into a symmetric arc around the middle of the hand. */
 function fanTransform(index: number, count: number, spacing: number) {
@@ -123,8 +123,10 @@ export function CardHandGallery({
   // Enough clearance under the hand for the outer cards to droop along the arc
   // without hanging out of the box — previews clip anything that does.
   const baseBottom = height * 0.09;
-  const hoverLift = height * 0.16;
-  const activeLift = height * 0.42;
+  // Keep the hover lift tiny: the lifted inner layer carries the button,
+  // so a big lift slides the clickable card out from under the cursor.
+  const hoverLift = height * 0.04;
+  const activeLift = height * 0.3;
   const selectDistance = -height * 0.5;
 
   const handCards = cards.filter((card) => card.id !== activeId);
@@ -253,7 +255,7 @@ export function CardHandGallery({
             };
             lift = {
               rotate: isHovered ? -fan.rotate * 0.45 : 0,
-              scale: isHovered ? 1.08 : 1,
+              scale: isHovered ? 1.04 : 1,
               x: (dx * Math.cos(rad) - dy * Math.sin(rad)) / HAND_SCALE,
               y: (dx * Math.sin(rad) + dy * Math.cos(rad)) / HAND_SCALE,
             };

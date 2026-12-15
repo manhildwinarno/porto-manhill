@@ -31,4 +31,5 @@ await page.mouse.move(rect.x, rect.y);
 await page.waitForTimeout(700);
 const after = await btn.evaluate((el) => Math.round(el.getBoundingClientRect().top));
 console.log("AWS card top before/after hover:", before, "->", after, "| lift px:", before - after);
+await page.screenshot({ path: "screenshots/topo-exclusions/cert-hover-lift.png" });
 await browser.close();
