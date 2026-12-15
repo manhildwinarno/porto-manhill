@@ -105,7 +105,9 @@ export default async function ProjectPage({
     <article className="relative z-10 bg-black text-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <div className="mx-auto max-w-[1600px] px-4 md:px-8">
         {/* Top row: back to Work + project stepping */}

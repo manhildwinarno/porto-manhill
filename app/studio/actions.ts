@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -62,6 +62,45 @@ function revalidateContent(slug?: string) {
 
 // ---- Auth ----
 
+// Online brute-force throttle for the single admin password. In-memory per
+// server instance (serverless instances are ephemeral, so this raises the
+// cost of guessing rather than guaranteeing a global limit — the real
+// backstop remains a long random ADMIN_PASSWORD in env).
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 5;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+async function loginAttemptKey(username: string): Promise<string> {
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+  return `${ip}|${username.toLowerCase()}`;
+}
+
+function loginRateLimited(key: string): boolean {
+  const entry = loginAttempts.get(key);
+  return Boolean(entry && entry.count >= LOGIN_MAX_FAILURES && entry.resetAt > Date.now());
+}
+
+function recordLoginFailure(key: string) {
+  const now = Date.now();
+  const entry = loginAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+  // Bound map growth on long-lived instances.
+  if (loginAttempts.size > 5000) {
+    for (const [k, v] of loginAttempts) {
+      if (v.resetAt <= now) loginAttempts.delete(k);
+    }
+  }
+}
+
+function safeStudioPath(next: string): string {
+  return next === "/studio" || next.startsWith("/studio/") ? next : "/studio";
+}
+
 export async function loginAction(
   _prev: string | undefined,
   formData: FormData,
@@ -69,9 +108,17 @@ export async function loginAction(
   const username = str(formData, "username");
   const password = str(formData, "password");
   const next = str(formData, "next") || "/studio";
+  const attemptKey = await loginAttemptKey(username);
+  if (loginRateLimited(attemptKey)) {
+    return "Too many failed attempts. Try again later.";
+  }
   if (!(await checkCredentials(username, password))) {
+    recordLoginFailure(attemptKey);
+    // Small constant delay on failure slows password guessing.
+    await new Promise((resolve) => setTimeout(resolve, 400));
     return "Invalid credentials.";
   }
+  loginAttempts.delete(attemptKey);
   const token = await createSessionToken();
   const store = await cookies();
   store.set(SESSION_COOKIE_NAME, token, {
@@ -81,7 +128,7 @@ export async function loginAction(
     secure: process.env.NODE_ENV === "production",
     maxAge: SESSION_MAX_AGE,
   });
-  redirect(next.startsWith("/studio") ? next : "/studio");
+  redirect(safeStudioPath(next));
 }
 
 export async function logoutAction() {

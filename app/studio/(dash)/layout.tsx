@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+
+export const metadata: Metadata = {
+  title: { absolute: "Studio — Manhill Dwinarno" },
+  robots: { index: false, follow: false },
+};
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { dbConfigured } from "@/lib/db";

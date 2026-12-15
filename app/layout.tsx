@@ -98,6 +98,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
+            // Escape "<" so no value can break out of the script block.
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@graph": [
@@ -130,7 +131,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   author: { "@id": `${base ?? "https://github.com/manhildwinarno"}#person` },
                 },
               ],
-            }),
+            }).replace(/</g, "\\u003c"),
           }}
         />
       </body>

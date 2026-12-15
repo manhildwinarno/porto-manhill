@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import LoginForm from "@/components/studio/LoginForm";
 import { isAdminConfigured, SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/studio-auth";
+
+export const metadata: Metadata = {
+  title: { absolute: "Sign in — Studio" },
+  robots: { index: false, follow: false },
+};
 
 export default async function StudioLoginPage({
   searchParams,
@@ -31,7 +37,13 @@ export default async function StudioLoginPage({
           </p>
         ) : (
           <div className="mt-8">
-            <LoginForm next={next && next.startsWith("/studio") ? next : "/studio"} />
+            <LoginForm
+              next={
+                next && (next === "/studio" || next.startsWith("/studio/"))
+                  ? next
+                  : "/studio"
+              }
+            />
           </div>
         )}
       </div>
