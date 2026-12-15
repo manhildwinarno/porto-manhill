@@ -34,15 +34,17 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Internal spec docs + verification artifacts (kept local, never published)
+/docs/references/
+prd.md
+AGENTS.md
+CLAUDE.md
+docs/
+screenshots/
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-
-/docs/references/
-prd.md
-AGENTS.md
-CLAUDE.md
