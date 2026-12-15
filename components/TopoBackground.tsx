@@ -53,6 +53,7 @@ uniform vec2 uMouse;
 uniform float uRipple;
 uniform float uStep;
 uniform float uFreq;
+uniform vec4 uExcl[8];
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float vnoise(vec2 p){
@@ -108,6 +109,19 @@ void main(){
     alpha = max(alpha, speck);
   }
 
+  // Photo exclusion zones (CSS px, top-left origin): alpha fades to 0
+  // inside marked surfaces so contour lines never cross photographs,
+  // while staying visible over page backgrounds and hover wipes.
+  float excl = 1.0;
+  for (int i = 0; i < 8; i++) {
+    vec4 r = uExcl[i];
+    float dx = max(r.x - c.x, c.x - r.z);
+    float dy = max(r.y - c.y, c.y - r.w);
+    float d = max(dx, dy);
+    excl *= smoothstep(-6.0, 6.0, d);
+  }
+  alpha *= excl;
+
   gl_FragColor = vec4(0.0, 0.0, 0.0, alpha);
 }`;
 
@@ -152,8 +166,9 @@ export default function TopoBackground({
     const onResume = () => {
       paused = false;
     };
-    const onSuppress = () => {
-      wrap.style.opacity = "0";
+    const onSuppress = (e: Event) => {
+      const detail = (e as CustomEvent<{ opacity?: number }>).detail;
+      wrap.style.opacity = String(detail?.opacity ?? 0);
     };
     const onUnsuppress = () => {
       wrap.style.opacity = "1";
@@ -243,10 +258,43 @@ export default function TopoBackground({
       const uRipple = gl.getUniformLocation(prog, "uRipple");
       const uStep = gl.getUniformLocation(prog, "uStep");
       const uFreq = gl.getUniformLocation(prog, "uFreq");
+      const uExcl = gl.getUniformLocation(prog, "uExcl[0]");
       const freq = 3.4 * (Math.max(8, Math.floor(gridSize)) / 96);
 
       gl.clearColor(0, 0, 0, 0);
       gl.disable(gl.BLEND);
+
+      // Rectangles (CSS px) of [data-no-topo] surfaces, packed for uExcl[8].
+      // Offscreen defaults (-100,-100,-99,-99) keep unused slots inert.
+      const collectExclusions = () => {
+        const out = new Float32Array(32);
+        for (let i = 0; i < 8; i++) {
+          out[i * 4] = -100;
+          out[i * 4 + 1] = -100;
+          out[i * 4 + 2] = -99;
+          out[i * 4 + 3] = -99;
+        }
+        let n = 0;
+        document.querySelectorAll("[data-no-topo]").forEach((el) => {
+          if (n >= 8) return;
+          const r = el.getBoundingClientRect();
+          if (
+            r.width === 0 ||
+            r.height === 0 ||
+            r.bottom < 0 ||
+            r.top > window.innerHeight ||
+            r.right < 0 ||
+            r.left > window.innerWidth
+          )
+            return;
+          out[n * 4] = r.left;
+          out[n * 4 + 1] = r.top;
+          out[n * 4 + 2] = r.right;
+          out[n * 4 + 3] = r.bottom;
+          n++;
+        });
+        return out;
+      };
 
       let elapsed = 0;
       let last = 0;
@@ -264,6 +312,7 @@ export default function TopoBackground({
         gl!.uniform1f(uRipple, ripple);
         gl!.uniform1f(uStep, contourStep);
         gl!.uniform1f(uFreq, freq);
+        gl!.uniform4fv(uExcl, collectExclusions());
         gl!.clear(gl!.COLOR_BUFFER_BIT);
         gl!.drawArrays(gl!.TRIANGLES, 0, 3);
       };
@@ -375,6 +424,13 @@ export default function TopoBackground({
       ctx.strokeStyle = "rgba(0,0,0,0.22)";
       ctx.lineWidth = 1;
       ctx.stroke(major);
+      // Honor photo exclusion zones on the static frame too.
+      ctx.globalCompositeOperation = "destination-out";
+      document.querySelectorAll("[data-no-topo]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height) ctx.fillRect(r.left, r.top, r.width, r.height);
+      });
+      ctx.globalCompositeOperation = "source-over";
     };
     drawStatic();
     const onResize2d = () => drawStatic();

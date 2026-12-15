@@ -50,6 +50,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
         {shots.map((s, i) => (
           <button
+            data-no-topo
             key={s.src}
             type="button"
             onClick={() => setOpen(i)}

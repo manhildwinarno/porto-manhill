@@ -117,7 +117,7 @@ export default async function ProjectPage({
         </header>
 
         {/* Documentation hero */}
-        <figure className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] md:mt-14">
+        <figure data-no-topo className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] md:mt-14">
           <div className="relative aspect-[16/9] w-full">
             <Image
               src={hero}

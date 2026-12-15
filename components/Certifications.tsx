@@ -37,7 +37,7 @@ export default function Certifications() {
           new CustomEvent(entry.isIntersecting ? "topo:suppress" : "topo:unsuppress"),
         );
       },
-      { threshold: 0.3 },
+      { threshold: 0.15 },
     );
     io.observe(el);
     return () => {
@@ -70,7 +70,7 @@ export default function Certifications() {
           </p>
         </div>
 
-        <div className="relative mt-6 md:mt-10">
+        <div className="relative mt-6 md:mt-10" data-no-topo>
           {/* Ghost issuer word behind the fan, swaps with the active sheet */}
           <div
             aria-hidden="true"

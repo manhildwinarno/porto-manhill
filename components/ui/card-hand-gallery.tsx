@@ -123,8 +123,8 @@ export function CardHandGallery({
   // Enough clearance under the hand for the outer cards to droop along the arc
   // without hanging out of the box — previews clip anything that does.
   const baseBottom = height * 0.09;
-  const hoverLift = height * 0.34;
-  const activeLift = height * 0.62;
+  const hoverLift = height * 0.16;
+  const activeLift = height * 0.42;
   const selectDistance = -height * 0.5;
 
   const handCards = cards.filter((card) => card.id !== activeId);

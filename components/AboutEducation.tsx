@@ -78,6 +78,29 @@ export default function AboutEducation() {
     return () => ctx.revert();
   }, []);
 
+  // This section is full-bleed lime: fade the global topo layer to a
+  // whisper (32%) while it's on screen so contours stay barely-there
+  // texture instead of crossing the card text.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        window.dispatchEvent(
+          new CustomEvent(entry.isIntersecting ? "topo:suppress" : "topo:unsuppress", {
+            detail: { opacity: 0.32 },
+          }),
+        );
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.dispatchEvent(new CustomEvent("topo:unsuppress"));
+    };
+  }, []);
+
   return (
     <section
       ref={root}

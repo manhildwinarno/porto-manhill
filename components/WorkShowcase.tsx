@@ -136,7 +136,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                       {p.tldr}
                     </span>
                   </span>
-                  <span className="relative z-10 mt-4 block overflow-hidden rounded-xl border border-white/10 bg-[#0A0A0A] lg:hidden">
+                  <span data-no-topo className="relative z-10 mt-4 block overflow-hidden rounded-xl border border-white/10 bg-[#0A0A0A] lg:hidden">
                     <span className="relative block aspect-[16/10] w-full">
                       <Image
                         src={p.cover}
@@ -159,7 +159,7 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                 ref={previewRef}
                 className="-rotate-2 border border-[#CDF22B]/50 bg-black shadow-[14px_14px_0_#CDF22B]"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0A]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0A]" data-no-topo>
                   <Image
                     key={active.slug}
                     src={active.cover}
