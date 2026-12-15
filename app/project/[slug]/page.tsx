@@ -117,15 +117,16 @@ export default async function ProjectPage({
         </header>
 
         {/* Documentation hero */}
-        <figure className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 md:mt-14">
+        <figure className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] md:mt-14">
           <div className="relative aspect-[16/9] w-full">
             <Image
               src={hero}
               alt={`${project.title} main view`}
               fill
               priority
-              sizes="(max-width: 1600px) 100vw, 1600px"
-              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 1200px"
+              quality={90}
+              className="object-contain"
             />
           </div>
         </figure>

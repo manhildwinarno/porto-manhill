@@ -54,7 +54,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
             type="button"
             onClick={() => setOpen(i)}
             aria-label={`Open image ${i + 1} of ${shots.length}`}
-            className={`group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 transition-colors hover:border-[#CDF22B]/60 ${
+            className={`group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A] transition-colors hover:border-[#CDF22B]/60 ${
               leadSpans && i === 0
                 ? "aspect-[16/9] md:col-span-2"
                 : "aspect-[4/3]"
@@ -64,10 +64,11 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
               src={s.src}
               alt={s.alt}
               fill
+              quality={90}
               sizes={leadSpans && i === 0 ? "(max-width: 768px) 100vw, 1200px" : "(max-width: 768px) 100vw, 50vw"}
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              className="object-contain"
             />
-            <span className="absolute bottom-4 left-5 text-xs font-medium tabular-nums text-white/70">
+            <span className="absolute bottom-4 left-5 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium tabular-nums text-white/80 backdrop-blur-sm">
               {String(i + 1).padStart(2, "0")}
             </span>
           </button>
@@ -85,6 +86,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
                 src={current.src}
                 alt={current.alt}
                 fill
+                quality={90}
                 sizes="94vw"
                 className="object-contain"
               />

@@ -582,13 +582,13 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               {/* WORK */}
               <div
                 aria-hidden={activeIdx !== 0}
-                className={`absolute inset-0 transition-opacity duration-300 ${
+                className={`absolute inset-0 bg-[#0A0A0A] transition-opacity duration-300 ${
                   activeIdx === 0 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
                 {workCover ? (
                   <>
-                    <Image src={workCover.cover} alt="" fill sizes="(max-width: 1279px) 300px, 420px" quality={90} className="object-cover" />
+                    <Image src={workCover.cover} alt="" fill sizes="(max-width: 1279px) 300px, 420px" quality={90} className="object-contain" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                     <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#CDF22B]">
                       {workCover.title}

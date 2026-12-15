@@ -377,23 +377,18 @@ export const projects: Project[] = [
     order: 11,
   },
   {
-    slug: "fosma-event-design",
-    title: "FOSMA Event Design Kit",
+    slug: "fosma-festival",
+    title: "FOSMA Festival",
     discipline: "Visual",
     year: "2023",
     role: "Graphic designer",
-    tldr: "Ten-piece design kit for Madinatul Qur'an student events — festival identity, posters, story frames, merch, and aftermovie thumbnail.",
+    tldr: "External festival identity and promo kit for FOSMA, OSPMQ's public event — flame logo, bazaar & live-show poster, talkshow story, official tee, and aftermovie thumbnail.",
     cover: CL("thumbnail_after_movie_FOSMA.png"),
     media: [
       CL("thumbnail_after_movie_FOSMA.png"),
-      CL("Frame_Feed_IG_OSPMQ.jpg"),
       CL("bazaar_n_liveshow.png"),
-      CL("Maulid_poster.png"),
-      CL("Pamflet_eMQi_ICON.png"),
-      CL("Poster_Pemilu-mq.png"),
       CL("story_talkshow.png"),
       CL("desain_baju_fosma.png"),
-      CL("story_mq_icon.png"),
       CL("Fosma_logo.png"),
     ],
     craft: ["Graphic"],
@@ -401,14 +396,43 @@ export const projects: Project[] = [
     stack: ["Adobe Creative Suite"],
     caseStudy: {
       intent:
-        "One visual language for a whole calendar of student events at Madinatul Qur'an — FOSMA festival, OSPMQ, Maulid celebration, eMQi ICON competition, student elections, bazaar, and talkshow.",
+        "FOSMA is OSPMQ's external-facing festival, so its design needed to look like a public event brand — energetic and legible from a distance, not just internal committee paperwork.",
       process:
-        "Built the kit piece by piece: the FOSMA flame identity, feed grids, posters for competitions and elections, Instagram story frames, a talkshow poster, bazar & live-show artwork, official t-shirt design, and an aftermovie thumbnail — each tailored to its medium but unmistakably one family.",
+        "Built the festival kit around the FOSMA flame identity: bazaar & live-show poster, talkshow story frame, official t-shirt design, and an aftermovie thumbnail — each tailored to its medium but unmistakably one family.",
       results:
-        "Ten production assets shipped across events, from prayer-hall posters to a wearable festival tee.",
+        "A five-piece external promo kit that carried the festival from posters to a wearable tee and its aftermovie thumbnail.",
     },
     published: true,
     order: 12,
+  },
+  {
+    slug: "ospmq-internal-events",
+    title: "OSPMQ Internal Events",
+    discipline: "Visual",
+    year: "2023–2026",
+    role: "Graphic designer",
+    tldr: "Publication design for OSPMQ's internal santri events — Maulid, student elections (Pemilu MQ), eMQi ICON, and everyday organization feeds and stories.",
+    cover: CL("Frame_Feed_IG_OSPMQ.jpg"),
+    media: [
+      CL("Frame_Feed_IG_OSPMQ.jpg"),
+      CL("Maulid_poster.png"),
+      CL("Poster_Pemilu-mq.png"),
+      CL("Pamflet_eMQi_ICON.png"),
+      CL("story_mq_icon.png"),
+    ],
+    craft: ["Graphic"],
+    context: ["Team"],
+    stack: ["Adobe Creative Suite"],
+    caseStudy: {
+      intent:
+        "Separate from the external FOSMA festival, OSPMQ's internal events speak directly to santri — religious celebrations, student elections, and organization life at Madinatul Qur'an.",
+      process:
+        "Designed the internal publication kit across formats: the OSPMQ Instagram feed frame, a Maulid celebration poster, a Pemilu MQ (student election) poster, an eMQi ICON competition pamphlet, and an MQ story frame — playful and direct for an in-house audience.",
+      results:
+        "A flexible internal kit reused across event types, from religious commemorations to election season.",
+    },
+    published: true,
+    order: 13,
   },
 ];
 
