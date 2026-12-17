@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -69,7 +75,6 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   const modeRef = useRef<MenuMode>("curtain");
   const reducedRef = useRef(false);
   const settledRef = useRef(false);
-  const foldPrimedRef = useRef(false);
 
   // "Settled" = window load fired and fonts ready. Before that, late
   // ScrollTrigger refreshes (load/font-driven) can land mid-fold and make
@@ -115,7 +120,10 @@ export default function Navbar({ previews }: { previews: Project[] }) {
 
   const finishClose = useCallback(() => {
     const stage = document.getElementById("page-stage");
-    if (stage) gsap.set(stage, { clearProps: "transform,overflow,borderRadius" });
+    if (stage)
+      gsap.set(stage, {
+        clearProps: "transform,overflow,borderRadius,height",
+      });
     setMounted(false);
     setScrollLocked(false);
     window.dispatchEvent(new CustomEvent("topo:resume"));
@@ -129,7 +137,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const stage = document.getElementById("page-stage");
     const nav = navRef.current;
     if (!stage || !nav) return;
-    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reducedRef.current = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const reduced = reducedRef.current;
     const rows = nav.querySelectorAll(".nav-row");
     const clearRows = () => gsap.set(rows, { clearProps: "opacity,transform" });
@@ -147,7 +157,13 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       onComplete: clearRows,
     });
     tlFold
-      .set(stage, { overflow: "hidden" }, 0)
+      // Clip the sheet to one viewport before tipping it back. Transforming
+      // the full multi-thousand-pixel page made the first open expensive to
+      // rasterize (rAF stalled → no visible transition on the first click)
+      // and projected far-below links into viewport, triggering mass route
+      // prefetch mid-animation. The fold reads identically: only the visible
+      // screen sheet drops; the rest stays clipped until close restores it.
+      .set(stage, { height: "100dvh", overflow: "hidden" }, 0)
       .to(
         stage,
         {
@@ -164,8 +180,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       )
       .fromTo(
         rows,
-        { y: 56, opacity: 0 },
-        { y: 0, opacity: 1, duration: reduced ? 0.2 : 0.32, stagger: 0.05 },
+        { y: 56, opacity: 0, rotationX: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          rotationX: 0,
+          duration: reduced ? 0.2 : 0.32,
+          stagger: 0.05,
+        },
         reduced ? 0.05 : 0.18,
       )
       .fromTo(
@@ -201,7 +223,12 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         { scaleY: 1, duration: 0.5, ease: "power4.inOut" },
         0.09,
       )
-      .fromTo(ghostRef.current, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.8 }, 0.35)
+      .fromTo(
+        ghostRef.current,
+        { opacity: 0, x: -40 },
+        { opacity: 1, x: 0, duration: 0.8 },
+        0.35,
+      )
       .fromTo(
         rows,
         { rotationX: -75, opacity: 0, y: 34 },
@@ -241,19 +268,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
       setScrollLocked(true);
       queueMicrotask(() => setMounted(true));
       window.dispatchEvent(new CustomEvent("topo:pause"));
-      // The FIRST fold open of the page session always jumps straight to
-      // the folded pose in one repaint. On a freshly loaded page the first
-      // timeline play still races late ScrollTrigger refreshes (hero pin,
-      // experience heights) and the first-paint of the mounted overlay —
-      // visible as tilt → blink → settle. Refreshing first and applying
-      // the pose synchronously leaves no animated frames to corrupt.
-      // Later opens animate normally (timeline is warm by then).
+      // Before window load + fonts settle, a fold play can race late
+      // ScrollTrigger refreshes (hero pin, experience heights) and visibly
+      // jank. In that narrow window the fold applies instantly; once the
+      // page is settled every open — including the first — animates.
       const instantFold =
-        modeRef.current === "fold" &&
-        (!settledRef.current || !foldPrimedRef.current);
+        modeRef.current === "fold" && !settledRef.current;
       if (instantFold) ScrollTrigger.refresh();
       if (reducedRef.current || instantFold) {
-        if (modeRef.current === "fold") foldPrimedRef.current = true;
         tl?.progress(1);
         // Absorb any pending load-driven refresh now (same repaint as the
         // pose jump) so it can't land mid-open later.
@@ -264,7 +286,14 @@ export default function Navbar({ previews }: { previews: Project[] }) {
           firstLinkRef.current?.focus({ preventScroll: true }),
         );
       } else {
-        if (modeRef.current === "fold") foldPrimedRef.current = true;
+        // The paused curtain timeline leaves rotationX(-75) on the rows
+        // (its fromTo immediateRender runs at build time). The fold
+        // timeline must start from a flat row or the first fold open shows
+        // tilted link text until its onComplete clearProps.
+        if (modeRef.current === "fold") {
+          const rowEls = navRef.current?.querySelectorAll(".nav-row");
+          if (rowEls) gsap.set(rowEls, { rotationX: 0 });
+        }
         if (tl && tl.progress() === 0) tl.invalidate();
         tl?.timeScale(1).play();
         const t = window.setTimeout(
@@ -302,7 +331,13 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const tween = gsap.fromTo(
       el,
       { rotationX: 55, y: 14 },
-      { rotationX: 0, y: 0, duration: 0.45, ease: "power3.out", transformPerspective: 900 },
+      {
+        rotationX: 0,
+        y: 0,
+        duration: 0.45,
+        ease: "power3.out",
+        transformPerspective: 900,
+      },
     );
     return () => {
       tween.kill();
@@ -321,7 +356,10 @@ export default function Navbar({ previews }: { previews: Project[] }) {
     const splits: SplitText[] = [];
 
     nav.querySelectorAll<HTMLElement>(".nav-link-text").forEach((el) => {
-      const split = SplitText.create(el, { type: "chars", charsClass: "nav-char" });
+      const split = SplitText.create(el, {
+        type: "chars",
+        charsClass: "nav-char",
+      });
       splits.push(split);
       const chars = split.chars as HTMLElement[];
       const parent = el.parentElement!;
@@ -374,10 +412,16 @@ export default function Navbar({ previews }: { previews: Project[] }) {
   // Focus trap within header + menu while open.
   const onHeaderKeyDown = (e: React.KeyboardEvent) => {
     if (!open || e.key !== "Tab") return;
-    const roots = [headerRef.current, overlayRef.current].filter(Boolean) as HTMLElement[];
+    const roots = [headerRef.current, overlayRef.current].filter(
+      Boolean,
+    ) as HTMLElement[];
     if (roots.length === 0) return;
     const focusables = roots
-      .flatMap((root) => [...root.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")])
+      .flatMap((root) => [
+        ...root.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled])",
+        ),
+      ])
       .filter((el) => el.offsetParent !== null);
     if (focusables.length === 0) return;
     const first = focusables[0]!;
@@ -432,7 +476,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
         ref={headerRef}
         onKeyDown={onHeaderKeyDown}
         className={`sticky top-0 z-50 h-16 ${
-          pathname === "/" ? "" : "border-b border-white/10 bg-black/80 backdrop-blur-md"
+          pathname === "/"
+            ? ""
+            : "border-b border-white/10 bg-black/80 backdrop-blur-md"
         }`}
       >
         <nav className="relative z-50 mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 md:px-8">
@@ -451,12 +497,12 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             className="relative z-50 block shrink-0 mix-blend-difference"
           >
             <Image
-              src="/logo.svg"
+              src="/logo.png"
               alt=""
-              width={40}
-              height={40}
-              unoptimized
-              className="h-10 w-10"
+              width={120}
+              height={120}
+              sizes="60px"
+              className="h-15 w-15"
             />
             <span className="sr-only">Manhill Dwinarno</span>
           </Link>
@@ -549,14 +595,17 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 className="flex flex-col gap-1 [perspective:1200px]"
                 onMouseLeave={() => setHoverIdx(null)}
                 onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverIdx(null);
+                  if (!e.currentTarget.contains(e.relatedTarget as Node))
+                    setHoverIdx(null);
                 }}
               >
                 {links.map((l, i) => (
                   <li
                     key={l.id}
-                    className={`nav-row ${INDENTS[i]} transition-opacity duration-200 ${
-                      hoverIdx === null || hoverIdx === i ? "opacity-100" : "opacity-40"
+                    className={`nav-row ${INDENTS[i]} transition-opacity duration-200 [will-change:transform,opacity] ${
+                      hoverIdx === null || hoverIdx === i
+                        ? "opacity-100"
+                        : "opacity-40"
                     }`}
                   >
                     <Link
@@ -643,18 +692,27 @@ export default function Navbar({ previews }: { previews: Project[] }) {
             </div>
             <div
               ref={previewRef}
-              className="relative aspect-[16/10] w-full -rotate-3 border border-[#FF5A1F]/50 shadow-[14px_14px_0_#FF5A1F]"
+              className="relative aspect-[16/10] w-full -rotate-3 border border-[#FF5A1F]/50 shadow-[14px_14px_0_#FF5A1F] [will-change:transform,opacity]"
             >
               {/* WORK */}
               <div
                 aria-hidden={activeIdx !== 0}
                 className={`absolute inset-0 bg-[#0A0A0A] transition-opacity duration-300 ${
-                  activeIdx === 0 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
+                  activeIdx === 0
+                    ? "z-10 opacity-100"
+                    : "pointer-events-none opacity-0"
                 }`}
               >
                 {workCover ? (
                   <>
-                    <Image src={workCover.cover} alt="" fill sizes="(max-width: 1279px) 300px, 420px" quality={90} className="object-contain" />
+                    <Image
+                      src={workCover.cover}
+                      alt=""
+                      fill
+                      sizes="(max-width: 1279px) 300px, 420px"
+                      quality={90}
+                      className="object-contain"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                     <p className="absolute bottom-6 left-6 text-sm font-semibold uppercase tracking-widest text-[#FF5A1F]">
                       {workCover.title}
@@ -667,14 +725,22 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <div
                 aria-hidden={activeIdx !== 1}
                 className={`absolute inset-0 transition-opacity duration-300 ${
-                  activeIdx === 1 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
+                  activeIdx === 1
+                    ? "z-10 opacity-100"
+                    : "pointer-events-none opacity-0"
                 }`}
               >
                 <div className="flex h-full flex-col justify-between bg-[#FF5A1F] p-6 text-black">
-                  <p className="text-xs font-bold tracking-[0.22em] uppercase">About — Experience</p>
+                  <p className="text-xs font-bold tracking-[0.22em] uppercase">
+                    About — Experience
+                  </p>
                   <div>
-                    <p className="text-5xl font-bold tracking-tighter">2022—26</p>
-                    <p className="mt-2 text-sm font-medium text-black/60">Frontend · UI · Web</p>
+                    <p className="text-5xl font-bold tracking-tighter">
+                      2022—26
+                    </p>
+                    <p className="mt-2 text-sm font-medium text-black/60">
+                      Frontend · UI · Web
+                    </p>
                   </div>
                 </div>
               </div>
@@ -683,7 +749,9 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <div
                 aria-hidden={activeIdx !== 2}
                 className={`absolute inset-0 bg-[#F3EFE3] transition-opacity duration-300 ${
-                  activeIdx === 2 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
+                  activeIdx === 2
+                    ? "z-10 opacity-100"
+                    : "pointer-events-none opacity-0"
                 }`}
               >
                 {certCover ? (
@@ -705,14 +773,22 @@ export default function Navbar({ previews }: { previews: Project[] }) {
               <div
                 aria-hidden={activeIdx !== 3}
                 className={`absolute inset-0 transition-opacity duration-300 ${
-                  activeIdx === 3 ? "z-10 opacity-100" : "pointer-events-none opacity-0"
+                  activeIdx === 3
+                    ? "z-10 opacity-100"
+                    : "pointer-events-none opacity-0"
                 }`}
               >
                 <div className="flex h-full flex-col justify-between bg-black p-6">
-                  <p className="text-xs font-bold tracking-[0.22em] text-[#FF5A1F] uppercase">Say hello</p>
+                  <p className="text-xs font-bold tracking-[0.22em] text-[#FF5A1F] uppercase">
+                    Say hello
+                  </p>
                   <div>
-                    <p className="text-4xl font-bold tracking-tighter text-[#FF5A1F]">manhill</p>
-                    <p className="mt-2 text-sm text-white/50">hilmandwinarno@gmail.com</p>
+                    <p className="text-4xl font-bold tracking-tighter text-[#FF5A1F]">
+                      manhill
+                    </p>
+                    <p className="mt-2 text-sm text-white/50">
+                      hilmandwinarno@gmail.com
+                    </p>
                   </div>
                 </div>
               </div>

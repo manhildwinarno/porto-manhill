@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -27,10 +28,23 @@ const INDENTS = ["lg:pl-0", "lg:pl-10", "lg:pl-5", "lg:pl-14"];
 // links to the case study. Images render object-contain on a near-black
 // matte so screenshots/posters are never cropped.
 export default function WorkShowcase({ projects }: { projects: Project[] }) {
+  const router = useRouter();
   const [filter, setFilter] = useState<FilterKey>("All");
   const [activeSlug, setActiveSlug] = useState(projects[0]?.slug);
   const listRef = useRef<HTMLUListElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const prefetchedRef = useRef(new Set<string>());
+
+  // Viewport prefetch is disabled on the row links: the navbar fold
+  // applies a 3D transform to the whole page stage, which projects these
+  // far-below links into the viewport for an instant and made Next prefetch
+  // every case study mid-animation (a first-open stall). Hover/focus
+  // prefetch keeps the intent without the mass fetch.
+  const prefetchProject = (slug: string) => {
+    if (prefetchedRef.current.has(slug)) return;
+    prefetchedRef.current.add(slug);
+    router.prefetch(`/project/${slug}`);
+  };
 
   const visible = useMemo(
     () =>
@@ -115,8 +129,15 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
               <li key={p.slug} className="work-row border-t border-white/10 first:border-t-0 last:border-b">
                 <Link
                   href={`/project/${p.slug}`}
-                  onMouseEnter={() => setActiveSlug(p.slug)}
-                  onFocus={() => setActiveSlug(p.slug)}
+                  prefetch={false}
+                  onMouseEnter={() => {
+                    setActiveSlug(p.slug);
+                    prefetchProject(p.slug);
+                  }}
+                  onFocus={() => {
+                    setActiveSlug(p.slug);
+                    prefetchProject(p.slug);
+                  }}
                   className="group relative block overflow-hidden px-2 py-5 focus-visible:outline-none md:px-4 md:py-6"
                 >
                   <span
@@ -182,6 +203,9 @@ export default function WorkShowcase({ projects }: { projects: Project[] }) {
                   </p>
                   <Link
                     href={`/project/${active.slug}`}
+                    prefetch={false}
+                    onMouseEnter={() => prefetchProject(active.slug)}
+                    onFocus={() => prefetchProject(active.slug)}
                     className="mt-4 inline-block rounded-full bg-[#FF5A1F] px-4 py-2 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5"
                   >
                     View case study
