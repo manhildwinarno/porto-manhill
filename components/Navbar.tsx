@@ -447,11 +447,18 @@ export default function Navbar({ previews }: { previews: Project[] }) {
                 if (!open) scrollToSection("top");
               }
             }}
-            className="relative z-50 text-lg font-bold leading-none tracking-tighter text-white mix-blend-difference"
+            aria-label="Manhill Dwinarno"
+            className="relative z-50 block shrink-0 mix-blend-difference"
           >
-            MANHILL
-            <br />
-            DWINARNO
+            <Image
+              src="/logo.svg"
+              alt=""
+              width={40}
+              height={40}
+              unoptimized
+              className="h-10 w-10"
+            />
+            <span className="sr-only">Manhill Dwinarno</span>
           </Link>
 
           <div className="flex items-center gap-3">
