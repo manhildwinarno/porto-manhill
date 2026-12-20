@@ -23,7 +23,7 @@ function Word({ text }: { text: string }) {
 // Hero: name only on lime. Contours come from the global fixed TopoBackground
 // (multiply-blend overlay above content, faint on lime, inert on black).
 // Exit: GSAP ScrollTrigger pin + scrub — the whole stack shrinks toward center
-// and fades as the user scrolls, handing off to Manifesto below.
+// and fades as the user scrolls, handing off to Currently Working below.
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -59,7 +59,7 @@ export default function Hero() {
       );
 
       // Shrink-to-center + fade on scroll: pin the hero while it compresses
-      // toward viewport center, then releases into Manifesto.
+      // toward viewport center, then releases into Currently Working.
       const scrubTl = gsap.timeline({
         scrollTrigger: {
           trigger: el,

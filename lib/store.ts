@@ -4,8 +4,10 @@ import {
   certificationsTable,
   educationsTable,
   experiencesTable,
+  nowEntriesTable,
   projectsTable,
   type CertificationRow,
+  type NowEntryRow,
   type ProjectRow,
 } from "@/lib/db/schema";
 import {
@@ -23,6 +25,8 @@ import {
   experiences as staticExperiences,
   type TextItem,
 } from "@/lib/static-content";
+import { nowEntries as staticNowEntries, type NowEntry } from "@/lib/now";
+import { MAX_NOW_PUBLISHED } from "@/lib/now-config";
 
 // DB-backed content store with static fallback. When DATABASE_URL is unset
 // (or the DB errors), every getter returns the lib/*.ts static content so
@@ -174,6 +178,98 @@ export async function getEducationRowsAdmin() {
     .from(educationsTable)
     .orderBy(asc(educationsTable.order));
   return rows.map((r) => ({ id: r.id, year: r.year, title: r.title, org: r.org, desc: r.desc, order: r.order }));
+}
+
+export type NowEntryAdmin = {
+  id: number;
+  title: string;
+  statusLabel: string;
+  projectSlug: string | null;
+  windowSrc: string;
+  boardSrc: string;
+  liveUrl: string | null;
+  order: number;
+  published: boolean;
+};
+
+export function mapNowEntryRow(r: NowEntryRow): NowEntry {
+  return {
+    id: String(r.id),
+    title: r.title,
+    statusLabel: r.statusLabel,
+    projectSlug: r.projectSlug ?? undefined,
+    windowSrc: r.windowSrc,
+    boardSrc: r.boardSrc,
+    liveUrl: r.liveUrl ?? undefined,
+    order: r.order,
+  };
+}
+
+export function mapNowEntryAdminRow(r: NowEntryRow): NowEntryAdmin {
+  return {
+    id: r.id,
+    title: r.title,
+    statusLabel: r.statusLabel,
+    projectSlug: r.projectSlug,
+    windowSrc: r.windowSrc,
+    boardSrc: r.boardSrc,
+    liveUrl: r.liveUrl,
+    order: r.order,
+    published: r.published,
+  };
+}
+
+const staticNowAdmin = (): NowEntryAdmin[] =>
+  [...staticNowEntries]
+    .sort((a, b) => a.order - b.order)
+    .map((entry, index) => ({
+      id: -(index + 1),
+      title: entry.title,
+      statusLabel: entry.statusLabel,
+      projectSlug: entry.projectSlug ?? null,
+      windowSrc: entry.windowSrc,
+      boardSrc: entry.boardSrc,
+      liveUrl: entry.liveUrl ?? null,
+      order: entry.order,
+      published: true,
+    }));
+
+/** Public home rigs: Published only, ordered, capped at 4 (defense in depth). */
+export async function getPublishedNowEntries(): Promise<NowEntry[]> {
+  const fallback = [...staticNowEntries]
+    .sort((a, b) => a.order - b.order)
+    .slice(0, MAX_NOW_PUBLISHED);
+  const db = getDb();
+  if (!db) return fallback;
+  try {
+    const rows = await db
+      .select()
+      .from(nowEntriesTable)
+      .where(eq(nowEntriesTable.published, true))
+      .orderBy(asc(nowEntriesTable.order), asc(nowEntriesTable.id));
+    // A reachable DB with zero published rows intentionally returns [] (the
+    // section hides); the static fallback only covers no DB / query failure.
+    return rows.slice(0, MAX_NOW_PUBLISHED).map(mapNowEntryRow);
+  } catch (err) {
+    warn("getPublishedNowEntries", err);
+    return fallback;
+  }
+}
+
+/** Studio list: every entry (draft + published) with row ids for editing. */
+export async function getNowEntriesAdmin(): Promise<NowEntryAdmin[]> {
+  const db = getDb();
+  if (!db) return staticNowAdmin();
+  try {
+    const rows = await db
+      .select()
+      .from(nowEntriesTable)
+      .orderBy(asc(nowEntriesTable.order), asc(nowEntriesTable.id));
+    return rows.map(mapNowEntryAdminRow);
+  } catch (err) {
+    warn("getNowEntriesAdmin", err);
+    return staticNowAdmin();
+  }
 }
 
 export async function getEducationsList(): Promise<TextItem[]> {

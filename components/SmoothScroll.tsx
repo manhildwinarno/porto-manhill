@@ -36,7 +36,13 @@ export function scrollToSection(id: string, immediate = false) {
 // StrictMode zombie-instance guard below, stop() now hits the live
 // instance and wheel/touch are fully arrested.
 export function setScrollLocked(locked: boolean) {
-  if (!activeLenis) return;
+  if (!activeLenis) {
+    // No-Lenis tier (coarse pointers): lock via the root element. The
+    // navbar menu covers/clips the stage while open, so the sticky breakage
+    // overflow:hidden can cause is never visible; restored on close.
+    document.documentElement.style.overflow = locked ? "hidden" : "";
+    return;
+  }
   if (locked) activeLenis.stop();
   else activeLenis.start();
 }
@@ -57,6 +63,10 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Coarse pointers get native touch scrolling: no Lenis rAF loop, no
+    // virtual-scroll lag on phones. ScrollTrigger still tracks the native
+    // scroll position. Menu scroll-lock falls back in setScrollLocked.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     let raf = 0;
     let cancelled = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

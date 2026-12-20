@@ -71,7 +71,25 @@ export const educationsTable = pgTable("educations", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+// Currently Working: Rig Bench entries. project_slug is a plain optional
+// reference (no FK): deleting or drafting a project never removes the rig, it
+// only hides the "View case study" CTA until the project is published again.
+export const nowEntriesTable = pgTable("now_entries", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  statusLabel: text("status_label").notNull(),
+  projectSlug: text("project_slug"),
+  windowSrc: text("window_src").notNull(),
+  boardSrc: text("board_src").notNull(),
+  liveUrl: text("live_url"),
+  order: integer("sort_order").notNull().default(0),
+  published: boolean("published").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
 export type ProjectRow = typeof projectsTable.$inferSelect;
 export type CertificationRow = typeof certificationsTable.$inferSelect;
 export type ExperienceRow = typeof experiencesTable.$inferSelect;
 export type EducationRow = typeof educationsTable.$inferSelect;
+export type NowEntryRow = typeof nowEntriesTable.$inferSelect;

@@ -32,9 +32,12 @@ function noise2(x: number, y: number) {
 // sections, black text, and dark imagery are visually untouched.
 //
 // Rendering: WebGL fragment shader computes the same noise field + isolines
-// per pixel on the GPU (smooth at display refresh, near-zero main-thread
-// cost). Interaction: traveling ripple near the cursor + slow ambient drift.
-// Mobile (coarse pointers) and prefers-reduced-motion get one static frame.
+// per pixel on the GPU. Interaction: traveling ripple near the cursor +
+// slow ambient drift. Fine pointers run at display refresh; coarse
+// pointers run a throttled low-power tier (~30fps, smaller backing store,
+// low-power GPU hint) so phones stay smooth. prefers-reduced-motion gets
+// one static frame. Exclusion rects are re-collected on every drawn frame
+// so [data-no-topo] surfaces are honored at any scroll position.
 // Events: "topo:pause"/"topo:resume" freeze the last frame (navbar menu);
 // "topo:suppress"/"topo:unsuppress" fade the layer out (certificates).
 const VERT_300 = `#version 300 es
@@ -151,13 +154,22 @@ export default function TopoBackground({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    // Static single frame for reduced-motion and touch-first devices.
-    const staticMode = reduced || !finePointer;
+    // Reduced motion keeps one static frame. Everything else animates:
+    // fine pointers at display refresh, coarse pointers (phones/tablets)
+    // on a throttled low-power tier so the field stays alive without
+    // burning frame budget or battery. A one-shot static frame on mobile
+    // was the root cause of topo lines crossing photos: exclusion rects
+    // were baked once at mount and never updated while scrolling.
+    const staticMode = reduced;
+    const coarse = !finePointer;
 
-    // Perf: backing store renders at 0.62x (upscaled by CSS), DPR capped at
-    // 1.75. The shader runs at display refresh (60–144Hz) — GPU cost is one
-    // fullscreen fragment pass, so no throttling is needed for smoothness.
-    const RENDER_SCALE = 0.62;
+    // Perf tiers. Backing store is upscaled by CSS.
+    // Fine: 0.62x, DPR cap 1.75, every refresh (GPU cost is one
+    // fullscreen fragment pass). Coarse: 0.5x, DPR cap 1.5, ~30fps cap
+    // enforced in the loop, low-power GPU hint.
+    const RENDER_SCALE = coarse ? 0.5 : 0.62;
+    const MAX_DPR = coarse ? 1.5 : 1.75;
+    const MIN_FRAME_MS = coarse ? 33 : 0;
 
     let paused = false;
     const onPause = () => {
@@ -196,12 +208,28 @@ export default function TopoBackground({
       my = e.clientY;
       lastMove = performance.now() / 1000;
     };
-    if (!staticMode) window.addEventListener("pointermove", onPointerMove, { passive: true });
+    if (!staticMode && finePointer)
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    // CSS size of the fixed wrapper. Mobile browsers resize the visual
+    // viewport as the URL bar collapses/expands (often without a reliable
+    // window resize event), so size from the wrapper rect and refresh it
+    // on visualViewport resizes. Stale sizes stretch the pattern.
+    let cssW = window.innerWidth;
+    let cssH = window.innerHeight;
+    const syncSize = () => {
+      const r = wrap.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        cssW = r.width;
+        cssH = r.height;
+      }
+    };
 
     const sizeCanvas = () => {
-      const dpr = Math.min(1.75, window.devicePixelRatio || 1) * RENDER_SCALE;
-      canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
-      canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+      syncSize();
+      const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1) * RENDER_SCALE;
+      canvas.width = Math.max(1, Math.round(cssW * dpr));
+      canvas.height = Math.max(1, Math.round(cssH * dpr));
       return dpr;
     };
 
@@ -210,8 +238,16 @@ export default function TopoBackground({
       let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
       try {
         gl =
-          (canvas.getContext("webgl2", { alpha: true, antialias: false }) as WebGL2RenderingContext | null) ??
-          (canvas.getContext("webgl", { alpha: true, antialias: false }) as WebGLRenderingContext | null);
+          (canvas.getContext("webgl2", {
+            alpha: true,
+            antialias: false,
+            ...(coarse ? { powerPreference: "low-power" as const } : {}),
+          }) as WebGL2RenderingContext | null) ??
+          (canvas.getContext("webgl", {
+            alpha: true,
+            antialias: false,
+            ...(coarse ? { powerPreference: "low-power" as const } : {}),
+          }) as WebGLRenderingContext | null);
       } catch {
         gl = null;
       }
@@ -282,9 +318,9 @@ export default function TopoBackground({
             r.width === 0 ||
             r.height === 0 ||
             r.bottom < 0 ||
-            r.top > window.innerHeight ||
+            r.top > cssH ||
             r.right < 0 ||
-            r.left > window.innerWidth
+            r.left > cssW
           )
             return;
           out[n * 4] = r.left;
@@ -304,7 +340,7 @@ export default function TopoBackground({
         sizeCanvas();
         gl!.viewport(0, 0, canvas.width, canvas.height);
         gl!.uniform2f(uRes, canvas.width, canvas.height);
-        gl!.uniform2f(uCssRes, window.innerWidth, window.innerHeight);
+        gl!.uniform2f(uCssRes, cssW, cssH);
         gl!.uniform1f(uTime, elapsed);
         gl!.uniform2f(uMouse, smx, smy);
         const idleFor = performance.now() / 1000 - lastMove;
@@ -318,11 +354,14 @@ export default function TopoBackground({
       };
 
       const onResize = () => draw();
+      const visualViewportRef = window.visualViewport;
       window.addEventListener("resize", onResize);
+      visualViewportRef?.addEventListener("resize", onResize);
 
       const cleanupAll = () => {
         cancelAnimationFrame(raf);
         window.removeEventListener("resize", onResize);
+        visualViewportRef?.removeEventListener("resize", onResize);
         // NOTE: never loseContext() here — StrictMode remounts reuse this
         // exact canvas element, and a lost context can never be revived.
         gl?.deleteBuffer(buf);
@@ -334,14 +373,22 @@ export default function TopoBackground({
         return cleanupAll;
       }
 
+      let lastDraw = 0;
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
-        if (paused) {
+        if (paused || document.hidden) {
           last = now;
+          lastDraw = now;
+          return;
+        }
+        // Coarse tier frame cap (~30fps): skip draws inside the budget
+        // window; the last presented frame stays composited meanwhile.
+        if (MIN_FRAME_MS > 0 && lastDraw > 0 && now - lastDraw < MIN_FRAME_MS) {
           return;
         }
         const dt = last === 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
         last = now;
+        lastDraw = now;
         elapsed += dt;
         smx = smx < -9000 ? mx : smx + (mx - smx) * 0.15;
         smy = smy < -9000 ? my : smy + (my - smy) * 0.15;
@@ -368,8 +415,8 @@ export default function TopoBackground({
     }
     const drawStatic = () => {
       const dpr = sizeCanvas();
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = cssW;
+      const h = cssH;
       const N = Math.max(8, Math.floor(gridSize));
       const freq = 3.4 / (N - 1);
       const cellW = w / (N - 1);
@@ -434,9 +481,12 @@ export default function TopoBackground({
     };
     drawStatic();
     const onResize2d = () => drawStatic();
+    const visualViewport2d = window.visualViewport;
     window.addEventListener("resize", onResize2d);
+    visualViewport2d?.addEventListener("resize", onResize2d);
     return () => {
       window.removeEventListener("resize", onResize2d);
+      visualViewport2d?.removeEventListener("resize", onResize2d);
       window.removeEventListener("pointermove", onPointerMove);
       cleanupEvents();
     };

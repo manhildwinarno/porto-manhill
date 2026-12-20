@@ -6,22 +6,32 @@ import {
   getCertificationsList,
   getEducationsList,
   getExperiencesList,
+  getNowEntriesAdmin,
 } from "@/lib/store";
+import { MAX_NOW_PUBLISHED } from "@/lib/now-config";
 
 export default async function StudioDashboard() {
-  const [projects, certs, exps, edus] = await Promise.all([
+  const [projects, certs, exps, edus, nowEntries] = await Promise.all([
     getAllProjectsAdmin(),
     getCertificationsList(),
     getExperiencesList(),
     getEducationsList(),
+    getNowEntriesAdmin(),
   ]);
   const publishedCount = projects.filter((p) => p.published).length;
+  const publishedNow = nowEntries.filter((entry) => entry.published).length;
 
   const cards = [
     { label: "Projects", value: projects.length, sub: `${publishedCount} published`, href: "/studio/projects" },
     { label: "Certifications", value: certs.length, sub: "certificate sheets", href: "/studio/certifications" },
     { label: "Experience", value: exps.length, sub: "timeline entries", href: "/studio/experience" },
     { label: "Education", value: edus.length, sub: "timeline entries", href: "/studio/education" },
+    {
+      label: "Currently Working",
+      value: nowEntries.length,
+      sub: `${publishedNow} / ${MAX_NOW_PUBLISHED} published`,
+      href: "/studio/now",
+    },
   ];
 
   return (
@@ -36,7 +46,7 @@ export default async function StudioDashboard() {
         <Button nativeButton={false} render={<Link href="/studio/projects/new">New project</Link>} />
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {cards.map((c) => (
           <Link
             key={c.href}

@@ -15,6 +15,7 @@ import { logoutAction } from "../actions";
 const NAV = [
   { href: "/studio", label: "Dashboard" },
   { href: "/studio/projects", label: "Projects" },
+  { href: "/studio/now", label: "Currently Working" },
   { href: "/studio/certifications", label: "Certifications" },
   { href: "/studio/experience", label: "Experience" },
   { href: "/studio/education", label: "Education" },

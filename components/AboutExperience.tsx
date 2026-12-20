@@ -46,9 +46,21 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
         if (!spacer || !sticky) return;
 
         const travel = () => track.scrollWidth - window.innerWidth;
-        // Entry offset: at pin start the first card is already ~1/4 in from
-        // the right edge (rail segment visible), instead of a blank frame.
-        const ENTRY = () => window.innerWidth * 0.72;
+        // Entry offset: at pin start the first card is already fully in
+        // view with a consistent right-hand gap (~8% of the viewport, min
+        // 72px) at ANY width or browser zoom. ENTRY is the track x at pin
+        // start = targetCardLeft - trackPaddingLeft; the card width is the
+        // fixed md:w-[420px]. (Previously ENTRY was a flat 72% of the
+        // viewport, and the track's centering padding-left — which grows
+        // on >1600px / zoomed-out viewports — double-counted on top of it,
+        // squeezing the first card against (or off) the right edge:
+        // at 2560px CSS width (75% zoom on a 1920 screen) only ~205px of
+        // the 420px card was visible at pin start.)
+        const ENTRY = () => {
+          const padLeft = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+          const gap = Math.max(72, window.innerWidth * 0.08);
+          return window.innerWidth - 420 - gap - padLeft;
+        };
         const pinDist = () => ENTRY() + travel();
         const items = gsap.utils.toArray<HTMLElement>(".exp-item");
         const lineFill = el.querySelector<HTMLElement>(".exp-line-fill");
@@ -242,7 +254,7 @@ export default function AboutExperience({ items = defaultExperiences }: { items?
             {items.map((item, i) => {
               const pos = i % 2 === 0 ? "top" : "bottom";
               const card = (
-                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-7 transition-colors hover:border-[#FF5A1F]/40 md:w-[420px] md:shrink-0 [@media(min-width:768px)_and_(max-height:720px)]:p-5">
+                <article className="exp-card group relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-[clamp(1.75rem,1.6vw,2.75rem)] transition-colors hover:border-[#FF5A1F]/40 md:w-[420px] md:shrink-0 [@media(min-width:768px)_and_(max-height:720px)]:p-5">
                   {/* Abstract geometric anchor */}
                   <div
                     aria-hidden="true"

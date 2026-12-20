@@ -9,8 +9,10 @@ import {
   certificationsTable,
   educationsTable,
   experiencesTable,
+  nowEntriesTable,
   projectsTable,
 } from "@/lib/db/schema";
+import { NOW_STATUS_MAX, NOW_TITLE_MAX, MAX_NOW_PUBLISHED } from "@/lib/now-config";
 import {
   checkCredentials,
   createSessionToken,
@@ -256,6 +258,104 @@ export async function deleteCertification(formData: FormData) {
   await db.delete(certificationsTable).where(eq(certificationsTable.id, id));
   revalidateContent();
   redirect("/studio/certifications?saved=1");
+}
+
+// ---- Currently Working (Rig Bench) ----
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function isImageUrl(value: string): boolean {
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  return isHttpUrl(value);
+}
+
+export async function saveNowEntry(formData: FormData) {
+  await requireAdmin();
+  const db = requireDb();
+
+  const idRaw = str(formData, "id");
+  const id = idRaw ? parseInt(idRaw, 10) : NaN;
+  const editing = Number.isFinite(id);
+  const target = editing ? `/studio/now/${id}/edit` : "/studio/now/new";
+
+  const title = str(formData, "title");
+  const statusLabel = str(formData, "statusLabel");
+  const windowSrc = str(formData, "windowSrc");
+  const boardSrc = str(formData, "boardSrc");
+  const liveUrl = str(formData, "liveUrl");
+  const projectSlugRaw = str(formData, "projectSlug");
+  const published = formData.get("published") === "on";
+  const order = intOr(str(formData, "order"), 0);
+
+  if (
+    !title ||
+    !statusLabel ||
+    !windowSrc ||
+    !boardSrc ||
+    title.length > NOW_TITLE_MAX ||
+    statusLabel.length > NOW_STATUS_MAX
+  ) {
+    redirect(`${target}?error=fields`);
+  }
+  if (!isImageUrl(windowSrc) || !isImageUrl(boardSrc) || (liveUrl && !isHttpUrl(liveUrl))) {
+    redirect(`${target}?error=url`);
+  }
+
+  const projectSlug: string | null = projectSlugRaw || null;
+  if (projectSlug) {
+    const projectRows = await db
+      .select({ slug: projectsTable.slug })
+      .from(projectsTable)
+      .where(eq(projectsTable.slug, projectSlug));
+    if (!projectRows.length) redirect(`${target}?error=project`);
+  }
+
+  if (published) {
+    const publishedRows = await db
+      .select({ id: nowEntriesTable.id })
+      .from(nowEntriesTable)
+      .where(eq(nowEntriesTable.published, true));
+    const others = publishedRows.filter((row) => !editing || row.id !== id).length;
+    if (others >= MAX_NOW_PUBLISHED) redirect(`${target}?error=limit`);
+  }
+
+  const values = {
+    title,
+    statusLabel,
+    projectSlug,
+    windowSrc,
+    boardSrc,
+    liveUrl: liveUrl || null,
+    order,
+    published,
+    updatedAt: new Date(),
+  };
+
+  if (editing) {
+    await db.update(nowEntriesTable).set(values).where(eq(nowEntriesTable.id, id));
+  } else {
+    await db.insert(nowEntriesTable).values(values);
+  }
+
+  revalidateContent();
+  redirect("/studio/now?saved=1");
+}
+
+export async function deleteNowEntry(formData: FormData) {
+  await requireAdmin();
+  const db = requireDb();
+  const id = parseInt(str(formData, "id"), 10);
+  if (!Number.isFinite(id)) redirect("/studio/now");
+  await db.delete(nowEntriesTable).where(eq(nowEntriesTable.id, id));
+  revalidateContent();
+  redirect("/studio/now?saved=deleted");
 }
 
 // ---- Experience / Education (shared text-item shape) ----

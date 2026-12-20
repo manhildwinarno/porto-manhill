@@ -14,13 +14,10 @@ const out = 'screenshots/audit';
   await d.waitForTimeout(1500);
   await d.screenshot({ path: `${out}/01-hero-desktop.png`, fullPage: false });
   
-  // Manifesto
-  await d.evaluate(() => {
-    const el = document.querySelector('[aria-label="Manifesto"]');
-    if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
-  });
+  // Currently Working
+  await d.evaluate(() => document.getElementById('now')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await d.waitForTimeout(800);
-  await d.screenshot({ path: `${out}/02-manifesto-desktop.png`, fullPage: false });
+  await d.screenshot({ path: `${out}/02-now-desktop.png`, fullPage: false });
   
   // Skills marquee + Featured
   await d.evaluate(() => document.getElementById('wow')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
@@ -84,12 +81,9 @@ const out = 'screenshots/audit';
   await m.waitForTimeout(1500);
   await m.screenshot({ path: `${out}/01-hero-mobile.png`, fullPage: false });
   
-  await m.evaluate(() => {
-    const el = document.querySelector('[aria-label="Manifesto"]');
-    if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
-  });
+  await m.evaluate(() => document.getElementById('now')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await m.waitForTimeout(800);
-  await m.screenshot({ path: `${out}/02-manifesto-mobile.png`, fullPage: false });
+  await m.screenshot({ path: `${out}/02-now-mobile.png`, fullPage: false });
   
   await m.evaluate(() => document.getElementById('wow')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await m.waitForTimeout(1000);

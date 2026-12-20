@@ -30,7 +30,10 @@ const requiredFiles = [
   "components/SmoothScroll.tsx",
   "components/Gallery.tsx",
   "components/Hero.tsx",
-  "components/ManifestoStrip.tsx",
+  "components/CurrentlyWorking.tsx",
+  "components/NowScene.tsx",
+  "components/NowBoard.tsx",
+  "lib/now.ts",
   "components/DirectionalReveal.tsx",
   "components/DriftWord.tsx",
 ];
@@ -41,6 +44,15 @@ const page = read("app/page.tsx");
 for (const id of ["top", "wow", "work", "engineering", "visual", "physical", "about", "achievements", "contact"]) {
   check(`section #${id} present`, page.includes(`id="${id}"`));
 }
+check("now section present", read("components/CurrentlyWorking.tsx").includes("NowScene"));
+check("now entry is SASSY", read("lib/now.ts").includes('projectSlug: "sassy"'));
+const nowScene = read("components/NowScene.tsx");
+check("now images contain-fit", nowScene.includes("object-contain"));
+check("now frames exclude topo", (nowScene.match(/data-no-topo/g) ?? []).length >= 2);
+check("now has no old ledger copy", !nowScene.includes("Still building.") && !nowScene.includes("Open for internship"));
+check("now glow is decorative", read("components/NowBoard.tsx").includes('aria-hidden="true"'));
+check("now glow skips reduced motion", read("components/NowBoard.tsx").includes("prefers-reduced-motion"));
+check("now live dot pulse", read("app/globals.css").includes("now-pulse"));
 
 // 3. Eyebrow restraint: max 3 micro labels across page + heading component
 const pageSrc = page + read("components/SectionHeading.tsx") + read("app/page.tsx");

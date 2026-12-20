@@ -8,7 +8,7 @@ import {
 import WorkShowcase from "@/components/WorkShowcase";
 import WowStrip from "@/components/WowStrip";
 import Hero from "@/components/Hero";
-import ManifestoStrip from "@/components/ManifestoStrip";
+import CurrentlyWorking from "@/components/CurrentlyWorking";
 import AboutExperience from "@/components/AboutExperience";
 import AboutEducation from "@/components/AboutEducation";
 import Certifications from "@/components/Certifications";
@@ -26,8 +26,8 @@ export default async function Home() {
       {/* 1. Hero: Name only, organic outline loop + hover, shrink-to-center exit */}
       <Hero />
 
-      {/* 2. Manifesto: Shared orange canvas + organic outline motif */}
-      <ManifestoStrip />
+      {/* 2. Currently Working: Rig Deck (eccentric card carousel, manual navigation) */}
+      <CurrentlyWorking projects={published} />
 
       {/* 3. About — Experience: Horizontal scrub right → left along year line */}
       <AboutExperience items={exps} />

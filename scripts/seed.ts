@@ -7,6 +7,7 @@ config({ path: ".env.local" });
 import { neon } from "@neondatabase/serverless";
 import { certifications } from "../lib/certifications";
 import { projects } from "../lib/projects";
+import { nowEntries } from "../lib/now";
 import { educations, experiences } from "../lib/static-content";
 
 const url = process.env.DATABASE_URL;
@@ -75,8 +76,22 @@ async function main() {
       created_at timestamptz DEFAULT now(),
       updated_at timestamptz DEFAULT now()
     )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS now_entries (
+      id serial PRIMARY KEY,
+      title text NOT NULL,
+      status_label text NOT NULL,
+      project_slug text,
+      window_src text NOT NULL,
+      board_src text NOT NULL,
+      live_url text,
+      sort_order integer NOT NULL DEFAULT 0,
+      published boolean NOT NULL DEFAULT false,
+      created_at timestamptz DEFAULT now(),
+      updated_at timestamptz DEFAULT now()
+    )`;
 
-  await sql`TRUNCATE projects, certifications, experiences, educations RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE projects, certifications, experiences, educations, now_entries RESTART IDENTITY CASCADE`;
 
   for (const p of [...projects].sort((a, b) => a.order - b.order)) {
     await sql`
@@ -97,9 +112,14 @@ async function main() {
   for (const [i, e] of educations.entries()) {
     await sql`INSERT INTO educations (year, title, org, "desc", sort_order) VALUES (${e.year}, ${e.title}, ${e.org}, ${e.desc}, ${i})`;
   }
+  for (const [i, entry] of [...nowEntries].sort((a, b) => a.order - b.order).entries()) {
+    await sql`
+      INSERT INTO now_entries (title, status_label, project_slug, window_src, board_src, live_url, sort_order, published)
+      VALUES (${entry.title}, ${entry.statusLabel}, ${entry.projectSlug ?? null}, ${entry.windowSrc}, ${entry.boardSrc}, ${entry.liveUrl ?? null}, ${entry.order ?? i}, ${true})`;
+  }
 
   console.log(
-    `Seeded: ${projects.length} projects, ${certifications.length} certifications, ${experiences.length} experiences, ${educations.length} educations.`,
+    `Seeded: ${projects.length} projects, ${certifications.length} certifications, ${experiences.length} experiences, ${educations.length} educations, ${nowEntries.length} now entries.`,
   );
 }
 

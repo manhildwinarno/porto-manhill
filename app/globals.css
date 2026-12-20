@@ -154,6 +154,67 @@ a.nav-menu-link:focus-visible {
   color: transparent;
 }
 
+/* Currently Working: Live Rig — electric-blue duotone PCB slab. Greyscale
+   base, solid blue in "color" blend keeps luminance (black -> blue -> white),
+   then the NowBoard WebGL layer sits on top in "screen" blend to add pulses. */
+.now-pcb {
+  filter: grayscale(1) contrast(1.08) brightness(0.95);
+}
+
+.now-pcb-tint {
+  background: #1E47FB;
+  mix-blend-mode: color;
+}
+
+.now-pcb-glow {
+  mix-blend-mode: screen;
+}
+
+/* Rig Deck hover juice (Persona-style pop; fine pointers only ? touch and
+   reduced-motion users never see the transforms). The article itself is
+   GSAP-transformed between deck poses; all hover motion lives on inner
+   elements so the two systems compose instead of fighting. */
+.now-card-inner {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    box-shadow 0.35s ease;
+}
+.now-window {
+  transition: border-color 0.3s ease;
+}
+.now-pcb {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .now-card:hover .now-card-inner {
+    transform: translateY(-6px) rotate(-0.6deg) scale(1.015);
+    box-shadow: 18px 18px 0 #000000;
+  }
+  .now-card[data-rel="-1"]:hover .now-card-inner {
+    transform: translate(14px, -4px) rotate(1.2deg) scale(1.02);
+  }
+  .now-card[data-rel="1"]:hover .now-card-inner {
+    transform: translate(-14px, -4px) rotate(-1.2deg) scale(1.02);
+  }
+  .now-card:hover .now-window {
+    border-color: #FF5A1F;
+  }
+  .now-card:hover .now-pcb {
+    transform: scale(1.05) rotate(-1deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-card-inner,
+  .now-window,
+  .now-pcb {
+    transition: none;
+  }
+  .now-card:hover .now-card-inner,
+  .now-card:hover .now-pcb {
+    transform: none;
+  }
+}
+
 /* Project slideshow progress segments: fill linear over the autoplay
    interval; paused state freezes via animation-play-state inline. */
 @keyframes slideshow-seg {
@@ -393,6 +454,29 @@ a.nav-menu-link:focus-visible {
   outline-offset: 4px;
 }
 
+/* Currently Working: black focus ring on the orange canvas. */
+#now :is(button, a):focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 4px;
+}
+
+/* Currently Working: live status pulse. */
+@keyframes now-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+.now-live-dot {
+  animation: now-pulse 2.2s ease-in-out infinite;
+}
+
 /* Menu link strike: straight lime bar, drawn on hover */
 .strike-link {
   position: relative;
@@ -472,6 +556,9 @@ a.nav-menu-link:focus-visible {
     transition: none;
   }
   .gallery-index-badge {
+    animation: none;
+  }
+  .now-live-dot {
     animation: none;
   }
 }

@@ -35,6 +35,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 80, 90],
+    // Perf: trim the default srcset ladder (which tops out at 3840w) to
+    // sizes this site actually renders. Largest display sizes are the
+    // ~880px stage frames / detail gallery; at 2x DPR ~1760w covers them.
+    deviceSizes: [640, 828, 1080, 1200, 1920],
+    imageSizes: [32, 64, 96, 128, 256, 384, 640, 828],
     remotePatterns: [
       {
         protocol: "https",
