@@ -8,6 +8,7 @@ import TopoBackground from "@/components/TopoBackground";
 import { getPublishedProjects } from "@/lib/store";
 import { projects as staticProjects } from "@/lib/projects";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
+        <Analytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
